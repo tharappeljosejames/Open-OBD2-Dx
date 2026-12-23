@@ -6,7 +6,7 @@
 <meta name="description" content="Punch.ev Care Pro v4.5 — Read-only EV health diagnostics, priority-batched live monitor, 102-cell pack map, calibration lab, and automated testing modules for Tata Punch.ev Empowered+ LR." />
 <meta name="theme-color" content="#0a0f1c" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v4.7.0 — EV Health, DTCs, Expert Mode & Testing Suite</title>
+<title>Punch.ev Care Pro v4.7.1 — EV Health, DTCs, Calibration & Expert Mode</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v4.5%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1c%22%2C%22theme_color%22%3A%22%230a0f1c%22%7D" />
 <style>
@@ -327,7 +327,7 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
     <div class="brand">
       <div class="logo">⚡</div>
       <div>
-        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.7.0</span></h1>
+        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.7.1</span></h1>
         <div class="b-sub">2024 Empowered+ LR · 35 kWh LFP · Diagnostics &amp; Testing Suite</div>
       </div>
     </div>
@@ -639,6 +639,42 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
       </div>
       <div id="autoVerdict" class="banner" style="display:none;font-size:12px;margin-bottom:8px;"></div>
       <div id="singleActGrid" class="act-grid"></div>
+    </div>
+
+    <div class="card" id="calBundleCard">
+      <div class="chead">
+        <h2 class="ctitle">🧪 One-Tap Calibration Bundle Recorder</h2>
+        <span id="calStatusPill" class="pill ok">🔒 Read-Only · Privacy Scrubbed</span>
+      </div>
+      <div style="font-size:12px;color:var(--dim);margin-bottom:8px;">
+        Captures a guided multi-step snapshot (raw hex + 12V + event labels + optional dash/meter ground truth) into <strong>one clean JSON file</strong> ready to upload for exact PID scaling &amp; formula tuning. Automatically excludes VIN (<code>F190</code>) and secret-key DIDs (<code>125B/4222/4428/5246</code>).
+      </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <select id="calScenarioSel" aria-label="Calibration scenario" style="flex:1;min-width:210px;">
+          <option value="brake">Brake Pedal &amp; Vacuum (3 steps · Parked)</option>
+          <option value="gear">Gear Shift P → R → N → D (4 steps · Parked)</option>
+          <option value="ac">A/C &amp; Cooling Pumps (2 steps · Parked)</option>
+          <option value="wake">Accessory vs READY Polarity (2 steps · Parked)</option>
+          <option value="drive">Drive &amp; Regen Coast (4 steps · Passenger Only)</option>
+          <option value="ac_chg">Home AC Wall Charge (2 steps · Plugged)</option>
+          <option value="all_wl">Full Watchlist Sweep (1 step · All Unconfirmed)</option>
+        </select>
+        <input id="calTruthIn" type="text" placeholder="Ground truth (e.g. Dash 30km/h, Ambient 31C, 231V 14A)" style="flex:1.2;min-width:210px;font-size:12px;" />
+      </div>
+      <div id="calPromptBox" class="banner info" style="font-size:12.5px;margin-bottom:8px;"></div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button id="btnCalCapture" class="btn ok sm" disabled>📸 Capture Step 1</button>
+        <button id="btnCalExport" class="btn primary sm" disabled>⬇ Export Calibration JSON</button>
+        <button id="btnCalCopy" class="btn sm" disabled>📋 Copy JSON</button>
+        <button id="btnCalReset" class="btn sm">Reset</button>
+      </div>
+      <div id="calProgressMeta" style="font-size:11.5px;color:var(--dim);margin-bottom:6px;">0 steps captured. Connect Classic BT, BLE, or Demo Car to capture.</div>
+      <div id="calDiffWrap" style="display:none;overflow-x:auto;">
+        <table class="tbl" style="font-size:11.5px;">
+          <thead><tr><th>Register</th><th>Status</th><th>Raw Hex Across Steps</th><th>Current Decoded</th></tr></thead>
+          <tbody id="calDiffTbody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
@@ -1336,6 +1372,7 @@ const state = {
   heldDids: new Set(),
   keepAliveTimer: null,
   chillerAbort: false,
+  cal: { scenario: "brake", steps: [], running: false, lastBundle: null },
   unsupCache: new Set(),
   suppCache: new Set(),
   history: [],
@@ -2496,6 +2533,7 @@ class SimObdTransport {
     this._bcmHits = 0;
     this._ov = {};
     this._chillTs = null;
+    this._calStep = 0;
   }
   async connect() { return `Demo Punch.ev (${this.preset})`; }
   async disconnect() {}
@@ -2615,7 +2653,7 @@ class SimObdTransport {
     if (this.hdr === "7E3") {
       const m = {
         "A001": this.h6(64796), "3462": this.h4(Math.round(speed / 0.1125)), "3511": "00", "3510": "02",
-        "3525": p==="ac100"?"0005":(p==="dcfc"?"0006":"0003"), "34C6": "00",
+        "3525": this._calStep > 0 ? this.h4(this._calStep % 5) : (p==="ac100"?"0005":(p==="dcfc"?"0006":"0003")), "34C6": "00",
         "3437": this._ov["3437"] || this.h2((p==="chiller"||p==="dcfc")?88:20), "3438": this.h2(100), "3439": this._ov["3439"] || this.h2(55), "343A": this.h2(95),
         "344D": this._ov["344D"] || ((p==="chiller"||p==="dcfc")?"01":"00"), "344C": this._ov["344C"] || "01", "3453": this._ov["3453"] || ((p==="chiller"||p==="dcfc")?"01":"00"), "3452": this._ov["3452"] || "00",
         "3425": this.h4((p==="chiller"||p==="dcfc")?4400:1800), "342B": this.h2(vPack/2), "342C": this.h2((p==="chiller"||p==="dcfc")?51:16),
@@ -2629,9 +2667,9 @@ class SimObdTransport {
         "34EC": this.h4(p==="ac100"?11550:0), "34EB": this.h2(p==="ac100"?15:0),
         "34E8": this.h4(p==="ac100"?18175:0), "34E9": this.h4(p==="ac100"?420:0), "34EA": p==="ac100"?"02":"01",
         "35D4": this.h2(100), "34CB": "00", "34CE": "00", "34D0": "04",
-        "3468": this.h2(48 + (state.mon.running ? step * 3 : 0)), "3449": "00", "34FC": (p==="ready"||p==="chiller")?"01":"02", "34F9": "01",
-        "34FD": this.h4(0xBC4A + (state.mon.running && step === 2 ? 1800 : 0)),
-        "34FF": this.h4(0xC2F7 - (state.mon.running && step === 2 ? 1200 : 0)),
+        "3468": this.h2(48 + (state.mon.running ? step * 3 : this._calStep * 6)), "3449": "00", "34FC": (p==="ready"||p==="chiller")?"01":"02", "34F9": "01",
+        "34FD": this.h4(0xBC4A + (this._calStep > 0 ? this._calStep * 960 : (state.mon.running && step === 2 ? 1800 : 0))),
+        "34FF": this.h4(0xC2F7 - (this._calStep > 0 ? this._calStep * 640 : (state.mon.running && step === 2 ? 1200 : 0))),
         "3516": this.h4(7800), "3518": "01", "35A2": this._f("lowIso")?"01":"00", "3560": this._f("thermalRunaway")?"01":"00",
         "351A": "00", "351B": "00", "351C": "00", "351D": "00",
         "35A8": this.h2(tmax+40), "35A9": this.h2(tmax+39), "35AA": this.h2(tmin+40), "35AB": this.h2(tmax+40)
@@ -4712,6 +4750,20 @@ function buildUnitTestDefs() {
     const stillBlocked = ["2F34360301","31014F01","3101FF00","31012002","3101200A","2E340001","1101","2803","2701","3400","3500","3600","37","04","22125B"].every(c => !testSafetyCmd(c, true).allowed);
     return lockedOk && expertAllow && stillBlocked ? true : JSON.stringify({ lockedOk, expertAllow, stillBlocked });
   });
+  t("Calibration", "Calibration bundle excludes VIN/secret DIDs and flags moved registers", () => {
+    const keys = getCalScenarioKeys("all_wl");
+    const hasSecret = keys.some(k => ["125B","4222","4428","5246","F190","349A","3436"].includes(k.split(":")[1]));
+    const saved = state.cal.steps;
+    state.cal.steps = [
+      { stepIndex: 1, label: "S1", atrv: 13.8, readings: [{ ecu:"VECU", did:"34FD", key:"VECU:34FD", name:"Brake", rawHex:"BC4A", currentEq:"x", currentVal:482.02, status:"OK", nrc:null }, { ecu:"BMS", did:"125B", key:"BMS:125B", name:"Secret", rawHex:"DEAD", currentEq:"x", currentVal:1, status:"OK", nrc:null }] },
+      { stepIndex: 2, label: "S2", atrv: 13.8, readings: [{ ecu:"VECU", did:"34FD", key:"VECU:34FD", name:"Brake", rawHex:"C2F7", currentEq:"x", currentVal:499.11, status:"OK", nrc:null }] }
+    ];
+    const b = buildCalBundle("brake");
+    state.cal.steps = saved;
+    const leaked = b.steps.some(s => s.readings.some(r => r.did === "125B"));
+    const moved = b.diffSummary.find(d => d.key === "VECU:34FD")?.moved === true;
+    return !hasSecret && !leaked && moved && b.privacyScrubbed && b.format === "punchev_calibration_bundle_v1" ? true : JSON.stringify({ hasSecret, leaked, moved });
+  });
   t("DTC", "Offline DTC dictionary resolves B224A15, B226015, P120117 & 26 ECUs", () => {
     const a = decode3ByteDtc("BCM", "A24A15");
     const b = decode3ByteDtc("BCM", "A26015");
@@ -5176,6 +5228,9 @@ function updateUiLocks() {
   if ($("btnBusDiscover")) $("btnBusDiscover").disabled = !dtcReady;
   if ($("btnBusStop")) $("btnBusStop").disabled = !c || !state.busy || state.mon.running;
   if ($("btnTermSend")) $("btnTermSend").disabled = !dtcReady;
+  if ($("btnCalCapture")) $("btnCalCapture").disabled = !dtcReady || state.cal.running || state.cal.steps.length >= (CAL_SCENARIOS[state.cal.scenario]?.steps.length || 1);
+  if ($("btnCalExport")) $("btnCalExport").disabled = !state.cal.steps.length;
+  if ($("btnCalCopy")) $("btnCalCopy").disabled = !state.cal.steps.length;
   if ($("btnDtcExpJson")) $("btnDtcExpJson").disabled = !state.scannedDtcs.length;
   if ($("btnDtcExpCsv")) $("btnDtcExpCsv").disabled = !state.scannedDtcs.length;
   document.querySelectorAll(".dtc-ecu-btn").forEach(b => { b.disabled = !dtcReady; });
@@ -6389,6 +6444,242 @@ async function clearEcuDtcs(ecuKey) {
   }
 }
 
+// =========================================================================
+// v4.7.1: GUIDED ONE-TAP CALIBRATION BUNDLE RECORDER (READ-ONLY & SCRUBBED)
+// =========================================================================
+const CAL_PRIVACY_EXCLUDE_DIDS = new Set(["F190","F18C","125B","4222","4428","5246","349A","354B","3590","7283","722D"]);
+const CAL_CORE_CTX = ["BMS:3400","BMS:3401","BMS:3402","BMS:3415","BMS:3417","BMS:34D5","BMS:3409","BMS:340B","BMS:3404","BMS:340D","VECU:3462","VECU:3525","DCDC:1317"];
+const CAL_SCENARIOS = {
+  brake: {
+    title: "Brake Pedal & Vacuum",
+    steps: [
+      { label: "Brake 0% (Released)", prompt: "Keep foot OFF brake pedal (parked, READY, handbrake ON) for 4 s, then capture." },
+      { label: "Brake 50% (Half Press)", prompt: "Press brake pedal halfway and hold steady, then capture." },
+      { label: "Brake 100% (Full Press)", prompt: "Press brake pedal firmly to floor and hold steady, then capture." }
+    ],
+    keys: ["VECU:34FD","VECU:34FF","VECU:3468","VECU:3429","VECU:342A","VECU:343B","VECU:343C","VECU:34F9","BMS:3401"]
+  },
+  gear: {
+    title: "Gear Shift P -> R -> N -> D",
+    steps: [
+      { label: "Gear P (Park)", prompt: "Keep car in P (Park), foot on brake, READY ON." },
+      { label: "Gear R (Reverse)", prompt: "Shift to R (Reverse), foot firmly on brake (0 km/h)." },
+      { label: "Gear N (Neutral)", prompt: "Shift to N (Neutral), foot on brake (0 km/h)." },
+      { label: "Gear D (Drive)", prompt: "Shift to D (Drive), foot firmly on brake (0 km/h)." }
+    ],
+    keys: ["VECU:3525","VECU:3547","VECU:34FC","VECU:34F9","MCU:0506","MCU:0510","MCU:0511","MCU:0512","MCU:0517","BMS:3404","BMS:3401"]
+  },
+  ac: {
+    title: "A/C & Cooling Pumps",
+    steps: [
+      { label: "A/C OFF Baseline", prompt: "Turn Cabin A/C OFF, wait 5 s, then capture baseline." },
+      { label: "A/C LO + Max Blower", prompt: "Set Cabin A/C to LO with max blower, wait 15 s, then capture." }
+    ],
+    keys: ["VECU:3425","VECU:342B","VECU:342C","VECU:3437","VECU:3439","VECU:344C","VECU:344D","VECU:3452","VECU:3453","BMS:3410","BMS:3411","BMS:3409","BMS:340B","DCDC:1313"]
+  },
+  wake: {
+    title: "Accessory vs READY Polarity",
+    steps: [
+      { label: "Accessory ON (Not READY)", prompt: "Press Start WITHOUT brake (Accessory mode — green READY OFF)." },
+      { label: "Green READY Parked", prompt: "Press brake + Start until green READY lights up (parked)." }
+    ],
+    keys: ["BMS:3527","BMS:3404","BMS:340E","BMS:3414","BMS:3492","VECU:3489","VECU:3563","VECU:3525","BCM:A004","PEPS:4210","DCDC:1317"]
+  },
+  drive: {
+    title: "Drive & Regen Coast (Passenger Only)",
+    steps: [
+      { label: "Stopped (0 km/h)", prompt: "Stationary in D, foot on brake — passenger captures." },
+      { label: "Steady ~30 km/h", prompt: "Hold steady ~30 km/h — passenger captures." },
+      { label: "Steady ~50-60 km/h", prompt: "Hold steady ~50–60 km/h — passenger captures." },
+      { label: "Regen Coast (Lift Off)", prompt: "Lift off accelerator smoothly to capture peak regen current & torque." }
+    ],
+    keys: ["MCU:0506","MCU:0507","MCU:0508","MCU:0509","MCU:0510","MCU:0511","MCU:0512","MCU:0515","MCU:0516","MCU:0517","MCU:0518","MCU:0519","MCU:0520","BMS:3401","BMS:347B","BMS:347C","VECU:350A","VECU:3422","VECU:3462"]
+  },
+  ac_chg: {
+    title: "Home AC Wall Charge",
+    steps: [
+      { label: "Unplugged Idle", prompt: "Car parked & unplugged from wall charger." },
+      { label: "AC Charging Active", prompt: "Plug in AC charger, wait 20 s until charging stabilizes. Enter wall V/A/kW in Ground Truth above." }
+    ],
+    keys: ["OBC:1100","OBC:1105","OBC:1106","OBC:2003","OBC:2004","VECU:3440","VECU:34C8","VECU:34EC","VECU:34EB","VECU:34E8","VECU:34E9","VECU:34EA","VECU:34F5","VECU:34F6","BMS:347F","BMS:3493","BMS:3401","BMS:3402"]
+  },
+  all_wl: {
+    title: "Full Watchlist Sweep",
+    steps: [
+      { label: "Full Watchlist Snapshot", prompt: "Single sweep of all unconfirmed Watchlist registers + core BMS/VECU/DCDC context." }
+    ],
+    keys: null // resolved dynamically from WATCHLIST
+  }
+};
+
+function getCalScenarioKeys(scenarioId) {
+  const sc = CAL_SCENARIOS[scenarioId] || CAL_SCENARIOS.brake;
+  const raw = sc.keys ? [...sc.keys, ...CAL_CORE_CTX] : [...WATCHLIST, ...CAL_CORE_CTX];
+  const out = [];
+  const seen = new Set();
+  for (const k of raw) {
+    if (seen.has(k)) continue;
+    const [ecu, did] = String(k).split(":");
+    if (!ECUS[ecu] || !did || CAL_PRIVACY_EXCLUDE_DIDS.has(did.toUpperCase())) continue;
+    if (BLOCKED_CMDS.has("22" + did.toUpperCase())) continue;
+    if (!SENSORS.some(s => s[10] !== "CALC" && s[4] === ecu && s[5] === did)) continue;
+    seen.add(k);
+    out.push(k);
+  }
+  return out;
+}
+
+function buildCalBundle(scenarioId = state.cal.scenario) {
+  const sc = CAL_SCENARIOS[scenarioId] || CAL_SCENARIOS.brake;
+  const steps = state.cal.steps.map(st => ({
+    ...st,
+    readings: st.readings.filter(r => !CAL_PRIVACY_EXCLUDE_DIDS.has(String(r.did).toUpperCase()) && !BLOCKED_CMDS.has("22" + String(r.did).toUpperCase()))
+  }));
+  const byKey = new Map();
+  for (const st of steps) {
+    for (const r of st.readings) {
+      if (!byKey.has(r.key)) byKey.set(r.key, { key: r.key, name: r.name, ecu: r.ecu, did: r.did, hexes: [], vals: [] });
+      const entry = byKey.get(r.key);
+      entry.hexes.push(r.status === "OK" ? r.rawHex : r.status);
+      entry.vals.push(r.status === "OK" && r.currentVal != null ? Number(r.currentVal.toFixed(3)) : null);
+    }
+  }
+  const diffSummary = [...byKey.values()].map(e => {
+    const okHex = e.hexes.filter(h => /^[0-9A-F]+$/.test(h));
+    const distinctHex = [...new Set(okHex)];
+    return { key: e.key, name: e.name, distinctHex, hexPerStep: e.hexes, values: e.vals, moved: distinctHex.length > 1 };
+  }).sort((a, b) => (b.moved ? 1 : 0) - (a.moved ? 1 : 0) || a.key.localeCompare(b.key));
+
+  return {
+    format: "punchev_calibration_bundle_v1",
+    appVersion: "4.7.1",
+    scenario: scenarioId,
+    scenarioTitle: sc.title,
+    capturedAt: new Date().toISOString(),
+    source: state.deviceName || "Unknown",
+    groundTruth: ($("calTruthIn")?.value || "").trim().slice(0, 200),
+    privacyScrubbed: true,
+    excludedSecretDids: [...CAL_PRIVACY_EXCLUDE_DIDS].sort(),
+    steps,
+    diffSummary
+  };
+}
+
+function renderCalUI() {
+  const sc = CAL_SCENARIOS[state.cal.scenario] || CAL_SCENARIOS.brake;
+  const done = state.cal.steps.length;
+  const total = sc.steps.length;
+  const nextStep = sc.steps[done];
+  if ($("calPromptBox")) {
+    $("calPromptBox").innerHTML = nextStep
+      ? `<strong>Step ${done + 1}/${total} — ${esc(nextStep.label)}:</strong> ${esc(nextStep.prompt)}`
+      : `✅ <strong>All ${total} step(s) captured!</strong> Review the movement table below, then tap <strong>Export Calibration JSON</strong> and upload it to Antigravity for exact formula fitting.`;
+    $("calPromptBox").className = "banner " + (nextStep ? "info" : "ok");
+  }
+  if ($("btnCalCapture")) {
+    $("btnCalCapture").textContent = nextStep ? `📸 Capture Step ${done + 1}/${total}` : "✓ All Steps Done";
+  }
+  const bundle = done ? buildCalBundle(state.cal.scenario) : null;
+  state.cal.lastBundle = bundle;
+  const movedCnt = bundle ? bundle.diffSummary.filter(d => d.moved).length : 0;
+  if ($("calProgressMeta")) {
+    $("calProgressMeta").textContent = done
+      ? `${done}/${total} step(s) captured · ${bundle.diffSummary.length} registers tracked · ${movedCnt} moved across steps.`
+      : `0/${total} steps captured (${getCalScenarioKeys(state.cal.scenario).length} read-only registers). Connect Classic BT, BLE, or Demo Car to capture.`;
+  }
+  const wrap = $("calDiffWrap"), tb = $("calDiffTbody");
+  if (wrap && tb) {
+    if (!bundle || !bundle.diffSummary.length) {
+      wrap.style.display = "none";
+      tb.innerHTML = "";
+    } else {
+      wrap.style.display = "block";
+      const rows = bundle.diffSummary.slice(0, 40);
+      tb.innerHTML = rows.map(d =>
+        `<tr class="${d.moved ? "diff-chg" : ""}"><td><strong>${esc(d.name)}</strong><div class="mono" style="font-size:10px;color:var(--muted);">${esc(d.key)}</div></td>` +
+        `<td><span class="pill ${d.moved ? "ok" : ""}" style="padding:1px 6px;font-size:10px;">${d.moved ? "MOVED" : "Static"}</span></td>` +
+        `<td class="mono" style="font-size:10.5px;">${esc(d.hexPerStep.join(" → "))}</td>` +
+        `<td class="mono" style="font-size:10.5px;">${esc(d.values.map(v => v == null ? "--" : v).join(" → "))}</td></tr>`
+      ).join("");
+    }
+  }
+  updateUiLocks();
+}
+
+async function captureCalStep() {
+  if (!transport || state.mon.running || state.cal.running) return;
+  if (state.insp.live) await closeSensorInspector();
+  if (state.busy) return;
+  const sc = CAL_SCENARIOS[state.cal.scenario] || CAL_SCENARIOS.brake;
+  const idx = state.cal.steps.length;
+  if (idx >= sc.steps.length) return;
+  const stepDef = sc.steps[idx];
+
+  state.cal.running = true; state.busy = true;
+  renderCalUI();
+  const cfg = TIMINGS[$("speedSel")?.value || "balanced"] || TIMINGS.balanced;
+  try {
+    if (transport instanceof SimObdTransport) transport._calStep = idx;
+    const v12 = await readAtrv();
+    const g = checkAuxGuard(v12, "Calibration Capture");
+    if (!g.ok && isLiveConn()) {
+      playAlertBeep(g.hard);
+      showToast(g.msg, 3500);
+      logLine(`Aux Guard: ${g.msg}`, g.hard ? "l-err" : "l-sys");
+      return;
+    }
+    const keys = getCalScenarioKeys(state.cal.scenario);
+    const byEcu = {};
+    for (const k of keys) {
+      const [e, d] = k.split(":");
+      if (!byEcu[e]) byEcu[e] = [];
+      byEcu[e].push(d);
+    }
+    const readings = [];
+    for (const ecu of ECU_ORDER) {
+      const dids = byEcu[ecu];
+      if (!dids || !dids.length) continue;
+      const awake = await selectAndPingEcu(ecu, true);
+      if (!awake) {
+        for (const did of dids) {
+          const s = SENSORS.find(x => x[10] !== "CALC" && x[4] === ecu && x[5] === did);
+          if (s) readings.push({ ecu, did, key: ecu + ":" + did, name: s[2], rawHex: "", currentEq: s[6], currentVal: null, status: "SLEEP", nrc: null });
+        }
+        continue;
+      }
+      for (const did of dids) {
+        // Always strictly read-only even if Expert Mode happens to be armed
+        assertSafeCommand("22" + did, false);
+        const p = await readDidSmart(ecu, did, cfg, false);
+        const s = SENSORS.find(x => x[10] !== "CALC" && x[4] === ecu && x[5] === did);
+        if (!s) continue;
+        let val = null;
+        if (p.ok) {
+          try { val = evalEquation(s[6], hexToBytes(p.hex), null); } catch(_) {}
+        }
+        readings.push({ ecu, did, key: ecu + ":" + did, name: s[2], rawHex: p.ok ? p.hex : "", currentEq: s[6], currentVal: (typeof val === "number" && Number.isFinite(val)) ? val : null, status: p.status, nrc: p.nrc });
+      }
+    }
+    state.cal.steps.push({ stepIndex: idx + 1, label: stepDef.label, capturedAt: new Date().toISOString(), atrv: v12, readings });
+    logLine(`[CAL] Captured step ${idx + 1}/${sc.steps.length}: ${stepDef.label} (${readings.filter(r => r.status === "OK").length}/${readings.length} OK)`, "l-rx");
+    showToast(`Captured ${stepDef.label}`);
+  } catch (err) {
+    logLine(`[CAL] Error: ${err.message}`, "l-err");
+    showToast(`Capture error: ${err.message}`);
+  } finally {
+    try { await restoreActiveSession(); } catch(_) {}
+    state.cal.running = false; state.busy = false;
+    renderCalUI();
+  }
+}
+
+function exportCalBundle() {
+  if (!state.cal.steps.length) return;
+  const bundle = buildCalBundle(state.cal.scenario);
+  const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  downloadBlob(JSON.stringify(bundle, null, 2), `PunchEV_Cal_${bundle.scenario}_${ts}.json`, "application/json");
+}
+
 function openSensorInspectorByKey(key) {
   const [ecu, did] = String(key || "").split(":");
   const s = SENSORS.find(x => x[4] === ecu && x[5] === did);
@@ -6990,6 +7281,32 @@ function init() {
     const total = Object.values(ALL_DTCS).reduce((a, m) => a + Object.keys(m).length, 0);
     $("dtcDictCountPill").textContent = `${total.toLocaleString()} OEM + ${Object.keys(GEN_DTCS).length} SAE`;
   }
+
+  // v4.7.1 Guided Calibration Bundle wiring
+  $("calScenarioSel")?.addEventListener("change", () => {
+    state.cal.scenario = $("calScenarioSel").value;
+    state.cal.steps = [];
+    state.cal.lastBundle = null;
+    if (transport instanceof SimObdTransport) transport._calStep = 0;
+    renderCalUI();
+  });
+  $("btnCalCapture")?.addEventListener("click", captureCalStep);
+  $("btnCalExport")?.addEventListener("click", exportCalBundle);
+  $("btnCalCopy")?.addEventListener("click", async () => {
+    if (!state.cal.steps.length) return;
+    const json = JSON.stringify(buildCalBundle(state.cal.scenario), null, 2);
+    if (isAndroidBridge() && typeof window.AndroidBridge.copyText === "function") {
+      try { window.AndroidBridge.copyText(json); showToast("Calibration JSON copied"); return; } catch(_) {}
+    }
+    try { await navigator.clipboard.writeText(json); showToast("Calibration JSON copied"); } catch(_) { showToast("Use Export JSON button"); }
+  });
+  $("btnCalReset")?.addEventListener("click", () => {
+    state.cal.steps = [];
+    state.cal.lastBundle = null;
+    if (transport instanceof SimObdTransport) transport._calStep = 0;
+    renderCalUI();
+  });
+  renderCalUI();
 
   // Initial renders
   renderCapabilities();

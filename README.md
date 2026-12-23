@@ -1,13 +1,19 @@
-# Punch.ev Care Pro v4.7.0 (Android APK + Web App)
+# Punch.ev Care Pro v4.7.1 (Android APK + Web App)
 
-Offline EV battery health diagnostics, multi-ECU DTC scanner (`2,478` Tata codes + `195` SAE + `109` FTBs), priority-batched live monitor, 102-cell LFP balance map, live sensor inspector, **gated Expert Mode** (`0x2F`, `0x14`, `0x31`, Raw Terminal), calibration lab, and automated testing suite for the **Tata Punch.ev Empowered+ LR (35 kWh LFP)**.
+Offline EV battery health diagnostics, multi-ECU DTC scanner (`2,478` Tata codes + `195` SAE + `109` FTBs), priority-batched live monitor, **Guided Calibration Bundle Recorder**, 102-cell LFP balance map, live sensor inspector, **gated Expert Mode** (`0x2F`, `0x14`, `0x31`, Raw Terminal), calibration lab, and automated testing suite for the **Tata Punch.ev Empowered+ LR (35 kWh LFP)**.
 
 ## Direct Download
-- **Android APK (`v4.7.0`, 193 KB):** [Download `PunchEV_Care_Pro_v4_7_0.apk`](releases/PunchEV_Care_Pro_v4_7_0.apk) ([checksum](releases/PunchEV_Care_Pro_v4_7_0.apk.sha256): `627b18e305e9ec71a5f56f4124ffde170516d52b8e45c4f5b3335e00fb4a9dc8`)
-- **Previous Releases:** [`v4.5.2` (149 KB)](releases/PunchEV_Care_Pro_v4_5_2.apk) · [`v4.5.1` (141 KB)](releases/PunchEV_Care_Pro_v4_5.apk)
+- **Android APK (`v4.7.1`, 201 KB):** [Download `PunchEV_Care_Pro_v4_7_1.apk`](releases/PunchEV_Care_Pro_v4_7_1.apk) ([checksum](releases/PunchEV_Care_Pro_v4_7_1.apk.sha256): `5d5c7b887ac24910517a2caf5027ce7a48bd719ac6f839495651f4c9ceea1a9f`)
+- **Previous Releases:** [`v4.7.0` (193 KB)](releases/PunchEV_Care_Pro_v4_7_0.apk) · [`v4.5.2` (149 KB)](releases/PunchEV_Care_Pro_v4_5_2.apk) · [`v4.5.1` (141 KB)](releases/PunchEV_Care_Pro_v4_5.apk)
 - **Standalone Web App:** [assets/index.html](assets/index.html)
 
-## New in v4.7.0 — Gated Expert Mode (Read-Only by Default)
+## New in v4.7.1 — One-Tap Guided Calibration Bundle Recorder
+Located inside the **`Monitor`** tab to make PID scaling & formula fitting a single clean JSON upload:
+- **7 Guided Scenarios:** Brake Pedal & Vacuum, Gear Shift (`P → R → N → D`), A/C & Cooling Pumps, Accessory vs READY Polarity (`BMS 3527`), Drive & Regen *(Passenger Only)*, Home AC Wall Charge, and Full Watchlist Sweep.
+- **Privacy-Scrubbed & Read-Only:** Always enforces `assertSafeCommand(..., false)` even if Expert Mode is armed; automatically excludes VIN (`F190`), `F18C`, and secret-key/stalling DIDs (`125B`, `4222`, `4428`, `5246`, `349A`, `354B`, `3590`, `7283`, `722D`).
+- **Auto Diff Summary:** Tracks raw hex + decoded values across steps, highlights registers that moved (`MOVED`), attaches optional dash/meter ground truth + `12V` voltage, and exports one clean `punchev_calibration_bundle_v1` JSON directly to `Downloads/PunchEV/`.
+
+## Expert Mode (v4.7.0 — Read-Only by Default)
 Defaults to **🔒 Read-Only** on every launch and auto-disarms on disconnect or Emergency Release. Unlocking requires checking the **parked / handbrake / unplugged** confirmation and typing **`EXPERT`** (synced to both JS and native Java `ObdBridge.setExpertMode(boolean)`):
 - **`0x2F` Cooling Actuators & Auto Chiller Test (`Monitor` tab):** Automated 6-step Chiller + Pump verification (`≤ 0.5 km/h` + unplugged + `12V ≥ 12.40 V` interlock, `NRC 0x33` explanation if Tata `0x27` locks `0x2F`), 6 single actuators (`3437`, `3439`, `344D`, `344C`, `3453`, `3452`) with keep-alive timer & readback, and sticky **🛑 Emergency Release All (`2F..00 + 1001`)**.
 - **`0x14` Clear DTCs (`DTCs` tab):** Per-ECU `14 FF FF FF` with confirmation prompt reminding you to export JSON/CSV & save Freeze Frames first.
