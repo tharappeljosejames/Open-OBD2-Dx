@@ -1,10 +1,16 @@
-# Punch.ev Care Pro v4.5.1 (Android APK + Web App)
+# Punch.ev Care Pro v4.5.2 (Android APK + Web App)
 
-Offline, read-only EV battery health diagnostics, priority-batched live monitor, 102-cell LFP balance map, calibration lab, and automated testing suite for the **Tata Punch.ev Empowered+ LR (35 kWh LFP)**.
+Offline, read-only EV battery health diagnostics, priority-batched live monitor, 102-cell LFP balance map, live sensor inspector, calibration lab, and automated testing suite for the **Tata Punch.ev Empowered+ LR (35 kWh LFP)**.
 
 ## Direct Download
-- **Android APK (`v4.5.1`, 141 KB):** [Download `PunchEV_Care_Pro_v4_5.apk`](releases/PunchEV_Care_Pro_v4_5.apk) ([checksum](releases/PunchEV_Care_Pro_v4_5.apk.sha256): `e1ddc2b48fe20cf7d21cb2e9ab0420d56ee8fb5a07013a4adbd124d0db7d6d96`)
+- **Android APK (`v4.5.2`, 149 KB):** [Download `PunchEV_Care_Pro_v4_5_2.apk`](releases/PunchEV_Care_Pro_v4_5_2.apk) ([checksum](releases/PunchEV_Care_Pro_v4_5_2.apk.sha256): `5d50b20f92737d714ba594e04f8bd19c5d2f91bfe932ce4a62b65b5e44063d71`)
+- **Previous Release (`v4.5.1`, 141 KB):** [Download `PunchEV_Care_Pro_v4_5.apk`](releases/PunchEV_Care_Pro_v4_5.apk)
 - **Standalone Web App:** [assets/index.html](assets/index.html)
+
+## New in v4.5.2 — Live Sensor Inspector
+- **Tap any sensor card, All Readings row, or 102-cell map legend pill** to open a live focus sheet with industry-standard **P0–P3** priority cadence (`P0`: ~2.5 Hz / 400 ms, `P1`: ~1.2 Hz / 850 ms, `P2`: 0.6 Hz / 1.6 s, `P3`: on-demand + 10 s).
+- **Bus-safe half-duplex scheduling:** Uses road-safe default session `1001` (escalating to `1003` only on `NRC 0x7F` and restoring `1001` on close), same-ECU companion context reads (zero header thrash), and **Boost to P0** pinning when Live Monitor is running.
+- **Safety & power guards:** Checks 12V Aux Guard (`<12.40 V` pause / `≤12.30 V` hard stop), auto-pauses after `60 s` or when backgrounded, closes cleanly on Android Back button, and flags unconfirmed `WATCHLIST` registers without guessing formulas.
 
 ## Highlights
 - **100% Read-Only Safety (Defense in Depth):** Strict command allowlist enforced in **both** JavaScript (`assertSafeCommand`) and native Android Java (`ObdBridge.assertSafeCommand`). Write/control UDS SIDs (`2E`, `11`, `28`, `34–37`, `2F`, `31`, `14`), stalling DIDs, and control characters/newline injections are permanently blocked.

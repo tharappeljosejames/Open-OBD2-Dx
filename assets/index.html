@@ -6,7 +6,7 @@
 <meta name="description" content="Punch.ev Care Pro v4.5 — Read-only EV health diagnostics, priority-batched live monitor, 102-cell pack map, calibration lab, and automated testing modules for Tata Punch.ev Empowered+ LR." />
 <meta name="theme-color" content="#0a0f1c" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v4.5.1 — EV Health, Live Monitor & Testing Suite</title>
+<title>Punch.ev Care Pro v4.5.2 — EV Health, Live Monitor & Testing Suite</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v4.5%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1c%22%2C%22theme_color%22%3A%22%230a0f1c%22%7D" />
 <style>
@@ -267,6 +267,34 @@ td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
 .dev-item.obd{border-color:rgba(16,185,129,.5);background:var(--ok-bg);}
 .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:140;background:var(--card2);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;}
 .toast.show{opacity:1;}
+/* LIVE SENSOR INSPECTOR (v4.5.2) */
+.scard.tappable{cursor:pointer;transition:transform .08s,border-color .15s,box-shadow .15s;}
+.scard.tappable:hover,.scard.tappable:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px rgba(56,189,248,.22);outline:none;}
+.scard.tappable:active{transform:scale(.99);}
+.tap-hint{font-size:9.5px;color:var(--accent);font-weight:700;opacity:.85;white-space:nowrap;}
+tr.tappable-row{cursor:pointer;transition:background .12s;}
+tr.tappable-row:hover{background:var(--info-bg);}
+.legend-btn{appearance:none;background:transparent;border:1px solid transparent;border-radius:999px;color:var(--dim);font:inherit;font-size:11px;padding:2px 7px;cursor:pointer;}
+.legend-btn:hover{border-color:var(--accent);color:var(--text);background:var(--info-bg);}
+.insp-sheet{width:100%;max-width:540px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;}
+.insp-hero{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.insp-val-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.insp-val{font-size:30px;font-weight:900;font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1.1;}
+.insp-val.txt{font-size:20px;font-family:var(--sans);}
+.insp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+@media(max-width:440px){.insp-stats{grid-template-columns:repeat(2,1fr);}}
+.insp-stat{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:6px 8px;}
+.insp-stat-l{font-size:10px;color:var(--dim);}
+.insp-stat-v{font-size:12.5px;font-weight:800;font-family:var(--mono);}
+.insp-comp{display:flex;gap:6px;flex-wrap:wrap;}
+.insp-sec{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;}
+.insp-sec h4{margin:0 0 5px;font-size:11.5px;text-transform:uppercase;letter-spacing:.35px;color:var(--accent);}
+.insp-sec ul{margin:4px 0 0 18px;padding:0;}
+.insp-sec li{margin-bottom:3px;}
+.insp-tech summary{cursor:pointer;font-size:11.5px;font-weight:800;color:var(--dim);user-select:none;}
+.insp-tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px;font-size:11px;font-family:var(--mono);}
+@media(max-width:440px){.insp-tech-grid{grid-template-columns:1fr;}}
+.insp-tech-k{color:var(--muted);}
 </style>
 </head>
 <body>
@@ -276,7 +304,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
     <div class="brand">
       <div class="logo">⚡</div>
       <div>
-        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.5.1</span></h1>
+        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.5.2</span></h1>
         <div class="b-sub">2024 Empowered+ LR · 35 kWh LFP · Diagnostics &amp; Testing Suite</div>
       </div>
     </div>
@@ -426,7 +454,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
     <!-- PLAIN-ENGLISH SYSTEM CARDS -->
     <div class="card">
       <div class="chead">
-        <h2 class="ctitle">Live Systems in Everyday Language</h2>
+        <h2 class="ctitle">Live Systems in Everyday Language <span style="font-size:10.5px;font-weight:600;color:var(--dim);">· Tap any card for live focus</span></h2>
         <span id="liveCountPill" class="pill info">0 working readings</span>
       </div>
       <div class="cat-tabs no-print" id="catTabs"></div>
@@ -880,6 +908,52 @@ td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
     </div>
   </div>
 </div>
+<div id="sensorInspModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="inspTitle">
+  <div class="insp-sheet">
+    <div class="chead" style="margin-bottom:0;align-items:flex-start;">
+      <div>
+        <h3 id="inspTitle" class="ctitle" style="font-size:15.5px;">Sensor Inspector</h3>
+        <div id="inspSub" style="font-size:11.5px;color:var(--dim);margin-top:2px;">--</div>
+      </div>
+      <button id="btnInspClose" class="icon-btn" aria-label="Close Sensor Inspector">✕</button>
+    </div>
+
+    <div id="inspBadges" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+    <div id="inspBanner" class="banner" style="display:none;padding:7px 10px;font-size:11.8px;"></div>
+
+    <div class="insp-hero">
+      <div class="insp-val-row">
+        <div id="inspVal" class="insp-val">--</div>
+        <span id="inspAssessPill" class="pill">--</span>
+      </div>
+      <svg id="inspSpark" class="spark-svg" viewBox="0 0 240 54"></svg>
+      <div class="insp-stats">
+        <div class="insp-stat"><div class="insp-stat-l">Δ vs Snapshot</div><div id="inspDelta" class="insp-stat-v">--</div></div>
+        <div class="insp-stat"><div class="insp-stat-l">Min / Max</div><div id="inspMinMax" class="insp-stat-v">--</div></div>
+        <div class="insp-stat"><div class="insp-stat-l">Latency</div><div id="inspLat" class="insp-stat-v">--</div></div>
+        <div class="insp-stat"><div class="insp-stat-l">Poll / Guard</div><div id="inspTimer" class="insp-stat-v">--</div></div>
+      </div>
+      <div id="inspCompanions" class="insp-comp"></div>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnInspToggle" class="btn sm ok">⏸ Pause Live</button>
+      <button id="btnInspOnce" class="btn sm primary">↻ Refresh Now</button>
+      <button id="btnInspBoost" class="btn sm" style="display:none;">🚀 Boost to P0</button>
+      <button id="btnInspKeep" class="btn sm" style="display:none;">+60s Keep Alive</button>
+      <button id="btnInspTag" class="btn sm">🏷 Tag</button>
+      <button id="btnInspCopy" class="btn sm">📋 Copy Spec</button>
+    </div>
+
+    <div id="inspGuide" class="insp-sec"></div>
+
+    <details id="inspTech" class="insp-sec insp-tech">
+      <summary>Technical &amp; ISO 14229 (UDS) Details</summary>
+      <div id="inspTechGrid" class="insp-tech-grid"></div>
+    </details>
+  </div>
+</div>
+
 <div id="appToast" class="toast no-print" role="status" aria-live="polite"></div>
 
 <script>
@@ -1058,7 +1132,31 @@ const state = {
     wlStats: new Map(),
     trends: { i: [], dv: [], t: [], v12: [], p: [], spd: [] },
     didCount: 0,
-    totalMs: 0
+    totalMs: 0,
+    focusKey: null
+  },
+  insp: {
+    open: false,
+    sensorId: null,
+    runId: 0,
+    live: false,
+    paused: false,
+    heldWake: false,
+    samples: [],
+    minVal: null,
+    maxVal: null,
+    sumVal: 0,
+    count: 0,
+    baseVal: null,
+    lastVal: null,
+    lastHex: "",
+    lastStatus: "IDLE",
+    lastNrc: null,
+    lastLatencyMs: null,
+    lastUpdated: null,
+    companions: [],
+    idleUntil: 0,
+    boosted: false
   }
 };
 
@@ -2427,6 +2525,7 @@ function buildPlan(modeOverride, skipUnsupOverride, includeGenOverride) {
 }
 
 async function runSnapshot() {
+  if (state.insp.live) await closeSensorInspector();
   if (!transport || state.busy) return;
   try { await doSnapshot(); }
   catch (err) {
@@ -2832,9 +2931,12 @@ function renderCellMap(valMap) {
 
   $("cellMapMeta").textContent = `Avg ${Math.round(vAvg)} mV · Spread ${dv!=null?Math.round(dv):"--"} mV${tmax!=null&&tmin!=null?` · Pack ${Math.round(tmin)}–${Math.round(tmax)} °C`:""}`;
   $("cellMapLegend").innerHTML =
-    `<span>🟠 Weakest: Cell #${vminC||"?"} (${Math.round(vmin)} mV)</span>` +
-    `<span>🔵 Pack Avg: ${Math.round(vAvg)} mV</span>` +
-    `<span>🟢 Strongest: Cell #${vmaxC||"?"} (${Math.round(vmax)} mV)</span>`;
+    `<button type="button" class="legend-btn" data-insp-key="BMS:3417">🟠 Weakest: Cell #${vminC||"?"} (${Math.round(vmin)} mV) ↗</button>` +
+    `<button type="button" class="legend-btn" data-insp-key="BMS:3400">🔵 Pack Avg: ${Math.round(vAvg)} mV ↗</button>` +
+    `<button type="button" class="legend-btn" data-insp-key="BMS:3415">🟢 Strongest: Cell #${vmaxC||"?"} (${Math.round(vmax)} mV) ↗</button>`;
+  $("cellMapLegend").querySelectorAll("[data-insp-key]").forEach(btn => {
+    btn.addEventListener("click", () => openSensorInspectorByKey(btn.dataset.inspKey));
+  });
 }
 
 function renderAllViews(valMap, wds, health, atrv) {
@@ -2937,8 +3039,13 @@ function renderEverydayCards(valMap) {
     const fmt = formatHumanValue(s, d.val);
     const asmt = assessReading(s, d.val, valMap);
     const pct = Math.max(0, Math.min(100, ((d.val - vmin) / Math.max(1e-6, vmax - vmin)) * 100));
+    const pInfo = getSensorPriorityInfo(s);
     const card = document.createElement("div");
-    card.className = "scard " + asmt.cls;
+    card.className = "scard tappable " + asmt.cls;
+    card.dataset.sensorId = String(id);
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `Inspect ${plainTitle} live`);
     card.innerHTML = `
       <div class="sc-top">
         <div class="sc-name">${esc(plainTitle)}</div>
@@ -2947,7 +3054,14 @@ function renderEverydayCards(valMap) {
       <div class="sc-val ${fmt.isText ? "txt" : ""}">${esc(fmt.text)}</div>
       ${!fmt.isText ? `<div class="rbar"><div style="width:${pct.toFixed(0)}%;background:var(--${asmt.cls==="info"?"accent":asmt.cls});"></div></div>` : ""}
       <div class="sc-desc">${esc(asmt.note || desc)}</div>
-      <div class="sc-tech">${ecu} · DID 22${did} · Raw: ${esc(d.hex)} · Range: ${vmin}..${vmax} ${esc(unit)}</div>`;
+      <div class="sc-tech" style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+        <span>${ecu} · DID 22${did} · <span class="p-badge ${esc(pInfo.badgeCls)}">${esc(pInfo.prio)}</span></span>
+        <span class="tap-hint">Live ↗</span>
+      </div>`;
+    card.addEventListener("click", () => openSensorInspector(id));
+    card.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openSensorInspector(id); }
+    });
     frag.appendChild(card);
   }
   wrap.innerHTML = "";
@@ -3012,6 +3126,12 @@ function renderAllTable(valMap) {
     const { s, d, st, key } = rows[i];
     const [id, fullName, plainTitle, cat, ecu, did, eq, vmin, vmax, unit, grp, tier, desc] = s;
     const tr = document.createElement("tr");
+    tr.className = "tappable-row";
+    tr.setAttribute("tabindex", "0");
+    tr.addEventListener("click", () => openSensorInspector(id));
+    tr.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openSensorInspector(id); }
+    });
     const wlTag = WATCHLIST.has(key) ? ` <span class="p-badge WL">WL</span>` : "";
     if (st === "OK" && d) {
       const fmt = formatHumanValue(s, d.val);
@@ -3502,6 +3622,11 @@ function recordMonitorReading(sensor, val, hex, prio) {
   }
   state.mon.lastVals.set(id, val);
   state.mon.lastHex.set(id, hex);
+  if (state.insp && state.insp.open && state.insp.sensorId === id) {
+    pushInspectorSample(val, hex, "OK", null, null, null);
+    updateCardInPlace(sensor, val, hex);
+    renderInspectorView();
+  }
 }
 
 function renderSparklines() {
@@ -3761,6 +3886,10 @@ async function runMonitorLoop(myRunId = state.mon.runId) {
     }
 
     const due = [...plan.p0];
+    if (state.mon.focusKey && !due.some(x => x.key === state.mon.focusKey)) {
+      const [fe, fd] = state.mon.focusKey.split(":");
+      if (fe && fd && ECUS[fe]) due.unshift({ ecu: fe, did: fd, key: state.mon.focusKey, prio: "P0" });
+    }
     if (cyc === 1 || cyc % 2 === 0) due.push(...plan.p1);
     if (cyc === 1 || cyc % 30 === 0) due.push(...plan.p3);
     if (plan.p2.length) {
@@ -4238,6 +4367,33 @@ function buildUnitTestDefs() {
     state.mon.runId++;
     return state.mon.runId === before + 1 ? true : "runId did not increment";
   });
+  t("Inspector", "Priority tiers map P0/P1/P2/P3 intervals accurately", () => {
+    const byKey = (e, d) => SENSORS.find(x => x[4] === e && x[5] === d);
+    const p0 = getSensorPriorityInfo(byKey("BMS", "3400"));
+    const p1 = getSensorPriorityInfo(byKey("BMS", "3410"));
+    const p3 = getSensorPriorityInfo(byKey("BMS", "3403"));
+    const wl = getSensorPriorityInfo(byKey("VECU", "34FD"));
+    return p0.prio === "P0" && p0.intervalMs === 400 &&
+      p1.prio === "P1" && p1.intervalMs === 850 &&
+      p3.prio === "P3" && p3.intervalMs === 10000 &&
+      wl.isWatchlist ? true : JSON.stringify({ p0, p1, p3, wl });
+  });
+  t("Inspector", "Companion DIDs stay strictly on the same ECU (no header thrash)", () => {
+    for (const s of SENSORS) {
+      if (s[10] === "CALC") continue;
+      for (const cd of getCompanionDids(s)) {
+        if (!SENSORS.some(x => x[4] === s[4] && x[5] === cd)) return `Cross-ECU companion ${cd} on ${s[4]}:${s[5]}`;
+      }
+    }
+    const minCell = SENSORS.find(x => x[4] === "BMS" && x[5] === "3417");
+    return minCell && getCompanionDids(minCell).length >= 2 ? true : "Missing BMS cell companions";
+  });
+  t("Inspector", "Detailed guide flags unconfirmed Watchlist & BMS 3527 polarity", () => {
+    const gWl = getDetailedSensorGuide(SENSORS[251], 482.0, "OK", null, new Map());
+    const g3527 = getDetailedSensorGuide(SENSORS[50], 1, "OK", null, new Map());
+    return gWl.checks.some(c => c.includes("Unconfirmed calibration")) &&
+      g3527.checks.some(c => c.includes("Polarity unverified")) ? true : JSON.stringify({ gWl, g3527 });
+  });
 
   return defs;
 }
@@ -4673,8 +4829,8 @@ function updateUiLocks() {
   if ($("btnSerial")) $("btnSerial").disabled = c;
   if ($("btnSim")) $("btnSim").disabled = c;
   if ($("btnUsbSerial")) $("btnUsbSerial").disabled = c;
-  if ($("btnDisc")) $("btnDisc").disabled = !c || state.busy || state.mon.running;
-  if ($("btnRun")) $("btnRun").disabled = !c || state.busy || state.mon.running;
+  if ($("btnDisc")) $("btnDisc").disabled = !c || (state.busy && !state.insp.live) || state.mon.running;
+  if ($("btnRun")) $("btnRun").disabled = !c || (state.busy && !state.insp.live) || state.mon.running;
   if ($("btnStop")) $("btnStop").disabled = !state.busy || state.mon.running;
   if ($("btnPrint")) $("btnPrint").disabled = !hasSnap;
   if ($("btnCopy")) $("btnCopy").disabled = !hasSnap;
@@ -4690,6 +4846,12 @@ function onDisconnected(reason) {
   transport = null; state.connType = null; state.deviceName = ""; state.busy = false; state.abort = true;
   state.mon.runId++;
   state.mon.running = false; state.mon.paused = false;
+  state.mon.focusKey = null;
+  state.insp.runId++;
+  state.insp.live = false;
+  state.insp.paused = false;
+  state.insp.boosted = false;
+  if (state.insp.open) renderInspectorView();
   state.activeEcu = null; state.activeSess = null; state.escalated = false; state.escFailed = false; state.appliedSpeed = null;
   releaseWakeLock();
   logLine(reason, "l-sys");
@@ -4712,8 +4874,556 @@ function refreshCurrentRender() {
   renderAllViews(vm, state.currentSnap.watchdogs || evaluateWatchdogs(vm, state.currentSnap.atrv), state.currentSnap.health || computeOverallHealth(vm, evaluateWatchdogs(vm, state.currentSnap.atrv), state.currentSnap.atrv), state.currentSnap.atrv);
 }
 
+// =========================================================================
+// LIVE SENSOR INSPECTOR (v4.5.2 — INDUSTRY-STANDARD PRIORITY FOCUS)
+// =========================================================================
+const COMPANION_MAP = {
+  "BMS:3417": ["3415", "34D5", "3401"],
+  "BMS:3415": ["3417", "34D5", "3401"],
+  "BMS:3419": ["3415", "3417", "34D5"],
+  "BMS:341A": ["3417", "3415", "34D5"],
+  "BMS:34D5": ["3415", "3417", "3401"],
+  "BMS:3400": ["3401", "3402"],
+  "BMS:3401": ["3400", "34D5"],
+  "BMS:3402": ["3400", "3401", "3403"],
+  "BMS:3409": ["340B", "3410", "3411"],
+  "BMS:340B": ["3409", "3410", "3411"],
+  "BMS:3413": ["3400", "340D"],
+  "BMS:3527": ["340D", "3404"],
+  "DCDC:1317": ["1313", "1310"],
+  "DCDC:1312": ["1317", "1313"],
+  "VECU:34F5": ["34F6", "34EC", "34EB"],
+  "VECU:34F6": ["34F5", "34EC", "34EB"],
+  "MCU:0510": ["0511", "0517"],
+  "MCU:0511": ["0510", "0517"],
+  "MCU:0512": ["0513", "0517"],
+  "MCU:0517": ["0510", "0511"]
+};
+const CALC_BMS_DIDS = ["3400", "3401", "3402", "3403", "3415", "3417"];
+const INSP_IDLE_MS = 60000;
+
+function getSensorPriorityInfo(sensor) {
+  const [, , , , ecu, did, , , , , grp] = sensor;
+  const key = ecu + ":" + did;
+  const isWl = WATCHLIST.has(key);
+  if (grp === "CALC") {
+    return { prio: "CALC", badgeCls: "P2", label: "Computed KPI", intervalMs: 1000, rateLabel: "~1 Hz (from BMS)", isWatchlist: false, isCalc: true, rationale: "Derived from live pack voltage/current/SoC registers on the BMS without extra ECU switching." };
+  }
+  if (PRIO_P0.has(key)) {
+    return { prio: "P0", badgeCls: "P0", label: "P0 Critical", intervalMs: 400, rateLabel: "~2.5 Hz (400 ms)", isWatchlist: isWl, isCalc: false, rationale: "Safety, HV traction, cell extremes, speed, or 12V stability — polled fastest per ISO 14229 diagnostic practice." };
+  }
+  if (PRIO_P1.has(key)) {
+    return { prio: "P1", badgeCls: "P1", label: "P1 Fast System", intervalMs: 850, rateLabel: "~1.2 Hz (850 ms)", isWatchlist: isWl, isCalc: false, rationale: "Thermal loop, DC-DC, charging, or brake subsystem — balanced refresh with low CAN bus load." };
+  }
+  if (PRIO_P3.has(key)) {
+    return { prio: "P3", badgeCls: "P3", label: "P3 Static", intervalMs: 10000, rateLabel: "On-demand + 10 s", isWatchlist: isWl, isCalc: false, rationale: "Slow-changing lifetime counter (SoH, odometer, Ah) — avoids wasting CAN bandwidth and 12V power." };
+  }
+  return { prio: "P2", badgeCls: "P2", label: isWl ? "P2 Watchlist" : "P2 Deep", intervalMs: 1600, rateLabel: "0.6 Hz (1.6 s)", isWatchlist: isWl, isCalc: false, rationale: "Deep diagnostic or calibration-watch register — paced refresh with deadband change detection." };
+}
+
+function getCompanionDids(sensor) {
+  const [, , , , ecu, did, , , , , grp] = sensor;
+  if (grp === "CALC") return [];
+  const key = ecu + ":" + did;
+  const list = COMPANION_MAP[key] || [];
+  // Enforce strictly same-ECU companion reads (zero header switch / no bus thrashing)
+  return list.filter(cd => cd !== did && SENSORS.some(s => s[10] !== "CALC" && s[4] === ecu && s[5] === cd));
+}
+
+function getDetailedSensorGuide(sensor, val, status, nrc, valMap) {
+  const [id, , plainTitle, , ecu, did, , vmin, vmax, unit, grp, , desc] = sensor;
+  const key = ecu + ":" + did;
+  const pInfo = getSensorPriorityInfo(sensor);
+  const asmt = (val != null && status === "OK") ? assessReading(sensor, val, valMap || new Map()) : null;
+  const checks = [];
+  let meaning = desc || `Measures ${plainTitle} from ${ECUS[ecu]?.plain || ecu}.`;
+  let rangeNote = grp === "CALC"
+    ? `Calculated signal (typical display range: ${vmin}..${vmax} ${unit}).`
+    : `Typical display range: ${vmin}..${vmax}${unit ? " " + unit : ""}.`;
+
+  if (key === "BMS:3415" || key === "BMS:3417" || key === "BMS:34D5") {
+    rangeNote = "LFP healthy rest: 3.10–3.45 V per cell, ΔV ≤ 45 mV (watch 45–75 mV, inspect >75 mV at rest). Under 100% AC charging, cells naturally rise toward 3.60–3.65 V.";
+    checks.push("Compare Min/Max cell voltage together with Pack Current — heavy acceleration temporarily sags voltage (IR drop).");
+    checks.push("Check balance spread again after a full 100% AC slow charge with the car settled.");
+  } else if (key === "BMS:3403") {
+    rangeNote = "Healthy new pack: ~95–100%. Tata EV HV battery warranty floor is typically 70% SoH.";
+    checks.push("Compare SoH trend across monthly History scans rather than single-day changes.");
+  } else if (key === "BMS:3413") {
+    rangeNote = "Healthy EV HV isolation: >1,000 kΩ (>500 Ω/V minimum industry rule; ~170 kΩ at 340 V).";
+    checks.push("Drop below 500 kΩ warrants checking for moisture at charge port or underbody connectors.");
+  } else if (key === "BMS:3409" || key === "BMS:340B" || key === "BMS:3410" || key === "BMS:3411") {
+    rangeNote = "Ideal LFP pack temp: 20–38 °C. Watch >42 °C; fast-charge/power limiting typically begins near 45 °C+.";
+    checks.push("If ΔT (Max − Min) exceeds 6 °C, monitor chiller coolant inlet vs outlet temps.");
+  } else if (key === "DCDC:1317" || key === "DCDC:1312" || key === "BCM:7008" || key === "BMS:3492") {
+    rangeNote = "READY/charging: 13.2–14.5 V (DC-DC actively charging). App Aux Guard pauses below 12.40 V and hard-stops at ≤12.30 V.";
+    checks.push("If 12V stays <12.40 V in READY, check DC-DC output current (1313) and 12V battery health.");
+  } else if (key === "VECU:34F5" || key === "VECU:34F6") {
+    rangeNote = "Normal AC charging pin temp stays close to ambient (<65 °C). Alert above 80 °C.";
+    checks.push("Elevated single-pin temp points to a loose wall socket, worn plug pins, or oxidized contacts.");
+  } else if (key === "BMS:3527") {
+    checks.push("Polarity unverified on Tata Punch.ev: if Fault Rank (340D) = 0 and contactors (3404) = 6, 0x01 is likely active-low — cross-check VECU 3489/3563.");
+  } else if (status === "SLEEP") {
+    checks.push(ECUS[ecu]?.sleepHint || "This computer sleeps when inactive. Put car in READY mode or plug in charger to wake it.");
+  } else if (status === "NRC") {
+    checks.push(formatNrc(nrc) + " — not every vehicle trim/firmware exposes every catalog DID.");
+  }
+
+  if (pInfo.isWatchlist) {
+    checks.unshift("Unconfirmed calibration (Watchlist): values/scaling are still being validated on real Punch.ev logs. Use Event Tags during braking/driving/charging to capture evidence.");
+  }
+  if (!checks.length) {
+    checks.push(asmt?.note || "Normal read-only telemetry. Compare against previous snapshots in History if you notice unexpected jumps.");
+  }
+  return { meaning, rangeNote, checks, asmt, pInfo };
+}
+
+function getLatestValMap() {
+  const vm = buildValMapFromSnap(state.currentSnap);
+  if (state.currentDecoded) {
+    for (let i = 0; i < SENSORS.length; i++) {
+      const d = state.currentDecoded[i];
+      if (d && d.status === "OK" && typeof d.val === "number" && Number.isFinite(d.val)) {
+        vm.set(SENSORS[i][1], d.val);
+      }
+    }
+  }
+  if (state.mon.running) {
+    for (const [id, v] of state.mon.lastVals.entries()) {
+      const s = sensorMapEntry(id);
+      if (s && typeof v === "number" && Number.isFinite(v)) vm.set(s[1], v);
+    }
+  }
+  return vm;
+}
+
+function pushInspectorSample(val, hex, status, nrc, latMs, companions) {
+  const insp = state.insp;
+  insp.lastStatus = status;
+  insp.lastNrc = nrc ?? null;
+  if (latMs != null) insp.lastLatencyMs = latMs;
+  insp.lastUpdated = nowTs();
+  if (Array.isArray(companions)) insp.companions = companions;
+  if (status === "OK" && typeof val === "number" && Number.isFinite(val)) {
+    insp.lastVal = val;
+    insp.lastHex = String(hex || "");
+    insp.samples.push(val);
+    if (insp.samples.length > 40) insp.samples.shift();
+    if (insp.minVal == null || val < insp.minVal) insp.minVal = val;
+    if (insp.maxVal == null || val > insp.maxVal) insp.maxVal = val;
+    insp.sumVal += val;
+    insp.count++;
+    if (state.currentDecoded && insp.sensorId != null) {
+      state.currentDecoded[insp.sensorId] = { id: insp.sensorId, status: "OK", val, hex: String(hex || ""), nrc: null };
+    }
+  }
+}
+
+function updateCardInPlace(sensor, val, hex) {
+  const card = document.querySelector(`.scard[data-sensor-id="${sensor[0]}"]`);
+  if (!card) return;
+  const fmt = formatHumanValue(sensor, val);
+  const asmt = assessReading(sensor, val, getLatestValMap());
+  card.className = "scard tappable " + asmt.cls;
+  const valEl = card.querySelector(".sc-val");
+  if (valEl) { valEl.textContent = fmt.text; valEl.className = "sc-val" + (fmt.isText ? " txt" : ""); }
+  const pillEl = card.querySelector(".pill");
+  if (pillEl) { pillEl.textContent = asmt.badge; pillEl.className = "pill " + asmt.cls; }
+  const rbar = card.querySelector(".rbar > div");
+  if (rbar && !fmt.isText) {
+    const pct = Math.max(0, Math.min(100, ((val - sensor[7]) / Math.max(1e-6, sensor[8] - sensor[7])) * 100));
+    rbar.style.width = pct.toFixed(0) + "%";
+    rbar.style.background = `var(--${asmt.cls === "info" ? "accent" : asmt.cls})`;
+  }
+}
+
+function renderInspectorView() {
+  const insp = state.insp;
+  if (!insp.open) return;
+  const s = sensorMapEntry(insp.sensorId);
+  if (!s) return;
+  const [id, fullName, plainTitle, cat, ecu, did, eq, vmin, vmax, unit, grp, tier] = s;
+  const key = ecu + ":" + did;
+  const vm = getLatestValMap();
+  const guide = getDetailedSensorGuide(s, insp.lastVal, insp.lastStatus, insp.lastNrc, vm);
+  const p = guide.pInfo;
+
+  if ($("inspTitle")) $("inspTitle").textContent = plainTitle;
+  if ($("inspSub")) $("inspSub").textContent = `${ECUS[ecu]?.plain || ecu} · ${grp === "CALC" ? "Calculated KPI" : `DID 22${did}`}`;
+
+  const badges = [
+    `<span class="p-badge ${esc(p.badgeCls)}">${esc(p.label)}</span>`,
+    `<span class="pill" style="padding:2px 7px;font-size:10px;">${esc(p.rateLabel)}</span>`
+  ];
+  if (p.isWatchlist) badges.push(`<span class="p-badge WL">WL · Unconfirmed</span>`);
+  if (state.mon.running) badges.push(`<span class="pill ${insp.boosted ? "ok" : "info"}" style="padding:2px 7px;font-size:10px;">${insp.boosted ? "Boosted to P0" : "Monitor Feed"}</span>`);
+  else if (insp.live && !insp.paused) badges.push(`<span class="pill ok" style="padding:2px 7px;font-size:10px;">● Live · ${state.activeSess ? "10" + state.activeSess : "DEMO"}</span>`);
+  else if (insp.paused) badges.push(`<span class="pill warn" style="padding:2px 7px;font-size:10px;">Paused</span>`);
+  else if (!transport) badges.push(`<span class="pill" style="padding:2px 7px;font-size:10px;">Snapshot Only</span>`);
+  if ($("inspBadges")) $("inspBadges").innerHTML = badges.join("");
+
+  const banner = $("inspBanner");
+  if (banner) {
+    if (insp.lastStatus === "GUARD_WARN" || insp.lastStatus === "GUARD_STOP") {
+      banner.style.display = "block";
+      banner.className = "banner " + (insp.lastStatus === "GUARD_STOP" ? "err" : "warn");
+      banner.textContent = (insp.lastStatus === "GUARD_STOP" ? "🛑 " : "⚠️ ") + (insp._bannerMsg || "12V Aux Guard triggered.");
+    } else if (insp.lastStatus === "SLEEP") {
+      banner.style.display = "block";
+      banner.className = "banner warn";
+      banner.textContent = `💤 ${ECUS[ecu]?.plain || ecu} is sleeping — put car in READY mode or plug in charger.`;
+    } else if (insp.lastStatus === "NRC") {
+      banner.style.display = "block";
+      banner.className = "banner warn";
+      banner.textContent = `ℹ️ ${formatNrc(insp.lastNrc)}`;
+    } else if (insp._bannerMsg) {
+      banner.style.display = "block";
+      banner.className = "banner info";
+      banner.textContent = insp._bannerMsg;
+    } else {
+      banner.style.display = "none";
+    }
+  }
+
+  const fmt = (insp.lastVal != null && (insp.lastStatus === "OK" || insp.lastStatus === "SNAPSHOT" || insp.lastStatus === "IDLE"))
+    ? formatHumanValue(s, insp.lastVal)
+    : { text: insp.lastStatus === "READING" ? "Reading…" : "--", isText: true };
+  if ($("inspVal")) {
+    $("inspVal").textContent = fmt.text;
+    $("inspVal").className = "insp-val" + (fmt.isText ? " txt" : "");
+  }
+  const asmt = (insp.lastVal != null && (insp.lastStatus === "OK" || insp.lastStatus === "SNAPSHOT"))
+    ? assessReading(s, insp.lastVal, vm)
+    : { cls: insp.lastStatus === "SLEEP" ? "warn" : "", badge: insp.lastStatus === "READING" ? "Polling" : insp.lastStatus === "SLEEP" ? "Sleeping" : insp.lastStatus === "NRC" ? "N/A" : "Offline" };
+  if ($("inspAssessPill")) {
+    $("inspAssessPill").textContent = asmt.badge;
+    $("inspAssessPill").className = "pill " + asmt.cls;
+  }
+
+  const sparkClr = asmt.cls === "err" ? "var(--err)" : asmt.cls === "warn" ? "var(--warn)" : "var(--accent)";
+  if ($("inspSpark")) $("inspSpark").innerHTML = buildSparkSvg(insp.samples, sparkClr, { minSpan: Math.max(0.5, getDeadband(s) * 2) });
+
+  const isDiscrete = unit === "bool" || !!ENUM_MAP[String(id)];
+  if ($("inspDelta")) {
+    if (insp.baseVal != null && insp.lastVal != null && !isDiscrete) {
+      const d = insp.lastVal - insp.baseVal;
+      $("inspDelta").textContent = Math.abs(d) < 1e-4 ? "0" : `${d > 0 ? "+" : ""}${Number(d.toFixed(2))} ${unit}`;
+    } else if (insp.baseVal != null && insp.lastVal != null && insp.baseVal !== insp.lastVal) {
+      $("inspDelta").textContent = "Changed";
+    } else {
+      $("inspDelta").textContent = "--";
+    }
+  }
+  if ($("inspMinMax")) {
+    $("inspMinMax").textContent = (insp.minVal != null && insp.maxVal != null)
+      ? (isDiscrete ? `${insp.count} read(s)` : `${Number(insp.minVal.toFixed(1))} / ${Number(insp.maxVal.toFixed(1))}`)
+      : "--";
+  }
+  if ($("inspLat")) $("inspLat").textContent = insp.lastLatencyMs != null ? `${Math.round(insp.lastLatencyMs)} ms` : (insp.lastUpdated || "--");
+  if ($("inspTimer")) {
+    if (insp.live && !insp.paused && insp.idleUntil > 0) {
+      const left = Math.max(0, Math.ceil((insp.idleUntil - Date.now()) / 1000));
+      $("inspTimer").textContent = `${left}s auto-stop`;
+    } else if (state.mon.running) {
+      $("inspTimer").textContent = `Cycle #${state.mon.cycle}`;
+    } else {
+      $("inspTimer").textContent = insp.paused ? "Paused" : "Idle";
+    }
+  }
+
+  if ($("inspCompanions")) {
+    $("inspCompanions").innerHTML = insp.companions.map(c =>
+      `<span class="kpi-chip">${esc(c.label)}: <strong>${esc(c.disp)}</strong></span>`
+    ).join("");
+  }
+
+  // Controls visibility
+  if ($("btnInspToggle")) {
+    $("btnInspToggle").style.display = (transport && !state.mon.running && !state.busy || insp.live) ? "inline-flex" : "none";
+    $("btnInspToggle").textContent = (insp.live && !insp.paused) ? "⏸ Pause Live" : "▶ Start Live";
+    $("btnInspToggle").className = "btn sm " + ((insp.live && !insp.paused) ? "warn" : "ok");
+  }
+  if ($("btnInspOnce")) $("btnInspOnce").disabled = !transport || state.mon.running || (state.busy && !insp.live);
+  if ($("btnInspBoost")) {
+    $("btnInspBoost").style.display = (state.mon.running && grp !== "CALC") ? "inline-flex" : "none";
+    $("btnInspBoost").textContent = insp.boosted ? "✓ Pinned P0" : "🚀 Boost to P0";
+  }
+  if ($("btnInspKeep")) $("btnInspKeep").style.display = (insp.live && !insp.paused) ? "inline-flex" : "none";
+
+  if ($("inspGuide")) {
+    $("inspGuide").innerHTML =
+      `<h4>What This Sensor Means</h4><div>${esc(guide.meaning)}</div>` +
+      `<div style="margin-top:6px;"><strong>Healthy Range &amp; Priority:</strong> ${esc(guide.rangeNote)}<div style="color:var(--dim);font-size:11.5px;margin-top:2px;">${esc(p.rationale)}</div></div>` +
+      `<h4 style="margin-top:9px;">Industry Checks &amp; Guidance</h4><ul>${guide.checks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  }
+  if ($("inspTechGrid")) {
+    const ec = ECUS[ecu];
+    const items = [
+      ["Catalog ID", `#${id} (${cat}, T${tier})`],
+      ["Full Key", fullName],
+      ["ECU Route", ec ? `${ecu} (${ec.tx}→${ec.rx})` : ecu],
+      ["UDS Request", grp === "CALC" ? "Computed" : `22${did}${state.singleCache.has(key) ? "1 (fast)" : ""}`],
+      ["Raw Hex", insp.lastHex || "--"],
+      ["Deadband", `${getDeadband(s)} ${unit || "enum"}`],
+      ["Equation", eq],
+      ["Session", state.mon.running ? "Live Monitor" : (state.activeSess ? `10${state.activeSess}` : "Default 1001")]
+    ];
+    $("inspTechGrid").innerHTML = items.map(([k, v]) =>
+      `<div><span class="insp-tech-k">${esc(k)}:</span> ${esc(v)}</div>`
+    ).join("");
+  }
+}
+
+async function readInspectorOnce(s, cfg, myRunId) {
+  const insp = state.insp;
+  const [, , , , ecu, did, eq, , , , grp] = s;
+  const t0 = performance.now();
+
+  if (grp === "CALC") {
+    const awake = await selectAndPingEcu("BMS", true);
+    if (!awake) { pushInspectorSample(null, "", "SLEEP", null, performance.now() - t0, []); return; }
+    const vm = getLatestValMap();
+    for (const cd of CALC_BMS_DIDS) {
+      if (myRunId !== insp.runId) return;
+      const p = await readDidSmart("BMS", cd, cfg, false);
+      if (p.ok) {
+        for (const cs of sensorsForKey("BMS:" + cd)) {
+          try { vm.set(cs[1], evalEquation(cs[6], hexToBytes(p.hex), null)); } catch(_) {}
+        }
+      }
+    }
+    try {
+      const val = evalEquation(eq, new Uint8Array(), vm);
+      pushInspectorSample(val, "CALC", "OK", null, performance.now() - t0, []);
+    } catch (_) {
+      pushInspectorSample(null, "", "PARSE_ERR", null, performance.now() - t0, []);
+    }
+    return;
+  }
+
+  if (state.activeEcu !== ecu || !state.activeSess) {
+    const awake = await selectAndPingEcu(ecu, true);
+    if (!awake) {
+      pushInspectorSample(null, "", "SLEEP", null, performance.now() - t0, []);
+      return;
+    }
+  }
+  const p = await readDidSmart(ecu, did, cfg, false);
+  const latMs = performance.now() - t0;
+  if (myRunId !== insp.runId) return;
+
+  if (!p.ok) {
+    if (p.status === "NRC" && (p.nrc === "31" || p.nrc === "12") && isLiveConn() && !state.suppCache.has(ecu + ":" + did)) {
+      state.strikes[ecu + ":" + did] = (state.strikes[ecu + ":" + did] || 0) + 1;
+      if (state.strikes[ecu + ":" + did] >= 2) state.unsupCache.add(ecu + ":" + did);
+    }
+    pushInspectorSample(null, p.hex || "", p.status, p.nrc, latMs, []);
+    return;
+  }
+
+  let val;
+  try { val = evalEquation(eq, hexToBytes(p.hex), getLatestValMap()); }
+  catch (_) { pushInspectorSample(null, p.hex, "PARSE_ERR", null, latMs, []); return; }
+  if (isLiveConn()) { state.suppCache.add(ecu + ":" + did); state.unsupCache.delete(ecu + ":" + did); delete state.strikes[ecu + ":" + did]; }
+
+  // Read same-ECU companion context DIDs (zero header switch)
+  const comps = [];
+  for (const cd of getCompanionDids(s)) {
+    if (myRunId !== insp.runId || !transport || insp.paused) break;
+    const cp = await readDidSmart(ecu, cd, cfg, true);
+    if (cp.ok) {
+      const cSens = sensorsForKey(ecu + ":" + cd)[0];
+      if (cSens) {
+        try {
+          const cv = evalEquation(cSens[6], hexToBytes(cp.hex), getLatestValMap());
+          comps.push({ label: cSens[2].split(" ").slice(0, 2).join(" "), disp: formatHumanValue(cSens, cv).text });
+          if (state.currentDecoded) state.currentDecoded[cSens[0]] = { id: cSens[0], status: "OK", val: cv, hex: cp.hex, nrc: null };
+        } catch(_) {}
+      }
+    }
+  }
+  pushInspectorSample(val, p.hex, "OK", null, latMs, comps);
+  updateCardInPlace(s, val, p.hex);
+}
+
+async function runInspectorLoop(myRunId) {
+  const insp = state.insp;
+  const s = sensorMapEntry(insp.sensorId);
+  if (!s) return;
+  const pInfo = getSensorPriorityInfo(s);
+  let cycle = 0;
+  insp.heldWake = true;
+  await acquireWakeLock();
+  if (myRunId !== insp.runId || !insp.open || !transport) return;
+
+  while (insp.open && insp.live && myRunId === insp.runId && transport && !state.mon.running) {
+    if (insp.paused) {
+      renderInspectorView();
+      await sleep(220);
+      continue;
+    }
+    if (Date.now() >= insp.idleUntil) {
+      insp.paused = true;
+      insp._bannerMsg = "Auto-paused after 60 s to protect 12V battery. Tap Start Live or Refresh Now.";
+      try { await restoreActiveSession(); } catch(_) {}
+      renderInspectorView();
+      continue;
+    }
+    cycle++;
+    const cfg = TIMINGS[$("speedSel")?.value || "balanced"] || TIMINGS.balanced;
+    if (cycle === 1 || cycle % 4 === 0) {
+      const v12 = await readAtrv();
+      if (myRunId !== insp.runId || !insp.open || !transport) break;
+      const g = checkAuxGuard(v12, "Sensor Inspector");
+      if (!g.ok) {
+        if (isLiveConn()) {
+          playAlertBeep(g.hard);
+          insp._bannerMsg = g.msg;
+          insp.lastStatus = g.hard ? "GUARD_STOP" : "GUARD_WARN";
+          if (g.hard) {
+            insp.live = false;
+            insp.paused = true;
+            try { await restoreActiveSession(); } catch(_) {}
+            if (insp.heldWake) { await releaseWakeLock(); insp.heldWake = false; }
+            state.busy = false; updateUiLocks();
+            renderInspectorView();
+            return;
+          }
+          insp.paused = true;
+          try { await restoreActiveSession(); } catch(_) {}
+          renderInspectorView();
+          continue;
+        } else {
+          insp._bannerMsg = `Demo Preview — on a real car: ${g.msg}`;
+        }
+      } else if (insp._bannerMsg && insp._bannerMsg.startsWith("Demo Preview")) {
+        insp._bannerMsg = "";
+      }
+    }
+
+    await readInspectorOnce(s, cfg, myRunId);
+    if (myRunId !== insp.runId || !insp.open) break;
+    renderInspectorView();
+    if (insp.lastStatus === "SLEEP" || insp.lastStatus === "NRC") {
+      insp.paused = true;
+      renderInspectorView();
+      continue;
+    }
+    await sleep(pInfo.intervalMs);
+  }
+}
+
+async function startInspectorLive() {
+  const insp = state.insp;
+  if (!insp.open || !transport || state.mon.running) return;
+  if (state.busy && !insp.live) {
+    insp._bannerMsg = "A snapshot scan is in progress — wait for it to finish, then tap Start Live.";
+    renderInspectorView();
+    return;
+  }
+  insp._bannerMsg = "";
+  insp.paused = false;
+  insp.idleUntil = Date.now() + INSP_IDLE_MS;
+  if (insp.live) { renderInspectorView(); return; }
+  insp.live = true;
+  state.busy = true;
+  insp.lastStatus = "READING";
+  const myRunId = ++insp.runId;
+  updateUiLocks();
+  renderInspectorView();
+  runInspectorLoop(myRunId).catch(err => {
+    if (myRunId === insp.runId) {
+      insp.live = false;
+      insp.paused = true;
+      insp._bannerMsg = `Inspector error: ${err.message}`;
+      state.busy = false; updateUiLocks();
+      renderInspectorView();
+    }
+  });
+}
+
+async function closeSensorInspector() {
+  const insp = state.insp;
+  const wasLive = insp.live;
+  insp.runId++;
+  insp.open = false;
+  insp.live = false;
+  insp.paused = false;
+  insp._bannerMsg = "";
+  if (insp.boosted) { state.mon.focusKey = null; insp.boosted = false; }
+  $("sensorInspModal")?.classList.remove("open");
+  if (wasLive) {
+    try { await restoreActiveSession(); } catch(_) {}
+    if (insp.heldWake) { await releaseWakeLock(); insp.heldWake = false; }
+    state.busy = false;
+    updateUiLocks();
+  }
+}
+
+function openSensorInspectorByKey(key) {
+  const [ecu, did] = String(key || "").split(":");
+  const s = SENSORS.find(x => x[4] === ecu && x[5] === did);
+  if (s) openSensorInspector(s[0]);
+}
+
+function openSensorInspector(sensorId) {
+  const s = sensorMapEntry(sensorId);
+  if (!s) return;
+  const prevLive = state.insp.live;
+  state.insp.runId++;
+  state.insp.open = true;
+  state.insp.sensorId = sensorId;
+  state.insp.live = false;
+  state.insp.paused = false;
+  state.insp.samples = [];
+  state.insp.minVal = null;
+  state.insp.maxVal = null;
+  state.insp.sumVal = 0;
+  state.insp.count = 0;
+  state.insp.baseVal = null;
+  state.insp.lastVal = null;
+  state.insp.lastHex = "";
+  state.insp.lastStatus = "IDLE";
+  state.insp.lastNrc = null;
+  state.insp.lastLatencyMs = null;
+  state.insp.lastUpdated = null;
+  state.insp.companions = [];
+  state.insp._bannerMsg = "";
+  state.insp.boosted = state.mon.running && state.mon.focusKey === (s[4] + ":" + s[5]);
+
+  const dec = state.currentDecoded ? state.currentDecoded[sensorId] : null;
+  if (dec && dec.status === "OK" && typeof dec.val === "number" && Number.isFinite(dec.val)) {
+    state.insp.baseVal = dec.val;
+    state.insp.lastVal = dec.val;
+    state.insp.lastHex = dec.hex || "";
+    state.insp.lastStatus = "SNAPSHOT";
+    state.insp.samples = [dec.val];
+    state.insp.minVal = dec.val;
+    state.insp.maxVal = dec.val;
+    state.insp.sumVal = dec.val;
+    state.insp.count = 1;
+  } else if (dec) {
+    state.insp.lastStatus = dec.status;
+    state.insp.lastNrc = dec.nrc;
+  }
+
+  $("sensorInspModal")?.classList.add("open");
+  renderInspectorView();
+
+  if (prevLive) {
+    state.busy = false;
+  }
+  if (transport && !state.mon.running && !state.busy) {
+    startInspectorLive();
+  }
+}
+
 // Android hardware Back button handler
 window.__onNativeBack = function() {
+  const inspModal = $("sensorInspModal");
+  if (inspModal && inspModal.classList.contains("open")) {
+    closeSensorInspector();
+    return true;
+  }
   const modal = $("btPickerModal");
   if (modal && modal.classList.contains("open")) {
     modal.classList.remove("open");
@@ -5100,6 +5810,80 @@ function init() {
     $("fuzzOneOut").innerHTML = `<div class="test-row ${r.allowed?"pass":"fail"}"><strong>${r.allowed?"✅ ALLOWED (Read-Only Safe)":"🛡️ BLOCKED"}</strong><div class="test-detail">${esc(r.msg)}</div></div>`;
   });
   $("btnFuzzSuite")?.addEventListener("click", runSafetyFuzzSuite);
+
+  // Live Sensor Inspector controls
+  $("btnInspClose")?.addEventListener("click", closeSensorInspector);
+  $("sensorInspModal")?.addEventListener("click", (ev) => { if (ev.target === $("sensorInspModal")) closeSensorInspector(); });
+  $("btnInspToggle")?.addEventListener("click", () => {
+    if (!state.insp.live) { startInspectorLive(); return; }
+    state.insp.paused = !state.insp.paused;
+    if (!state.insp.paused) { state.insp.idleUntil = Date.now() + INSP_IDLE_MS; state.insp._bannerMsg = ""; }
+    else restoreActiveSession().catch(() => {});
+    renderInspectorView();
+  });
+  $("btnInspOnce")?.addEventListener("click", async () => {
+    const s = sensorMapEntry(state.insp.sensorId);
+    if (!s || !transport || state.mon.running) return;
+    if (state.busy && !state.insp.live) return;
+    state.insp.idleUntil = Date.now() + INSP_IDLE_MS;
+    state.insp._bannerMsg = "";
+    const cfg = TIMINGS[$("speedSel")?.value || "balanced"] || TIMINGS.balanced;
+    const wasBusy = state.busy;
+    if (!wasBusy) { state.busy = true; updateUiLocks(); }
+    try { await readInspectorOnce(s, cfg, state.insp.runId); }
+    finally { if (!wasBusy && !state.insp.live) { state.busy = false; await restoreActiveSession().catch(() => {}); updateUiLocks(); } }
+    renderInspectorView();
+  });
+  $("btnInspBoost")?.addEventListener("click", () => {
+    const s = sensorMapEntry(state.insp.sensorId);
+    if (!s || !state.mon.running) return;
+    const key = s[4] + ":" + s[5];
+    if (state.mon.focusKey === key) {
+      state.mon.focusKey = null; state.insp.boosted = false;
+      showToast("Removed P0 focus boost");
+    } else {
+      state.mon.focusKey = key; state.insp.boosted = true;
+      showToast(`${s[2]} boosted to P0 every cycle`);
+    }
+    renderInspectorView();
+  });
+  $("btnInspKeep")?.addEventListener("click", () => {
+    state.insp.idleUntil = Date.now() + INSP_IDLE_MS;
+    showToast("Live focus extended +60 s");
+    renderInspectorView();
+  });
+  $("btnInspTag")?.addEventListener("click", () => {
+    const s = sensorMapEntry(state.insp.sensorId);
+    if (!s) return;
+    const vTxt = state.insp.lastVal != null ? formatHumanValue(s, state.insp.lastVal).text : "--";
+    addEventTag(`Inspect ${s[4]} ${s[5]} (${vTxt})`);
+    showToast("Event marker logged");
+  });
+  $("btnInspCopy")?.addEventListener("click", async () => {
+    const s = sensorMapEntry(state.insp.sensorId);
+    if (!s) return;
+    const p = getSensorPriorityInfo(s);
+    const valTxt = state.insp.lastVal != null ? formatHumanValue(s, state.insp.lastVal).text : "--";
+    const info = [
+      `Sensor: ${s[2]} (#${s[0]})`,
+      `ECU/DID: ${s[4]} 22${s[5]} | Priority: ${p.label} (${p.rateLabel})`,
+      `Value: ${valTxt} | Raw Hex: ${state.insp.lastHex || "--"} | Status: ${state.insp.lastStatus}`,
+      `Formula: ${s[6]} | Range: ${s[7]}..${s[8]} ${s[9]}`,
+      `Watchlist Unconfirmed: ${p.isWatchlist ? "YES" : "NO"}`
+    ].join("\n");
+    if (isAndroidBridge() && typeof window.AndroidBridge.copyText === "function") {
+      try { window.AndroidBridge.copyText(info); showToast("Sensor spec copied"); return; } catch(_) {}
+    }
+    try { await navigator.clipboard.writeText(info); showToast("Sensor spec copied"); } catch(_) { alert(info); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state.insp.open && state.insp.live && !state.insp.paused) {
+      state.insp.paused = true;
+      state.insp._bannerMsg = "Auto-paused while app was in background to protect 12V battery.";
+      restoreActiveSession().catch(() => {});
+      renderInspectorView();
+    }
+  });
 
   // Initial renders
   renderCapabilities();
