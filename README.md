@@ -2,6 +2,10 @@
 
 Offline, read-only EV battery health diagnostics, priority-batched live monitor, 102-cell LFP balance map, calibration lab, and automated testing suite for the **Tata Punch.ev Empowered+ LR (35 kWh LFP)**.
 
+## Direct Download
+- **Android APK (`v4.5.1`, 141 KB):** [Download `PunchEV_Care_Pro_v4_5.apk`](releases/PunchEV_Care_Pro_v4_5.apk) ([checksum](releases/PunchEV_Care_Pro_v4_5.apk.sha256): `e1ddc2b48fe20cf7d21cb2e9ab0420d56ee8fb5a07013a4adbd124d0db7d6d96`)
+- **Standalone Web App:** [assets/index.html](assets/index.html)
+
 ## Highlights
 - **100% Read-Only Safety (Defense in Depth):** Strict command allowlist enforced in **both** JavaScript (`assertSafeCommand`) and native Android Java (`ObdBridge.assertSafeCommand`). Write/control UDS SIDs (`2E`, `11`, `28`, `34–37`, `2F`, `31`, `14`), stalling DIDs, and control characters/newline injections are permanently blocked.
 - **100% Offline & Privacy-First:** Declares **zero `INTERNET` permission**. No cloud, analytics, accounts, or tracking.

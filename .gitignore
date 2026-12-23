@@ -1,6 +1,7 @@
 # Build outputs & local signing keys (NEVER commit private keystores)
 build/
 *.apk
+!releases/*.apk
 *.idsig
 *.jks
 *.keystore
