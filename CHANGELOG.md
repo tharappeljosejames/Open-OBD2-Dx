@@ -2,6 +2,14 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v4.7.3 — Live Sensor Search & 360° Tata Punch.ev Exterior View (2026-12-23)
+### Added
+- **Live Sensor Search bar (`#liveSearch`) on `Health` tab:** Real-time filtering across all categories and tiers, clear (`×`) button, Escape-to-clear, and one-tap jump (`Open in Sensors Tab ↗`) when searching pre-scan or with 0 working matches.
+- **Upgraded `Sensors` catalog search (`#qSearch`):** Shared multi-word AND matcher (`matchesSensorQuery()` supporting plain English, `22XXXX`, and `ECU:DID`), clear (`×`) button, Escape-to-clear, and inline **"Search all 879 catalog sensors"** fallback row.
+- **Interactive 360° Live Tata Punch.ev Exterior View (`Health` tab, RHD India):** Offline perspective-projected 3D SVG turntable (drag/spin, `0°–359°` slider, `Front` / `Driver (R)` / `Rear` / `Pass (L)` / `Top` / `↻ Spin`) with hinged 4 doors (`FL`, `FR Driver`, `RL`, `RR`), bonnet, tailgate, full-width LED DRL lightbar, low/high beams, brake lights + high-mount center stop lamp, blinking amber turn indicators, reverse lamp, nose charge flap, interior dome light, and rear EPB rings.
+- **Read-Only Exterior Polling & Naked-Eye Feedback Loop:** Polls 15 `BCM`/`VECU` status DIDs strictly read-only with 12V Aux Guard (plus `Live 1.5s` with 60 s/background auto-pause and 4 interactive Demo Car scenes). Highlights `BCM` vs `VECU` cross-check mismatches, persists **`✓ Match` / `✗ Wrong`** marks + notes in `punchev_veh360_fb_v1`, and exports privacy-scrubbed `punchev_visual_feedback_v1` JSON.
+- **Tests & Fixes:** Fixed `refreshVeh360()` to decode `parseUds22()`'s `hex` field into bytes (`hexToBytes`), polished rear lamp/HMSL z-ordering & compass label radius, and added 3 unit tests (`51/51` unit tests).
+
 ## v4.7.2 — Reliability, Speed & Repository Cleanup (2026-12-23)
 ### Performance
 - **Memoized equation compiler (`_eqCache`)** and hoisted bit/signed helper functions in `evalEquation()` — eliminates repeated `new Function(...)` compilation and GC churn during snapshots and 400 ms Live Monitor loops.
