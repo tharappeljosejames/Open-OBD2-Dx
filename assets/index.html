@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v4.8.0 — Multi-model Tata.ev diagnostics, 360° exterior view, live sensor search, multi-ECU DTC scanner, live sensor inspector, calibration bundle recorder, and gated Expert Mode for Tata Punch.ev Empowered+ LR." />
+<meta name="description" content="Punch.ev Care Pro v4.9.0 — Multi-model Tata.ev diagnostics, 360° view, sensor search & gated AI Assist, multi-ECU DTC scanner, live sensor inspector, calibration bundle recorder, and gated Expert Mode for Tata Punch.ev Empowered+ LR." />
 <meta name="theme-color" content="#0a0f1c" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v4.8.0 — Multi-Model Tata.ev Diagnostics & 360° View</title>
+<title>Punch.ev Care Pro v4.9.0 — Multi-Model Tata.ev Diagnostics & AI Assist</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v4.8.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1c%22%2C%22theme_color%22%3A%22%230a0f1c%22%7D" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v4.9.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1c%22%2C%22theme_color%22%3A%22%230a0f1c%22%7D" />
 <style>
 :root{
   --bg:#0a0f1c; --bg2:#0f172a; --card:#111c30; --card2:#16243d; --border:#233452;
@@ -96,6 +96,11 @@ textarea.mono{font-family:var(--mono);font-size:12px;resize:vertical;}
 .ev-model-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:var(--card2);margin-bottom:10px;}
 .ev-model-bar select{flex:1;min-width:210px;font-weight:700;}
 .ev-model-note{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.35;}
+.ai-diff-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.ai-diff-item{border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--card2);font-size:11.8px;}
+.ai-diff-item.ok{border-left:3px solid var(--ok);}
+.ai-diff-item.err{border-left:3px solid var(--err);background:var(--err-bg);}
+.ai-pre{max-height:170px;overflow:auto;font-family:var(--mono);font-size:11px;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:6px;}
 /* 360° LIVE EXTERIOR CORRELATION VIEW */
 .v360-stage{position:relative;border:1px solid var(--border);border-radius:14px;background:radial-gradient(ellipse at 50% 62%,rgba(56,189,248,.13),rgba(15,23,42,.35) 58%,transparent 78%),var(--card2);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;margin-bottom:8px;}
 .v360-stage:active{cursor:grabbing;}
@@ -362,7 +367,7 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
     <div class="brand">
       <div class="logo">⚡</div>
       <div>
-        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.8.0</span></h1>
+        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.9.0</span></h1>
         <div id="brandSub" class="b-sub">2024 Empowered+ LR · 35 kWh LFP · Diagnostics &amp; Testing Suite</div>
       </div>
     </div>
@@ -752,6 +757,7 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
       <div class="btn-row" style="margin-bottom:8px;">
         <button id="btnCalCapture" class="btn ok sm" disabled>📸 Capture Step 1</button>
         <button id="btnCalExport" class="btn primary sm" disabled>⬇ Export Calibration JSON</button>
+        <button id="btnCalOpenAi" type="button" class="btn xs">🤖 Analyze w/ AI</button>
         <button id="btnCalCopy" class="btn sm" disabled>📋 Copy JSON</button>
         <button id="btnCalReset" class="btn sm">Reset</button>
       </div>
@@ -1112,6 +1118,83 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
   </section>
 
   <section id="tabTech" class="panel">
+    <div class="card" id="aiAssistCard">
+      <div class="chead">
+        <h2 class="ctitle">🤖 AI Assist Mode (PID/DID Tuner &amp; Debugger)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span id="aiOvrCountPill" class="pill info">0 overrides</span>
+          <button id="btnAiToggle" type="button" class="pill clickable ok">🔒 AI Locked</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--dim);margin-bottom:8px;">
+        <strong>Privacy-First &amp; Zero-<code>INTERNET</code> APK:</strong> Locked by default on every launch (never persisted). Scrubs VINs (<code>F190</code>), serials (<code>F18C</code>), secret-key DIDs, MAC addresses, emails, phones, GPS, and API keys before handoff. AI suggestions are <strong>sandbox-validated</strong> (<code>evalEquationSafe()</code> + permanent hard-blocks) and stored separately with one-tap rollback.
+      </div>
+      <div id="aiLockedNotice" class="banner warn" style="margin-bottom:6px;">
+        🔒 <strong>AI Assist is locked.</strong> Tap <strong>AI Locked</strong> (or <strong>Unlock AI Assist</strong>) to acknowledge privacy rules and type <code>AI</code> to enable prompt handoff, safe patch validation, and formula overrides.
+        <div style="margin-top:8px;"><button id="btnAiUnlockCta" type="button" class="btn sm primary">🤖 Unlock AI Assist Mode</button></div>
+      </div>
+      <div id="aiBody" style="display:none;">
+        <div class="btn-row" style="margin-bottom:8px;">
+          <select id="aiAgentSel" aria-label="Target AI agent">
+            <option value="gemini">Agent: Google Gemini</option>
+            <option value="chatgpt">Agent: OpenAI ChatGPT</option>
+            <option value="claude">Agent: Anthropic Claude</option>
+            <option value="ollama">Agent: Ollama / Local OpenAI-Compat</option>
+            <option value="generic">Agent: Generic JSON</option>
+          </select>
+          <select id="aiTaskSel" aria-label="AI task type">
+            <option value="formula">Task: Fix PID/DID Formula &amp; Scaling</option>
+            <option value="new_dids">Task: Propose New Read-Only DIDs</option>
+            <option value="debug">Task: Debug Errors, NRCs, DTCs &amp; 360°</option>
+            <option value="custom">Task: Custom Question / Log Analysis</option>
+          </select>
+          <button id="btnAiBuild" type="button" class="btn sm primary">🛠️ Build Scrubbed Prompt</button>
+          <span id="aiRedactionPill" class="pill ok">🛡️ Ready</span>
+        </div>
+        <textarea id="aiCustomNote" class="mono" rows="2" placeholder="Optional: add dash ground truth, observed behavior, or paste raw log snippet (auto-scrubbed before leaving app)..." style="width:100%;margin-bottom:6px;"></textarea>
+        <div id="aiPromptPreviewWrap" style="display:none;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:11.5px;">Sanitized Outbound Prompt Preview (review before sharing)</strong>
+            <span id="aiPromptBytes" class="mono" style="font-size:10.5px;color:var(--dim);">0 chars</span>
+          </div>
+          <pre id="aiPromptPreview" class="ai-pre"></pre>
+          <div class="btn-row" style="margin-top:6px;">
+            <button id="btnAiShare" type="button" class="btn sm ok">📤 Share to AI App</button>
+            <button id="btnAiCopy" type="button" class="btn sm">📋 Copy Prompt</button>
+            <button id="btnAiSaveTxt" type="button" class="btn xs">⬇ Save .txt</button>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <strong style="font-size:12px;">Optional Local / OpenAI-Compatible Endpoint (Ollama / LM Studio)</strong>
+            <span id="aiEndpointCapPill" class="pill warn">Chrome / Web Only</span>
+          </div>
+          <div id="aiEndpointNote" style="font-size:11px;color:var(--dim);margin-bottom:6px;"></div>
+          <div class="btn-row" style="margin-bottom:6px;">
+            <input id="aiEndpointUrl" type="text" placeholder="http://127.0.0.1:11434/v1/chat/completions" value="http://127.0.0.1:11434/v1/chat/completions" style="flex:1;min-width:210px;" />
+            <input id="aiEndpointModel" type="text" placeholder="Model (e.g. qwen2.5-coder:7b)" style="width:180px;" />
+            <input id="aiEndpointKey" type="password" placeholder="API key (memory-only)" autocomplete="off" style="width:165px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12.5px;" />
+            <button id="btnAiSendLocal" type="button" class="btn sm">🔌 Send Previewed Prompt</button>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
+          <strong style="font-size:12px;">Safe AI Patch Importer (<code>punchev_ai_patch_v1</code>)</strong>
+          <div style="font-size:11px;color:var(--dim);margin:3px 0 6px;">Paste the AI agent's JSON reply below (markdown code fences allowed). Every formula is sandbox-tested via <code>evalEquationSafe()</code> and every DID is checked against permanent hard-blocks before you approve.</div>
+          <textarea id="aiPatchInput" class="mono" rows="4" placeholder='{"format":"punchev_ai_patch_v1","formulaOverrides":[...],"newDids":[...],"findings":[...]}' style="width:100%;margin-bottom:6px;"></textarea>
+          <div class="btn-row">
+            <button id="btnAiValidate" type="button" class="btn sm primary">🔍 Validate &amp; Preview Patch</button>
+            <button id="btnAiApply" type="button" class="btn sm ok" disabled>✅ Apply Approved Changes</button>
+            <button id="btnAiRollback" type="button" class="btn sm warn">↺ Rollback Last Patch</button>
+            <button id="btnAiResetAll" type="button" class="btn xs err">🗑 Reset All AI Changes</button>
+          </div>
+          <div id="aiPatchPreview" class="ai-diff-list"></div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
+          <strong style="font-size:12px;">Active AI Overrides &amp; Custom Read-Only DIDs</strong>
+          <div id="aiActiveList" class="ai-diff-list"><div style="font-size:11.5px;color:var(--dim);">No AI overrides or custom DIDs applied yet. Built-in 879-sensor catalog is unchanged.</div></div>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <div class="chead">
         <h2 class="ctitle">BLE Speed, Learned Profile &amp; Lab Options</h2>
@@ -1149,7 +1232,7 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
         <li><strong>Car not in READY mode:</strong> In Accessory mode (without pressing brake), the Main Battery (BMS) and Motor Inverter (MCU) stay asleep. Press brake + Start until the green <strong>READY</strong> indicator appears.</li>
         <li><strong>AC Charger (OBC) sleeping:</strong> The dedicated On-Board Charger module normally sleeps unless your home AC charger cable is plugged in. This is completely normal!</li>
         <li><strong>Trim differences (NRC 0x31):</strong> Tata shares one diagnostic catalog across Punch.ev, Nexon.ev, Curvv, and AWD models. Sensors your trim lacks are automatically remembered and hidden from your everyday report.</li>
-        <li><strong>v4.6–v4.8.0 Upgrades:</strong> <strong>Multi-Model Tata.ev Support</strong> (12 variants across Punch.ev, Nexon.ev, Curvv.ev, Tiago.ev, Tigor.ev &amp; Harrier.ev with dynamic capacity/range/cost/voltage physics, 6 body-style 360° silhouettes &amp; nose vs rear-left charge flaps), Live sensor search bar on Health &amp; enhanced Sensors catalog search (clear button, multi-word AND matching, <code>22XXXX</code>/<code>ECU:DID</code> lookup, one-tap jump to full 879 catalog), interactive <strong>360° Tata Punch.ev Exterior View</strong> (RHD doors, bonnet, tailgate, lights, brake lights, indicators, reverse, charge flap + naked-eye feedback export), Live Sensor Inspector (P0–P3 tap-to-inspect), Multi-ECU DTC Scanner (<code>0x19 02/04</code>) with offline 2,478-code Tata + 195 SAE + 109 FTB dictionary, Dual-Loop Thermal comparison, Safe Bus Discovery (<code>3E00</code>), gated Expert Mode (<code>0x2F</code>/<code>0x14</code>/<code>0x31</code>/Raw with sticky Emergency Release), Guided Calibration Bundle Recorder, compiled equation cache + <code>O(1)</code> sensor lookup maps, and Android BLE write fail-fast hardening.</li>
+        <li><strong>v4.6–v4.9.0 Upgrades:</strong> <strong>Gated AI Assist Mode</strong> (locked by default like Expert Mode; zero-<code>INTERNET</code> APK Share/Copy handoff to Gemini/ChatGPT/Claude + optional Chrome/LAN local endpoint, automatic confidential-data redactor, safe <code>punchev_ai_patch_v1</code> validator via <code>evalEquationSafe()</code>, separate override/custom-DID store &amp; one-tap rollback), <strong>Multi-Model Tata.ev Support</strong> (12 variants across Punch.ev, Nexon.ev, Curvv.ev, Tiago.ev, Tigor.ev &amp; Harrier.ev with dynamic capacity/range/cost/voltage physics, 6 body-style 360° silhouettes &amp; nose vs rear-left charge flaps), Live sensor search bar on Health &amp; enhanced Sensors catalog search (clear button, multi-word AND matching, <code>22XXXX</code>/<code>ECU:DID</code> lookup, one-tap jump to full 879 catalog), interactive <strong>360° Tata Punch.ev Exterior View</strong> (RHD doors, bonnet, tailgate, lights, brake lights, indicators, reverse, charge flap + naked-eye feedback export), Live Sensor Inspector (P0–P3 tap-to-inspect), Multi-ECU DTC Scanner (<code>0x19 02/04</code>) with offline 2,478-code Tata + 195 SAE + 109 FTB dictionary, Dual-Loop Thermal comparison, Safe Bus Discovery (<code>3E00</code>), gated Expert Mode (<code>0x2F</code>/<code>0x14</code>/<code>0x31</code>/Raw with sticky Emergency Release), Guided Calibration Bundle Recorder, compiled equation cache + <code>O(1)</code> sensor lookup maps, and Android BLE write fail-fast hardening.</li>
         <li><strong>v4.5 Foundation:</strong> Fixed imported-JSON crash guards, <code>ATH1</code> single-frame ISO-TP padding trim, <code>CC/FF</code> ResponsePending skipping, Simple-mode raw bitmask hiding (<code>3479/4015/4430/4C08</code>), live Monitor scope rebuild, Sweep #N progress &amp; ECU backoff display, customizable <code>Wh/km</code> + <code>₹/kWh</code> estimator, 102-cell visual balance map, OBC/Coulombic efficiency KPIs, History trend charts &amp; notes/backups, Event Markers, 2 new Demo presets + Fault Injector, and a dedicated 5-module <strong>Testing Suite</strong> (45+ unit tests, 10 isolated integration scenarios, UDS Frame Parser, Formula/Calibration Lab, Safety Denylist Fuzzer).</li>
         <li><strong>v4 Foundation:</strong> Classic Bluetooth SPP (<code>Web Serial API</code> Chrome 138+), two-stage Aux 12V Guard (&lt;12.4 V pause, ≤12.3 V hard stop), P0–P3 priority Live Monitor with exponential backoff, deadband Change Feed, watchlist tracker, sparklines, DC-DC efficiency, 100% charge trend chart, and History JSON import.</li>
       </ul>
@@ -1274,6 +1357,28 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
   </div>
 </div>
 
+<div id="aiModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+  <div class="modal-card">
+    <div class="chead" style="margin-bottom:6px;">
+      <h3 id="aiModalTitle" class="ctitle">🤖 Unlock AI Assist Mode?</h3>
+      <button id="btnAiClose" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div style="font-size:12.2px;color:var(--dim);line-height:1.45;margin-bottom:8px;">
+      AI Assist always starts <strong>locked</strong> on launch and never persists across restarts. The Android APK retains <strong>zero <code>INTERNET</code> permission</strong> and uses Share/Copy handoff to AI apps. Always review the redacted preview before sharing, and verify every suggested formula against real-car measurements.
+    </div>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-bottom:10px;cursor:pointer;">
+      <input id="chkAiAck" type="checkbox" style="margin-top:2px;" />
+      <span>I understand AI suggestions may be wrong, will review redacted payloads before sharing, and will keep all safety hard-blocks intact.</span>
+    </label>
+    <div style="font-size:12px;margin-bottom:4px;">Type <code>AI</code> to unlock for this session:</div>
+    <input id="aiConfirmIn" type="text" placeholder="Type AI" autocomplete="off" style="width:100%;margin-bottom:10px;" />
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button id="btnAiCancel" type="button" class="btn sm">Cancel</button>
+      <button id="btnAiArm" type="button" class="btn sm primary" disabled>Unlock AI Assist</button>
+    </div>
+  </div>
+</div>
+
 <div id="expertModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="expertModalTitle">
   <div class="modal-card">
     <div class="chead" style="margin-bottom:6px;">
@@ -1379,6 +1484,9 @@ const LS_CHANGES = "punchev_care_v4_changes";
 const LS_PREFS   = "punchev_care_v4_prefs";
 const LS_VEH360_FB = "punchev_veh360_fb_v1";
 const LS_MODEL     = "punchev_care_v4_model";
+const LS_AI_OVR    = "punchev_ai_overrides_v1";
+const LS_AI_NEW    = "punchev_ai_custom_dids_v1";
+const LS_AI_BAK    = "punchev_ai_rollback_v1";
 
 // Multi-Model Tata.ev Lineup (India RHD) — real verified dims/capacities; DIDs explicitly marked verified vs inherited
 const TATA_EV_MODELS = [
@@ -1520,6 +1628,12 @@ const state = {
   busy: false,
   abort: false,
   modelId: "punch_ev_lr",
+  aiMode: false,
+  aiOverrides: {},
+  aiCustomDids: [],
+  aiRollback: null,
+  aiLastPrompt: "",
+  aiPendingPatch: null,
   mode: "everyday",
   catTab: "all",
   wdFilter: "all",
@@ -1753,6 +1867,18 @@ function loadStorage() {
   try { state.singleCache = new Set(JSON.parse(localStorage.getItem(LS_FAST) || "[]")); } catch(_) {}
   try { const st = JSON.parse(localStorage.getItem(LS_STRIKE) || "{}"); state.strikes = (st && typeof st === "object" && !Array.isArray(st)) ? st : {}; } catch(_) { state.strikes = {}; }
   try { const ch = JSON.parse(localStorage.getItem(LS_CHANGES) || "[]"); state.mon.changes = Array.isArray(ch) ? ch.filter(x => x && typeof x === "object").slice(0, 500) : []; } catch(_) { state.mon.changes = []; }
+  try {
+    const ov = JSON.parse(localStorage.getItem(LS_AI_OVR) || "null");
+    if (ov && typeof ov === "object" && !Array.isArray(ov)) state.aiOverrides = ov;
+  } catch(_) {}
+  try {
+    const cd = JSON.parse(localStorage.getItem(LS_AI_NEW) || "null");
+    if (Array.isArray(cd)) state.aiCustomDids = cd.filter(x => x && typeof x === "object");
+  } catch(_) {}
+  try {
+    const bk = JSON.parse(localStorage.getItem(LS_AI_BAK) || "null");
+    if (bk && typeof bk === "object") state.aiRollback = bk;
+  } catch(_) {}
   try {
     const mid = localStorage.getItem(LS_MODEL);
     if (mid && TATA_EV_BY_ID.has(mid)) state.modelId = mid;
@@ -2747,7 +2873,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v4.8.0)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v4.9.0)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -3219,7 +3345,8 @@ async function doSnapshot() {
     }
     if (!r.ok) { decoded[id] = { id, status:r.status, val:null, hex:r.hex, nrc:r.nrc }; continue; }
     try {
-      const val = evalEquation(eq, hexToBytes(r.hex), null);
+      const effEq = getEffectiveEquation(s);
+      const val = evalEquation(effEq, hexToBytes(r.hex), null);
       valMap.set(nm, val);
       decoded[id] = { id, status:"OK", val, hex:r.hex, nrc:null };
     } catch(_) {
@@ -5064,6 +5191,46 @@ function buildUnitTestDefs() {
     if (!p.ok || p.hex.length !== 22) return JSON.stringify(p);
     const d = parseDtcHex("BCM", p.hex);
     return d.count === 2 && d.records[0].base === "B224A" && d.records[1].base === "B2260" ? true : JSON.stringify(d);
+  });
+  t("Safety", "scrubForAi redacts VIN, MAC, API key, email, phone, GPS & secret DIDs", () => {
+    const sample = 'VIN MAT12345678901234 MAC AA:BB:CC:DD:EE:FF user@example.com +919876543210 12.9716, 77.5946 sk-abcdefghijklmnop\n{"did":"F190","rawHex":"4142"}\n125B: DEADBEEF';
+    const r = scrubForAi(sample);
+    const leaked = /MAT12345678901234|AA:BB:CC:DD:EE:FF|user@example\.com|9876543210|12\.9716|sk-abcdefghijklmnop|F190|DEADBEEF/.test(r.text);
+    return !leaked && r.total >= 7 ? true : JSON.stringify(r);
+  });
+  t("Safety", "validateAiPatch approves safe math & blocks injection/secret/write DIDs", () => {
+    const patch = '```json\n' + JSON.stringify({
+      format: "punchev_ai_patch_v1",
+      findings: ["Check BMS 3401 offset"],
+      formulaOverrides: [
+        { ecu:"BMS", did:"3401", newEq:"(A*256+B)/10-320", testHex:"0C89", reason:"verified" },
+        { ecu:"BMS", did:"3401", newEq:"constructor.constructor('return 1')()", reason:"xss" },
+        { ecu:"BCM", did:"125B", newEq:"A", reason:"secret" }
+      ],
+      newDids: [
+        { ecu:"VECU", did:"3468", name:"Brake Vacuum", eq:"A-120", unit:"kPa" },
+        { ecu:"VECU", did:"3436", name:"Gun Lock", eq:"A", unit:"" }
+      ]
+    }) + '\n```';
+    const res = validateAiPatch(patch);
+    return res.ok && res.approvedOverrides.length === 1 && res.rejectedOverrides.length === 2 && res.approvedNewDids.length === 1 && res.rejectedNewDids.length === 1 ? true : JSON.stringify(res);
+  });
+  t("Safety", "applyValidatedAiPatch & rollbackAiChanges keep built-in SENSORS immutable", () => {
+    const origEq = SENSORS[1][6];
+    const prevOvr = JSON.parse(JSON.stringify(state.aiOverrides));
+    const prevNew = JSON.parse(JSON.stringify(state.aiCustomDids));
+    const prevBak = state.aiRollback;
+    const res = validateAiPatch(JSON.stringify({ format:"punchev_ai_patch_v1", formulaOverrides:[{ ecu:"BMS", did:"3401", sensorId:1, newEq:"(A*256+B)/10-319", testHex:"0C89", reason:"test" }] }));
+    applyValidatedAiPatch(res, "UnitTest");
+    const eff = getEffectiveEquation(SENSORS[1]);
+    rollbackAiChanges();
+    const restored = getEffectiveEquation(SENSORS[1]);
+    state.aiOverrides = prevOvr; state.aiCustomDids = prevNew; state.aiRollback = prevBak; saveAiStores();
+    return SENSORS[1][6] === origEq && eff === "(A*256+B)/10-319" && restored === origEq ? true : JSON.stringify({ origEq, eff, restored });
+  });
+  t("Catalog", "buildAiPrompt includes active Tata.ev model & strips pasted secrets", () => {
+    const built = buildAiPrompt("custom", "gemini", "Check key sk-secret1234567890 and VIN MAT12345678901234");
+    return built.prompt.includes(getActiveModel().id) && built.prompt.includes("punchev_ai_patch_v1") && !built.prompt.includes("sk-secret1234567890") && !built.prompt.includes("MAT12345678901234") ? true : "Prompt leak/missing fields";
   });
   t("Catalog", "TATA_EV_MODELS contains 12 valid variants across 6 families", () => {
     const fams = new Set(TATA_EV_MODELS.map(m => m.family));
@@ -6942,7 +7109,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "4.8.0",
+    appVersion: "4.9.0",
     vehicleId: getActiveModel().id,
     vehicleName: getActiveModel().name,
     platform: getActiveModel().platform,
@@ -7733,7 +7900,7 @@ function buildVeh360FeedbackBundle() {
   const stMap = getVeh360StateMap();
   return {
     format: "punchev_visual_feedback_v1",
-    appVersion: "4.8.0",
+    appVersion: "4.9.0",
     vehicleId: getActiveModel().id,
     vehicle: getActiveModel().name + " (RHD India)",
     platform: getActiveModel().platform,
@@ -7762,6 +7929,358 @@ function exportVeh360Feedback() {
   showToast("Exported 360° visual feedback JSON", 2500);
 }
 
+// =========================================================================
+// GATED AI ASSIST MODE (ZERO-INTERNET APK HANDOFF + SAFE PATCH ENGINE)
+// =========================================================================
+const AI_AGENTS = {
+  gemini:  { name:"Google Gemini", note:"Paste or share directly to the Gemini app." },
+  chatgpt: { name:"OpenAI ChatGPT", note:"Paste or share directly to the ChatGPT app." },
+  claude:  { name:"Anthropic Claude", note:"Paste or share directly to the Claude app." },
+  ollama:  { name:"Ollama / Local OpenAI-Compat", note:"Best for LAN/local models in desktop Chrome." },
+  generic: { name:"Generic AI Agent", note:"Works with any LLM that outputs JSON." }
+};
+
+function getEffectiveEquation(s) {
+  const ov = state.aiOverrides?.[String(s[0])] || state.aiOverrides?.[s[4] + ":" + s[5]];
+  return (ov && typeof ov.newEq === "string" && ov.newEq.trim()) ? ov.newEq : s[6];
+}
+
+function saveAiStores() {
+  try { localStorage.setItem(LS_AI_OVR, JSON.stringify(state.aiOverrides)); } catch(_) {}
+  try { localStorage.setItem(LS_AI_NEW, JSON.stringify(state.aiCustomDids)); } catch(_) {}
+  try {
+    if (state.aiRollback) localStorage.setItem(LS_AI_BAK, JSON.stringify(state.aiRollback));
+    else localStorage.removeItem(LS_AI_BAK);
+  } catch(_) {}
+}
+
+function setAiMode(on) {
+  state.aiMode = !!on;
+  if ($("btnAiToggle")) {
+    $("btnAiToggle").textContent = state.aiMode ? "🔓 AI Armed (Lock)" : "🔒 AI Locked";
+    $("btnAiToggle").className = "pill clickable " + (state.aiMode ? "warn" : "ok");
+  }
+  if ($("aiLockedNotice")) $("aiLockedNotice").style.display = state.aiMode ? "none" : "block";
+  if ($("aiBody")) $("aiBody").style.display = state.aiMode ? "block" : "none";
+  if (state.aiMode) renderAiEndpointStatus();
+  renderAiActiveList();
+}
+
+function renderAiEndpointStatus() {
+  const isApk = isAndroidNative();
+  if ($("aiEndpointCapPill")) {
+    $("aiEndpointCapPill").textContent = isApk ? "Blocked (Zero-INTERNET APK)" : "Chrome / LAN Ready";
+    $("aiEndpointCapPill").className = "pill " + (isApk ? "warn" : "info");
+  }
+  if ($("btnAiSendLocal")) $("btnAiSendLocal").disabled = isApk;
+  if ($("aiEndpointNote")) {
+    $("aiEndpointNote").textContent = isApk
+      ? "Disabled inside the offline Android APK because zero android.permission.INTERNET is declared. Use Share to AI App / Copy Prompt above, or open standalone assets/index.html in Chrome to reach a LAN Ollama / LM Studio endpoint."
+      : "Optional direct POST to localhost / LAN Ollama or OpenAI-compatible HTTPS endpoint. API key stays in memory only (never saved). You will confirm the exact payload before every send.";
+  }
+}
+
+function scrubForAi(raw) {
+  let text = String(raw || "");
+  const counts = { secretDids:0, vin:0, mac:0, email:0, phone:0, key:0, gps:0 };
+  const bump = (k, n) => { if (n > 0) counts[k] += n; };
+
+  // Remove JSON objects or lines referencing VIN/serial/secret-key DIDs
+  const excl = [...CAL_PRIVACY_EXCLUDE_DIDS];
+  const exclRe = new RegExp(`"did"\s*:\s*"(?:${excl.join("|")})"`, "i");
+  text = text.split("\n").filter(ln => {
+    if (exclRe.test(ln)) { bump("secretDids", 1); return false; }
+    return true;
+  }).join("\n");
+  for (const d of excl) {
+    const r = new RegExp(`\\b(?:22)?${d}\\b\\s*[:=]\\s*[0-9A-Fa-f]{2,}`, "gi");
+    const m = text.match(r);
+    if (m) { bump("secretDids", m.length); text = text.replace(r, `[REDACTED_DID_${d}]`); }
+  }
+
+  const rules = [
+    ["key",   /\b(?:sk-[A-Za-z0-9_\-]{12,}|AIza[A-Za-z0-9_\-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|Bearer\s+[A-Za-z0-9._\-]{16,})\b/g, "[REDACTED_KEY]"],
+    ["email", /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g, "[REDACTED_EMAIL]"],
+    ["mac",   /\b(?:[0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}\b/g, "[REDACTED_MAC]"],
+    ["gps",   /(?<![0-9.])\-?\d{1,2}\.\d{4,}\s*,\s*\-?\d{1,3}\.\d{4,}(?![0-9.])/g, "[REDACTED_GPS]"],
+    ["vin",   /\b(?=[A-HJ-NPR-Z0-9]*[A-Z]{2})(?=[A-HJ-NPR-Z0-9]*\d{4})[A-HJ-NPR-Z0-9]{17}\b/g, "[REDACTED_VIN]"],
+    ["phone", /(?:\+91[\s\-]?|(?<![0-9A-Fa-f]))[6-9]\d{9}(?![0-9A-Fa-f])/g, "[REDACTED_PHONE]"]
+  ];
+  for (const [k, re, rep] of rules) {
+    const m = text.match(re);
+    if (m) { bump(k, m.length); text = text.replace(re, rep); }
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  return { text, counts, total };
+}
+
+function buildAiContextData(taskId) {
+  const m = getActiveModel();
+  const base = {
+    model: { id:m.id, name:m.name, platform:m.platform, capKwh:m.capKwh, cells:m.cells, packVNom:m.packVNom, verified:m.verified }
+  };
+  if (taskId === "formula") {
+    if (state.cal.steps.length) {
+      const b = buildCalBundle(state.cal.scenario);
+      base.calibrationBundle = { scenario:b.scenario, moved:b.diffSummary.filter(d => d.moved).slice(0, 30), groundTruth:b.groundTruth };
+    } else if (state.currentDecoded) {
+      const wl = [];
+      for (const s of SENSORS) {
+        if (s[10] === "CALC" || s[10] === "BITMASK") continue;
+        const k = s[4] + ":" + s[5];
+        if (!WATCHLIST.has(k)) continue;
+        const d = state.currentDecoded[s[0]];
+        if (d && d.status === "OK") wl.push({ key:k, name:s[2], eq:getEffectiveEquation(s), val:d.val, hex:d.hex });
+      }
+      base.watchlistReadings = wl.slice(0, 35);
+    }
+  } else if (taskId === "debug") {
+    base.dtcs = (state.scannedDtcs || []).slice(0, 25).map(d => ({ ecu:d.ecu, code:d.code || d.base, desc:d.desc, status:d.status }));
+    base.lastSnapStats = state.currentSnap ? { durS:state.currentSnap.durS, atrv:state.currentSnap.atrv, stats:state.currentSnap.stats } : null;
+    base.veh360Mismatches = Object.entries(state.veh360.feedback || {})
+      .filter(([, v]) => v?.verdict === "mismatch")
+      .map(([id, v]) => ({ id, ecu:v.ecu, did:v.did, bit:v.bit, obdState:v.obdState, obdHex:v.obdHex, actual:v.actual, note:v.note }));
+  } else if (taskId === "new_dids") {
+    base.ecus = Object.fromEntries(Object.entries(ECUS).map(([k, v]) => [k, { tx:v.tx, rx:v.rx }]));
+    base.existingCount = SENSORS.length;
+  }
+  return base;
+}
+
+function buildAiPrompt(taskId = "formula", agentId = "gemini", userNote = "") {
+  const agent = AI_AGENTS[agentId] || AI_AGENTS.generic;
+  const ctx = buildAiContextData(taskId);
+  const rawPayload = JSON.stringify({ context: ctx, userNote: String(userNote || "").trim() }, null, 2);
+  const scrubbed = scrubForAi(rawPayload);
+  const taskGoal = {
+    formula:  "Review the raw hex vs current equations/decoded values and propose exact scaling/offset/bit corrections.",
+    new_dids: "Propose verified, read-only UDS 0x22 DIDs to enrich diagnostics for this Tata.ev model.",
+    debug:    "Diagnose the errors, NRC rejections, DTCs, and/or 360° visual mismatches and suggest safe fixes.",
+    custom:   "Answer the user question and provide any safe formula/DID corrections or debug findings."
+  }[taskId] || "Analyze and propose safe diagnostic improvements.";
+
+  const prompt = [
+    `Target Assistant: ${agent.name}`,
+    `Task: ${taskGoal}`,
+    ``,
+    `SAFETY & OUTPUT RULES (STRICT):`,
+    `1. READ-ONLY ONLY: Never propose UDS 2E, 11, 28, 27, 04, 34-37, 2F 3436, or secret-key/stalling DIDs (${[...CAL_PRIVACY_EXCLUDE_DIDS].join(", ")}).`,
+    `2. Equations may ONLY use: A, B, C, D, GetBit(x,n), And(x,m), ShortSigned(a,b), if(c;t;f), Math.abs/round/min/max, digits, and + - * / % ( ) < > = ! & | ? : , .`,
+    `3. Return ONLY valid JSON matching schema "punchev_ai_patch_v1" inside a \`\`\`json code block:`,
+    `{"format":"punchev_ai_patch_v1","findings":["short plain-text finding"],"formulaOverrides":[{"ecu":"BMS","did":"3401","sensorId":1,"newEq":"(A*256+B)/10-320","testHex":"0C89","reason":"verified zero-current offset"}],"newDids":[{"ecu":"VECU","did":"3468","name":"Example","eq":"A-120","unit":"kPa","desc":"Read-only check","reason":"why safe"}]}`,
+    ``,
+    `PRIVACY-SCRUBBED DIAGNOSTIC CONTEXT:`,
+    scrubbed.text
+  ].join("\n");
+  return { prompt, scrubbed };
+}
+
+function extractAiJson(raw) {
+  const s = String(raw || "").trim();
+  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fence ? fence[1].trim() : s;
+  return JSON.parse(candidate);
+}
+
+function validateAiPatch(rawInput) {
+  let obj;
+  try { obj = extractAiJson(rawInput); }
+  catch (e) { return { ok:false, error:`Invalid JSON: ${e.message}` }; }
+  if (!obj || typeof obj !== "object" || obj.format !== "punchev_ai_patch_v1") {
+    return { ok:false, error:'Expected JSON with "format": "punchev_ai_patch_v1".' };
+  }
+  const approvedOverrides = [], rejectedOverrides = [];
+  const approvedNewDids = [], rejectedNewDids = [];
+  const findings = Array.isArray(obj.findings) ? obj.findings.slice(0, 20).map(x => String(x || "").slice(0, 400)) : [];
+
+  for (const ov of (Array.isArray(obj.formulaOverrides) ? obj.formulaOverrides.slice(0, 40) : [])) {
+    const ecu = String(ov?.ecu || "").toUpperCase();
+    const did = String(ov?.did || "").toUpperCase();
+    const newEq = String(ov?.newEq || "").trim();
+    const testHex = String(ov?.testHex || "0C890000").replace(/[^0-9A-Fa-f]/g, "") || "0C890000";
+    const reason = String(ov?.reason || "AI suggestion").slice(0, 240);
+    try {
+      if (!ECUS[ecu]) throw new Error(`Unknown ECU ${ecu}`);
+      if (!/^[0-9A-F]{4}$/.test(did)) throw new Error(`Bad DID ${did}`);
+      if (CAL_PRIVACY_EXCLUDE_DIDS.has(did) || BLOCKED_CMDS.has("22" + did)) throw new Error(`Forbidden/secret DID ${did}`);
+      assertSafeCommand("22" + did, false);
+      const sensor = (Number.isInteger(ov?.sensorId) && SENSORS[ov.sensorId] && SENSORS[ov.sensorId][4] === ecu && SENSORS[ov.sensorId][5] === did)
+        ? SENSORS[ov.sensorId]
+        : FIRST_SENSOR_BY_KEY.get(ecu + ":" + did);
+      if (!sensor) throw new Error(`Sensor ${ecu}:${did} not in catalog`);
+      const bytes = hexToBytes(testHex.length % 2 === 0 ? testHex : "0" + testHex);
+      const newVal = evalEquationSafe(newEq, bytes);
+      let oldVal = null;
+      try { oldVal = evalEquation(getEffectiveEquation(sensor), bytes, null); } catch(_) {}
+      approvedOverrides.push({ sensorId:sensor[0], ecu, did, name:sensor[2], oldEq:getEffectiveEquation(sensor), newEq, testHex:testHex.toUpperCase(), oldVal, newVal, reason });
+    } catch (e) {
+      rejectedOverrides.push({ ecu, did, newEq, reason:e.message });
+    }
+  }
+
+  for (const nd of (Array.isArray(obj.newDids) ? obj.newDids.slice(0, 40) : [])) {
+    const ecu = String(nd?.ecu || "").toUpperCase();
+    const did = String(nd?.did || "").toUpperCase();
+    const eq = String(nd?.eq || "").trim();
+    const name = String(nd?.name || `${ecu} ${did}`).slice(0, 80);
+    const unit = String(nd?.unit || "").slice(0, 16);
+    const desc = String(nd?.desc || "Custom read-only DID proposed by AI").slice(0, 220);
+    const reason = String(nd?.reason || "").slice(0, 180);
+    const testHex = String(nd?.testHex || "01020304").replace(/[^0-9A-Fa-f]/g, "") || "01020304";
+    try {
+      if (!ECUS[ecu]) throw new Error(`Unknown ECU ${ecu}`);
+      if (!/^[0-9A-F]{4}$/.test(did)) throw new Error(`Bad DID ${did}`);
+      if (CAL_PRIVACY_EXCLUDE_DIDS.has(did) || BLOCKED_CMDS.has("22" + did)) throw new Error(`Forbidden/secret DID ${did}`);
+      assertSafeCommand("22" + did, false);
+      const bytes = hexToBytes(testHex.length % 2 === 0 ? testHex : "0" + testHex);
+      const sampleVal = evalEquationSafe(eq, bytes);
+      approvedNewDids.push({ ecu, did, name, eq, unit, desc, reason, sampleVal });
+    } catch (e) {
+      rejectedNewDids.push({ ecu, did, name, eq, reason:e.message });
+    }
+  }
+
+  return { ok:true, approvedOverrides, rejectedOverrides, approvedNewDids, rejectedNewDids, findings };
+}
+
+function applyValidatedAiPatch(res, sourceAgent = "AI") {
+  if (!res || !res.ok) return { ok:false, error:"No valid patch" };
+  state.aiRollback = {
+    overrides: JSON.parse(JSON.stringify(state.aiOverrides)),
+    customDids: JSON.parse(JSON.stringify(state.aiCustomDids)),
+    savedAt: new Date().toISOString()
+  };
+  const now = new Date().toISOString();
+  for (const ov of res.approvedOverrides) {
+    state.aiOverrides[String(ov.sensorId)] = {
+      sensorId:ov.sensorId, ecu:ov.ecu, did:ov.did, name:ov.name,
+      oldEq:ov.oldEq, newEq:ov.newEq, reason:ov.reason, appliedAt:now, sourceAgent
+    };
+  }
+  for (const nd of res.approvedNewDids) {
+    const idx = state.aiCustomDids.findIndex(x => x.ecu === nd.ecu && x.did === nd.did);
+    const rec = { ecu:nd.ecu, did:nd.did, name:nd.name, eq:nd.eq, unit:nd.unit, desc:nd.desc, reason:nd.reason, appliedAt:now, sourceAgent };
+    if (idx >= 0) state.aiCustomDids[idx] = rec;
+    else state.aiCustomDids.push(rec);
+  }
+  saveAiStores();
+  renderAiActiveList();
+  return { ok:true, appliedOvr:res.approvedOverrides.length, appliedNew:res.approvedNewDids.length };
+}
+
+function rollbackAiChanges() {
+  if (!state.aiRollback) return { ok:false, error:"No backup to roll back" };
+  state.aiOverrides = state.aiRollback.overrides || {};
+  state.aiCustomDids = state.aiRollback.customDids || [];
+  state.aiRollback = null;
+  saveAiStores();
+  renderAiActiveList();
+  return { ok:true };
+}
+
+function renderAiPatchPreview(res) {
+  const box = $("aiPatchPreview");
+  if (!box) return;
+  if (!res || !res.ok) {
+    box.innerHTML = `<div class="ai-diff-item err">🛑 <strong>Patch rejected:</strong> ${esc(res?.error || "Unknown error")}</div>`;
+    if ($("btnAiApply")) $("btnAiApply").disabled = true;
+    return;
+  }
+  const parts = [];
+  for (const f of res.findings) parts.push(`<div class="ai-diff-item">💡 ${esc(f)}</div>`);
+  for (const ov of res.approvedOverrides) {
+    parts.push(`<div class="ai-diff-item ok">✅ <strong>Override ${esc(ov.ecu)} 22${esc(ov.did)} (${esc(ov.name)})</strong><div class="mono" style="margin-top:2px;">OLD: ${esc(ov.oldEq)} → ${ov.oldVal!=null?ov.oldVal:"ERR"}<br>NEW: ${esc(ov.newEq)} → <strong>${ov.newVal}</strong> (test 0x${esc(ov.testHex)})</div><div style="color:var(--dim);margin-top:2px;">${esc(ov.reason)}</div></div>`);
+  }
+  for (const rj of res.rejectedOverrides) {
+    parts.push(`<div class="ai-diff-item err">🛑 <strong>Rejected Override ${esc(rj.ecu)} 22${esc(rj.did)}:</strong> ${esc(rj.reason)} <span class="mono">(${esc(rj.newEq)})</span></div>`);
+  }
+  for (const nd of res.approvedNewDids) {
+    parts.push(`<div class="ai-diff-item ok">✅ <strong>New Read-Only DID ${esc(nd.ecu)} 22${esc(nd.did)} (${esc(nd.name)})</strong><div class="mono" style="margin-top:2px;">eq: ${esc(nd.eq)} (${esc(nd.unit || "unitless")}) · sample: ${nd.sampleVal}</div></div>`);
+  }
+  for (const rj of res.rejectedNewDids) {
+    parts.push(`<div class="ai-diff-item err">🛑 <strong>Rejected DID ${esc(rj.ecu)} 22${esc(rj.did)}:</strong> ${esc(rj.reason)}</div>`);
+  }
+  box.innerHTML = parts.length ? parts.join("") : `<div class="ai-diff-item">No overrides or new DIDs found in JSON.</div>`;
+  if ($("btnAiApply")) $("btnAiApply").disabled = !(res.approvedOverrides.length || res.approvedNewDids.length);
+}
+
+function renderAiActiveList() {
+  const ovKeys = Object.keys(state.aiOverrides || {});
+  const total = ovKeys.length + (state.aiCustomDids?.length || 0);
+  if ($("aiOvrCountPill")) {
+    $("aiOvrCountPill").textContent = `${total} override${total === 1 ? "" : "s"}`;
+    $("aiOvrCountPill").className = "pill " + (total ? "warn" : "info");
+  }
+  const box = $("aiActiveList");
+  if (!box) return;
+  if (!total) {
+    box.innerHTML = `<div style="font-size:11.5px;color:var(--dim);">No AI overrides or custom DIDs applied yet. Built-in 879-sensor catalog is unchanged.</div>`;
+    return;
+  }
+  let html = "";
+  for (const k of ovKeys) {
+    const ov = state.aiOverrides[k];
+    html += `<div class="ai-diff-item ok" style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><div><strong>${esc(ov.ecu)} 22${esc(ov.did)} · ${esc(ov.name)}</strong><div class="mono">${esc(ov.oldEq)} → <strong>${esc(ov.newEq)}</strong></div><div style="color:var(--dim);font-size:10.5px;">Source: ${esc(ov.sourceAgent || "AI")} · ${esc(ov.reason || "")}</div></div><button type="button" class="btn xs err" data-ai-del-ovr="${esc(k)}">Remove</button></div>`;
+  }
+  for (let i = 0; i < state.aiCustomDids.length; i++) {
+    const cd = state.aiCustomDids[i];
+    html += `<div class="ai-diff-item ok" style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><div><strong>NEW ${esc(cd.ecu)} 22${esc(cd.did)} · ${esc(cd.name)}</strong><div class="mono">${esc(cd.eq)} (${esc(cd.unit || "")})</div></div><button type="button" class="btn xs err" data-ai-del-new="${i}">Remove</button></div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-ai-del-ovr]").forEach(btn => btn.addEventListener("click", () => {
+    delete state.aiOverrides[btn.dataset.aiDelOvr];
+    saveAiStores(); renderAiActiveList(); showToast("Removed AI override", 1600);
+  }));
+  box.querySelectorAll("[data-ai-del-new]").forEach(btn => btn.addEventListener("click", () => {
+    state.aiCustomDids.splice(Number(btn.dataset.aiDelNew), 1);
+    saveAiStores(); renderAiActiveList(); showToast("Removed custom DID", 1600);
+  }));
+}
+
+async function sendToAiLocalEndpoint() {
+  if (!state.aiMode) { showToast("Unlock AI Assist Mode first.", 2200); return; }
+  if (isAndroidNative()) {
+    showToast("Disabled in zero-INTERNET APK. Use Share/Copy or open standalone assets/index.html in Chrome.", 3500);
+    return;
+  }
+  const urlStr = ($("aiEndpointUrl")?.value || "").trim();
+  let parsed;
+  try { parsed = new URL(urlStr); } catch(_) { showToast("Invalid endpoint URL.", 2200); return; }
+  const host = parsed.hostname.toLowerCase();
+  const isLan = host === "localhost" || host === "127.0.0.1" || host === "::1" || /^192\.168\.\d+\.\d+$/.test(host) || /^10\.\d+\.\d+\.\d+$/.test(host);
+  if (!(parsed.protocol === "https:" || (parsed.protocol === "http:" && isLan))) {
+    showToast("Only HTTPS or local LAN HTTP (localhost/192.168.*/10.*) endpoints are allowed.", 3500);
+    return;
+  }
+  if (!state.aiLastPrompt) { showToast("Click Build Scrubbed Prompt first.", 2000); return; }
+  if (!confirm(`Send ${state.aiLastPrompt.length} scrubbed characters to ${parsed.origin}${parsed.pathname}?
+
+Review the prompt preview first — API key stays in memory only.`)) return;
+  const model = ($("aiEndpointModel")?.value || "").trim() || "gpt-4o-mini";
+  const key = ($("aiEndpointKey")?.value || "").trim();
+  const headers = { "Content-Type": "application/json" };
+  if (key) headers["Authorization"] = `Bearer ${key}`;
+  try {
+    showToast("Sending scrubbed prompt to local/HTTPS endpoint...", 2000);
+    const resp = await fetch(parsed.toString(), {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ model, temperature: 0.1, messages: [{ role:"user", content: state.aiLastPrompt }] })
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const reply = data?.choices?.[0]?.message?.content || data?.message?.content || data?.response || "";
+    if (!reply) throw new Error("Empty response");
+    if ($("aiPatchInput")) $("aiPatchInput").value = reply;
+    const val = validateAiPatch(reply);
+    state.aiPendingPatch = val;
+    renderAiPatchPreview(val);
+    showToast("AI reply loaded — review & approve before applying.", 3000);
+  } catch (e) {
+    showToast(`Endpoint failed: ${e.message}`, 3500);
+  }
+}
+
 function init() {
   if (isAndroidNative()) {
     if ($("httpsWarn")) $("httpsWarn").style.display = "none";
@@ -7773,6 +8292,99 @@ function init() {
     if ($("httpsWarn")) $("httpsWarn").style.display = "block";
   }
   loadStorage();
+
+  // v4.9.0 Gated AI Assist wiring (locked by default on every launch)
+  setAiMode(false);
+  const closeAiModal = () => $("aiModal")?.classList.remove("open");
+  const syncAiArmBtn = () => {
+    const ok = !!$("chkAiAck")?.checked && ($("aiConfirmIn")?.value || "").trim().toUpperCase() === "AI";
+    if ($("btnAiArm")) $("btnAiArm").disabled = !ok;
+  };
+  const openAiModal = () => {
+    if ($("chkAiAck")) $("chkAiAck").checked = false;
+    if ($("aiConfirmIn")) $("aiConfirmIn").value = "";
+    syncAiArmBtn();
+    $("aiModal")?.classList.add("open");
+  };
+  $("btnAiToggle")?.addEventListener("click", () => { if (state.aiMode) { setAiMode(false); showToast("AI Assist locked.", 1600); } else openAiModal(); });
+  $("btnAiUnlockCta")?.addEventListener("click", openAiModal);
+  $("btnAiClose")?.addEventListener("click", closeAiModal);
+  $("btnAiCancel")?.addEventListener("click", closeAiModal);
+  $("aiModal")?.addEventListener("click", ev => { if (ev.target === $("aiModal")) closeAiModal(); });
+  $("chkAiAck")?.addEventListener("change", syncAiArmBtn);
+  $("aiConfirmIn")?.addEventListener("input", syncAiArmBtn);
+  $("btnAiArm")?.addEventListener("click", () => {
+    if ($("btnAiArm").disabled) return;
+    setAiMode(true); closeAiModal();
+    showToast("AI Assist unlocked for this session (zero-INTERNET APK).", 2400);
+  });
+  $("btnCalOpenAi")?.addEventListener("click", () => {
+    switchTab("tabTech");
+    if ($("aiTaskSel")) $("aiTaskSel").value = "formula";
+    if (!state.aiMode) openAiModal();
+    else $("aiAssistCard")?.scrollIntoView?.({ behavior:"smooth", block:"start" });
+  });
+  $("btnAiBuild")?.addEventListener("click", () => {
+    const built = buildAiPrompt($("aiTaskSel")?.value || "formula", $("aiAgentSel")?.value || "gemini", $("aiCustomNote")?.value || "");
+    state.aiLastPrompt = built.prompt;
+    if ($("aiPromptPreview")) $("aiPromptPreview").textContent = built.prompt;
+    if ($("aiPromptBytes")) $("aiPromptBytes").textContent = `${built.prompt.length} chars`;
+    if ($("aiPromptPreviewWrap")) $("aiPromptPreviewWrap").style.display = "block";
+    if ($("aiRedactionPill")) {
+      $("aiRedactionPill").textContent = built.scrubbed.total ? `🛡️ Redacted ${built.scrubbed.total} item(s)` : "🛡️ Clean (0 secrets)";
+      $("aiRedactionPill").className = "pill ok";
+    }
+    showToast("Built privacy-scrubbed prompt — review before sharing.", 2200);
+  });
+  $("btnAiShare")?.addEventListener("click", () => {
+    if (!state.aiLastPrompt) { showToast("Build a scrubbed prompt first.", 1800); return; }
+    if (isAndroidBridge() && typeof window.AndroidBridge.shareText === "function") {
+      window.AndroidBridge.shareText("Tata.ev Diagnostic Prompt (Redacted)", state.aiLastPrompt);
+    } else if (navigator.share) {
+      navigator.share({ title:"Tata.ev Diagnostic Prompt", text:state.aiLastPrompt }).catch(() => {});
+    } else {
+      copyTextSafe(state.aiLastPrompt);
+      showToast("Share sheet unavailable here — prompt copied to clipboard.", 2500);
+    }
+  });
+  $("btnAiCopy")?.addEventListener("click", () => {
+    if (!state.aiLastPrompt) { showToast("Build a scrubbed prompt first.", 1800); return; }
+    copyTextSafe(state.aiLastPrompt);
+    showToast("Copied scrubbed AI prompt!", 1800);
+  });
+  $("btnAiSaveTxt")?.addEventListener("click", () => {
+    if (!state.aiLastPrompt) { showToast("Build a scrubbed prompt first.", 1800); return; }
+    downloadBlob(state.aiLastPrompt, `TataEV_AI_Prompt_${new Date().toISOString().slice(0,10)}.txt`, "text/plain");
+  });
+  $("btnAiSendLocal")?.addEventListener("click", sendToAiLocalEndpoint);
+  $("btnAiValidate")?.addEventListener("click", () => {
+    const res = validateAiPatch($("aiPatchInput")?.value || "");
+    state.aiPendingPatch = res;
+    renderAiPatchPreview(res);
+  });
+  $("btnAiApply")?.addEventListener("click", () => {
+    if (!state.aiPendingPatch?.ok) return;
+    const agent = AI_AGENTS[$("aiAgentSel")?.value || "generic"]?.name || "AI";
+    const out = applyValidatedAiPatch(state.aiPendingPatch, agent);
+    if (out.ok) {
+      showToast(`Applied ${out.appliedOvr} override(s) & ${out.appliedNew} read-only DID(s). Rescan to see updated values.`, 3500);
+      if ($("btnAiApply")) $("btnAiApply").disabled = true;
+    }
+  });
+  $("btnAiRollback")?.addEventListener("click", () => {
+    if (!state.aiRollback) { showToast("No previous AI patch backup to roll back.", 2000); return; }
+    if (!confirm("Restore overrides & custom DIDs to the state before the last applied AI patch?")) return;
+    rollbackAiChanges();
+    showToast("Rolled back last AI patch.", 2200);
+  });
+  $("btnAiResetAll")?.addEventListener("click", () => {
+    if (!Object.keys(state.aiOverrides).length && !state.aiCustomDids.length) { showToast("Nothing to reset.", 1600); return; }
+    if (!confirm("Delete all AI formula overrides and custom read-only DIDs?")) return;
+    state.aiRollback = { overrides: JSON.parse(JSON.stringify(state.aiOverrides)), customDids: JSON.parse(JSON.stringify(state.aiCustomDids)), savedAt: new Date().toISOString() };
+    state.aiOverrides = {}; state.aiCustomDids = [];
+    saveAiStores(); renderAiActiveList();
+    showToast("Reset all AI changes (backup saved for Rollback).", 2500);
+  });
 
   // Multi-model Tata.ev selector
   const msel = $("evModelSel");

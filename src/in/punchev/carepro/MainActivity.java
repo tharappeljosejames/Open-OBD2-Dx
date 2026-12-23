@@ -349,6 +349,25 @@ public final class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface
+        public boolean shareText(String title, String text) {
+            try {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                if (title != null && !title.trim().isEmpty()) {
+                    send.putExtra(Intent.EXTRA_SUBJECT, title.trim());
+                }
+                send.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                Intent chooser = Intent.createChooser(send, (title == null || title.trim().isEmpty()) ? "Share to AI App" : title.trim());
+                runOnUiThread(() -> {
+                    try { startActivity(chooser); } catch (Throwable ignored) {}
+                });
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
         private String sanitizeFilename(String raw) {
             String base = raw == null ? "PunchEV_Export.txt" : raw.replace("\\", "_").replace("/", "_");
             base = base.replace("..", "_").replaceAll("[^A-Za-z0-9._-]", "_");

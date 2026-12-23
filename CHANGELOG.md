@@ -2,6 +2,16 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v4.9.0 — Gated AI Assist Mode & Safe Patch Importer (2026-12-23)
+### Added
+- **Gated AI Assist Mode (`Tech` tab `#aiAssistCard`, locked by default):** Mirrors Expert Mode — always starts **`🔒 AI Locked`**, never persists across restarts, and unlocks only after privacy acknowledgment + typing `AI`.
+- **Native Zero-Permission Share Bridge (`MainActivity.shareText`):** Uses `Intent.ACTION_SEND` (`text/plain`) so Android users can hand scrubbed prompts directly to Gemini, ChatGPT, Claude, etc. while keeping **zero `INTERNET` permission** in `AndroidManifest.xml`.
+- **Confidential-Data Redaction Engine (`scrubForAi`):** Automatically removes VINs (`F190`), serials (`F18C`), secret/stalling DIDs, 17-char VIN strings, MAC addresses, emails, phone numbers, GPS coordinates, and API keys/tokens with live redaction count preview before handoff.
+- **Agent-Aware Prompt Builder:** Presets for Gemini, ChatGPT, Claude, Ollama/Local OpenAI-Compat, and Generic JSON across 4 tasks (`formula`, `new_dids`, `debug`, `custom`), attaching active Tata.ev model context, Calibration diffs, DTCs, or 360° mismatches.
+- **Optional Local/OpenAI-Compatible Endpoint (Chrome/Web Only):** Disabled inside the zero-`INTERNET` APK; in standalone Chrome allows opt-in `localhost`/`127.0.0.1`/LAN (`192.168.*`/`10.*`) or HTTPS calls with memory-only API key and explicit confirm dialog before every send.
+- **Safe AI Patch Validator, Separate Overlay & Rollback (`punchev_ai_patch_v1`):** Extracts JSON from plain text or code fences, tests every formula via `evalEquationSafe()`, enforces `assertSafeCommand(..., false)` + secret denylist on new `0x22` DIDs, stores overrides (`punchev_ai_overrides_v1`) and custom DIDs (`punchev_ai_custom_dids_v1`) separately without mutating built-in `SENSORS` (`0..878`), previews side-by-side diffs, and supports **one-tap Rollback** (`punchev_ai_rollback_v1`).
+- **Tests:** Added 4 unit tests (`57/57` unit tests) plus `sendToAiLocalEndpoint` security guard verification.
+
 ## v4.8.0 — Multi-Model Tata.ev Platform Support (2026-12-23)
 ### Added
 - **12-variant Tata.ev Model Catalog (`TATA_EV_MODELS`) across 6 India RHD families:** Punch.ev (`35 kWh` LR verified `102S` + `25 kWh` MR), Nexon.ev (`45`, `40.5`, `30 kWh`), Curvv.ev (`55`, `45 kWh`), Tiago.ev (`24`, `19.2 kWh`), Tigor.ev / Xpres-T (`26 kWh`), and Harrier.ev (`75`, `65 kWh`).

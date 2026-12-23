@@ -44,7 +44,7 @@ flowchart LR
   `hasBtPermissions()`, `requestBtPermissions()`, `listPairedClassicBt()`, `startBleScan()`, `stopBleScan()`, `connectClassicBt(addr)`, `connectBle(addr)`, `sendCmd(reqId, cmd, timeoutMs)`, `disconnect()`, `setExpertMode(bool)`, `isExpertMode()`.
   Callbacks: `window.__obdOnResp`, `window.__obdOnConnectResult`, `window.__obdOnBleDevice`, `window.__obdOnPermResult`, `window.__obdOnDisconnect`.
 - **`window.AndroidBridge` ([`MainActivity.java`](../src/in/punchev/carepro/MainActivity.java)):**
-  `saveFile(name, mime, content)` (`MediaStore` → `Downloads/PunchEV/` on API 29+, direct file on API 26–28), `copyText(text)`, `printPage(title)`, `setKeepScreenOn(bool)`.
+  `saveFile(name, mime, content)` (`MediaStore` → `Downloads/PunchEV/` on API 29+, direct file on API 26–28), `copyText(text)`, `printPage(title)`, `setKeepScreenOn(bool)`, `shareText(title, text)` (zero-permission `Intent.ACTION_SEND` chooser for AI Assist handoff).
   Back navigation: `window.__onNativeBack()`.
 
 ## 3. Supported BLE GATT Profiles (Auto-Matched + Dynamic Fallback)
@@ -64,7 +64,7 @@ Zero Gradle, zero Maven, zero third-party dependencies — compiles in ~8 second
 6. Sign with `apksigner` (v1/v2/v3) & `apksigner verify --verbose`
 
 ## 5. Automated Verification Layers
-1. **Built-in JS Unit Suite (`53` tests):** ISO-TP `0x22` & `0x19` parsers (incl. `ATH1` & 20-frame wrap-around), read-only & Expert safety allowlists, 879-sensor catalog integrity, 12-model `TATA_EV_MODELS` catalog & 6 body-style 360° SVG checks, `matchesSensorQuery`, 360° read-only safety & feedback bundle checks, equation cache, calibration privacy scrub, real-car `2026-12-23` regressions, watchdogs, Aux Guard, history guards.
+1. **Built-in JS Unit Suite (`57` tests):** ISO-TP `0x22` & `0x19` parsers (incl. `ATH1` & 20-frame wrap-around), read-only & Expert safety allowlists, AI redaction & `punchev_ai_patch_v1` validation/rollback, 879-sensor catalog integrity, 12-model `TATA_EV_MODELS` catalog & 6 body-style 360° SVG checks, `matchesSensorQuery`, 360° read-only safety & feedback bundle checks, equation cache, calibration privacy scrub, real-car `2026-12-23` regressions, watchdogs, Aux Guard, history guards.
 2. **Integration Scenarios (`10` scenarios):** Healthy READY, 12V pause/hard-stop, sleeping BMS, fast-frame caching, 2-strike `NRC 0x31`, `NRC 0x21` retry, `1001 → 7F → 1003` escalation, fault injection, 6 demo presets.
 3. **Safety Fuzz Suite (`36` vectors):** 256-SID exhaustive sweep + 16 Expert Mode permanent hard-block checks.
 4. **JVM Security Test (`53` vectors):** Verifies `ObdBridge.assertSafeCommand(cmd, expert)` directly on JVM.
