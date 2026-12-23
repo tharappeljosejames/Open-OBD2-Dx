@@ -1,0 +1,10 @@
+# Build outputs & local signing keys (NEVER commit private keystores)
+build/
+*.apk
+*.idsig
+*.jks
+*.keystore
+local.properties
+.DS_Store
+__pycache__/
+*.log

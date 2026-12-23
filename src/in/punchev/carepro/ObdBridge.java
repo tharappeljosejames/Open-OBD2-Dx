@@ -1,0 +1,810 @@
+package in.punchev.carepro;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCallback;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.BluetoothGattDescriptor;
+import android.bluetooth.BluetoothGattService;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothProfile;
+import android.bluetooth.BluetoothSocket;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
+
+/**
+ * Native Classic Bluetooth (SPP RFCOMM) and Bluetooth Low Energy (GATT UART)
+ * bridge for Punch.ev Care Pro WebView.
+ *
+ * Enforces the same strict read-only OBD2 command allowlist as the JavaScript
+ * transport layer (defense in depth).
+ */
+public final class ObdBridge {
+
+    public static final int REQ_BT_PERMS = 4001;
+
+    private static final UUID SPP_UUID =
+            UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
+    private static final UUID CCCD_UUID =
+            UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+
+    private static final String[][] BLE_PROFILES = new String[][]{
+            {"vLinker MC-IOS (18F0)", "000018f0-0000-1000-8000-00805f9b34fb", "00002af1-0000-1000-8000-00805f9b34fb", "00002af0-0000-1000-8000-00805f9b34fb"},
+            {"vLinker / ELM (E781)", "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "bef8d6c9-36e1-4688-b7f5-ea07361b26a8", "bef8d6c9-36e1-4688-b7f5-ea07361b26a8"},
+            {"Generic ELM (FFF0)", "0000fff0-0000-1000-8000-00805f9b34fb", "0000fff2-0000-1000-8000-00805f9b34fb", "0000fff1-0000-1000-8000-00805f9b34fb"},
+            {"Generic ELM (FFE0)", "0000ffe0-0000-1000-8000-00805f9b34fb", "0000ffe1-0000-1000-8000-00805f9b34fb", "0000ffe1-0000-1000-8000-00805f9b34fb"}
+    };
+
+    private static final Set<String> BLOCKED_SIDS = new HashSet<>(Arrays.asList(
+            "2E", "11", "28", "34", "35", "36", "37", "2F", "31", "14"
+    ));
+    private static final Set<String> BLOCKED_CMDS = new HashSet<>(Arrays.asList(
+            "22349A", "223436", "22125B", "22354B", "223590",
+            "227283", "224222", "224428", "225246", "22722D"
+    ));
+    private static final Pattern CTRL_PATTERN = Pattern.compile("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F\\r\\n]");
+    private static final Pattern AT_PATTERN = Pattern.compile("^(AT|ST)[A-Z0-9]+$");
+    private static final Pattern UDS_SAFE_PATTERN = Pattern.compile("^(10(01|03)|3E(00|80)|22[0-9A-F]{4}1?)$");
+    private static final Pattern OBD_NAME_PATTERN = Pattern.compile(
+            "(vlinker|vgate|obd|elm|v-?link|ios-vlink|android-vlink|carista|tonwon)",
+            Pattern.CASE_INSENSITIVE
+    );
+
+    private final Activity activity;
+    private final WebView webView;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService ioExec = Executors.newSingleThreadExecutor();
+    private final ExecutorService connExec = Executors.newSingleThreadExecutor();
+
+    private BluetoothAdapter adapter;
+    private BluetoothLeScanner leScanner;
+    private ScanCallback scanCallback;
+    private Runnable stopScanRunnable;
+
+    private volatile long connEpoch = 0;
+    private volatile boolean isBleMode = false;
+    private volatile boolean isConnected = false;
+
+    // Classic BT state
+    private volatile BluetoothSocket classicSocket;
+    private volatile InputStream classicIn;
+    private volatile OutputStream classicOut;
+
+    // BLE state
+    private volatile BluetoothGatt gatt;
+    private volatile BluetoothGattCharacteristic bleTx;
+    private volatile BluetoothGattCharacteristic bleRx;
+    private volatile int bleWriteChunk = 20;
+    private final Object bleWaitLock = new Object();
+    private final StringBuilder bleBuf = new StringBuilder();
+    private volatile boolean bleWritePending = false;
+    private volatile boolean bleWaitingPrompt = false;
+    private volatile boolean bleConnecting = false;
+    private volatile long bleConnectEpoch = 0;
+    private volatile String bleDeviceName = "BLE OBD2";
+
+    public ObdBridge(Activity activity, WebView webView) {
+        this.activity = activity;
+        this.webView = webView;
+        BluetoothManager bm = (BluetoothManager) activity.getSystemService(Context.BLUETOOTH_SERVICE);
+        if (bm != null) {
+            this.adapter = bm.getAdapter();
+        }
+    }
+
+    /** Exact mirror of JS assertSafeCommand (read-only defense in depth). */
+    public static String assertSafeCommand(String rawCmd) {
+        String raw = rawCmd == null ? "" : rawCmd;
+        if (CTRL_PATTERN.matcher(raw).find()) {
+            throw new SecurityException("SAFETY BLOCK: Control characters or embedded newlines are not allowed.");
+        }
+        String c = raw.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
+        if (c.isEmpty()) return "";
+        if (c.startsWith("AT") || c.startsWith("ST")) {
+            if (!AT_PATTERN.matcher(c).matches() || c.length() > 24) {
+                throw new SecurityException("SAFETY BLOCK: Malformed adapter command (" + c + ").");
+            }
+            return c;
+        }
+        if (c.length() >= 2) {
+            String sid = c.substring(0, 2);
+            if (BLOCKED_SIDS.contains(sid)) {
+                throw new SecurityException("SAFETY BLOCK: Service 0x" + sid + " is write/control and permanently disabled.");
+            }
+            if ("22".equals(sid) && c.length() >= 6 && BLOCKED_CMDS.contains(c.substring(0, 6))) {
+                throw new SecurityException("SAFETY BLOCK: Unsafe/stalling register " + c + " blocked.");
+            }
+        }
+        if (!UDS_SAFE_PATTERN.matcher(c).matches()) {
+            throw new SecurityException("SAFETY BLOCK: Only default/extended session, tester present and single reads permitted (" + c + ").");
+        }
+        return c;
+    }
+
+    @JavascriptInterface
+    public boolean hasBtPermissions() {
+        if (Build.VERSION.SDK_INT >= 31) {
+            return activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                    && activity.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED;
+        }
+        return activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @JavascriptInterface
+    public void requestBtPermissions() {
+        mainHandler.post(() -> {
+            if (hasBtPermissions()) {
+                evalJs("window.__obdOnPermResult && window.__obdOnPermResult(true, '');");
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= 31) {
+                activity.requestPermissions(new String[]{
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                        Manifest.permission.BLUETOOTH_SCAN
+                }, REQ_BT_PERMS);
+            } else {
+                activity.requestPermissions(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                }, REQ_BT_PERMS);
+            }
+        });
+    }
+
+    public void onPermissionsResult(int[] grantResults) {
+        boolean allGranted = grantResults != null && grantResults.length > 0;
+        if (allGranted) {
+            for (int r : grantResults) {
+                if (r != PackageManager.PERMISSION_GRANTED) {
+                    allGranted = false;
+                    break;
+                }
+            }
+        }
+        String msg = allGranted ? "" : "Permission denied. Enable Nearby Devices (or Location on Android 8-11) in App Settings.";
+        evalJs("window.__obdOnPermResult && window.__obdOnPermResult(" + allGranted + ", " + JSONObject.quote(msg) + ");");
+    }
+
+    @SuppressLint("MissingPermission")
+    @JavascriptInterface
+    public String listPairedClassicBt() {
+        try {
+            if (!hasBtPermissions()) {
+                return "{\"error\":\"Bluetooth permission not granted.\"}";
+            }
+            if (adapter == null) {
+                return "{\"error\":\"This device does not support Bluetooth.\"}";
+            }
+            if (!adapter.isEnabled()) {
+                return "{\"error\":\"Bluetooth is turned OFF. Turn on Bluetooth in Android Settings and try again.\"}";
+            }
+            Set<BluetoothDevice> bonded = adapter.getBondedDevices();
+            JSONArray arr = new JSONArray();
+            if (bonded != null) {
+                for (BluetoothDevice d : bonded) {
+                    String name = d.getName();
+                    if (name == null || name.trim().isEmpty()) name = "Bluetooth Device";
+                    JSONObject o = new JSONObject();
+                    o.put("name", name);
+                    o.put("address", d.getAddress());
+                    o.put("isObd", OBD_NAME_PATTERN.matcher(name).find());
+                    arr.put(o);
+                }
+            }
+            return arr.toString();
+        } catch (Throwable t) {
+            return "{\"error\":" + JSONObject.quote("Could not list paired devices: " + t.getMessage()) + "}";
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    @JavascriptInterface
+    public String startBleScan() {
+        try {
+            if (!hasBtPermissions()) return "Bluetooth permission not granted.";
+            if (adapter == null) return "This device does not support Bluetooth.";
+            if (!adapter.isEnabled()) return "Bluetooth is turned OFF. Enable Bluetooth and tap Rescan.";
+            stopBleScan();
+            leScanner = adapter.getBluetoothLeScanner();
+            if (leScanner == null) return "BLE scanner unavailable on this device.";
+            scanCallback = new ScanCallback() {
+                @Override
+                public void onScanResult(int callbackType, ScanResult result) {
+                    if (result == null || result.getDevice() == null) return;
+                    try {
+                        BluetoothDevice d = result.getDevice();
+                        String name = d.getName();
+                        if ((name == null || name.isEmpty()) && result.getScanRecord() != null) {
+                            name = result.getScanRecord().getDeviceName();
+                        }
+                        if (name == null || name.trim().isEmpty()) name = "BLE Device";
+                        JSONObject o = new JSONObject();
+                        o.put("name", name);
+                        o.put("address", d.getAddress());
+                        o.put("rssi", result.getRssi());
+                        o.put("isObd", OBD_NAME_PATTERN.matcher(name).find());
+                        evalJs("window.__obdOnBleDevice && window.__obdOnBleDevice(" + o.toString() + ");");
+                    } catch (Throwable ignored) {}
+                }
+
+                @Override
+                public void onScanFailed(int errorCode) {
+                    stopBleScan();
+                }
+            };
+            ScanSettings settings = new ScanSettings.Builder()
+                    .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                    .build();
+            leScanner.startScan(null, settings, scanCallback);
+            stopScanRunnable = this::stopBleScan;
+            mainHandler.postDelayed(stopScanRunnable, 20000L);
+            return "OK";
+        } catch (Throwable t) {
+            return "Could not start BLE scan: " + t.getMessage();
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    @JavascriptInterface
+    public void stopBleScan() {
+        if (stopScanRunnable != null) {
+            mainHandler.removeCallbacks(stopScanRunnable);
+            stopScanRunnable = null;
+        }
+        try {
+            if (leScanner != null && scanCallback != null && hasBtPermissions()) {
+                leScanner.stopScan(scanCallback);
+            }
+        } catch (Throwable ignored) {}
+        scanCallback = null;
+    }
+
+    @SuppressLint("MissingPermission")
+    @JavascriptInterface
+    public void connectClassicBt(String address) {
+        stopBleScan();
+        disconnectInternal(false);
+        final long myEpoch = ++connEpoch;
+        connExec.execute(() -> {
+            BluetoothSocket sock = null;
+            try {
+                if (!hasBtPermissions()) throw new SecurityException("Bluetooth permission required.");
+                if (adapter == null || !adapter.isEnabled()) throw new IOException("Bluetooth is turned OFF.");
+                BluetoothDevice dev = adapter.getRemoteDevice(address);
+                String name = dev.getName();
+                if (name == null || name.trim().isEmpty()) name = "Classic BT OBD2";
+                try { adapter.cancelDiscovery(); } catch (Throwable ignored) {}
+
+                // Try secure SPP, then insecure SPP, then direct RFCOMM channel 1 fallback
+                Exception lastErr = null;
+                try {
+                    sock = dev.createRfcommSocketToServiceRecord(SPP_UUID);
+                    sock.connect();
+                } catch (Exception e1) {
+                    lastErr = e1;
+                    closeQuietly(sock);
+                    sock = null;
+                    try {
+                        sock = dev.createInsecureRfcommSocketToServiceRecord(SPP_UUID);
+                        sock.connect();
+                    } catch (Exception e2) {
+                        lastErr = e2;
+                        closeQuietly(sock);
+                        sock = null;
+                        try {
+                            Method m = dev.getClass().getMethod("createRfcommSocket", int.class);
+                            sock = (BluetoothSocket) m.invoke(dev, 1);
+                            if (sock != null) sock.connect();
+                        } catch (Exception e3) {
+                            lastErr = e3;
+                            closeQuietly(sock);
+                            sock = null;
+                        }
+                    }
+                }
+                if (sock == null || !sock.isConnected()) {
+                    throw new IOException("Could not open RFCOMM socket" + (lastErr != null ? ": " + lastErr.getMessage() : ""));
+                }
+                if (myEpoch != connEpoch) {
+                    closeQuietly(sock);
+                    return;
+                }
+                classicSocket = sock;
+                classicIn = sock.getInputStream();
+                classicOut = sock.getOutputStream();
+                isBleMode = false;
+                isConnected = true;
+                emitConnectResult(true, name, "");
+            } catch (Throwable t) {
+                closeQuietly(sock);
+                if (myEpoch == connEpoch) {
+                    emitConnectResult(false, "", t.getMessage() != null ? t.getMessage() : "Classic BT connect failed");
+                }
+            }
+        });
+    }
+
+    @SuppressLint("MissingPermission")
+    @JavascriptInterface
+    public void connectBle(String address) {
+        stopBleScan();
+        disconnectInternal(false);
+        final long myEpoch = ++connEpoch;
+        bleConnectEpoch = myEpoch;
+        bleConnecting = true;
+        connExec.execute(() -> {
+            try {
+                if (!hasBtPermissions()) throw new SecurityException("Bluetooth permission required.");
+                if (adapter == null || !adapter.isEnabled()) throw new IOException("Bluetooth is turned OFF.");
+                BluetoothDevice dev = adapter.getRemoteDevice(address);
+                String name = dev.getName();
+                bleDeviceName = (name == null || name.trim().isEmpty()) ? "BLE OBD2" : name;
+                isBleMode = true;
+                bleTx = null;
+                bleRx = null;
+                bleWriteChunk = 20;
+                synchronized (bleWaitLock) {
+                    bleBuf.setLength(0);
+                    bleWritePending = false;
+                    bleWaitingPrompt = false;
+                }
+                BluetoothGattCallback cb = new BleGattCb(myEpoch);
+                BluetoothGatt g = dev.connectGatt(activity, false, cb, BluetoothDevice.TRANSPORT_LE);
+                if (g == null) throw new IOException("connectGatt returned null");
+                if (myEpoch != connEpoch) {
+                    try { g.close(); } catch (Throwable ignored) {}
+                    return;
+                }
+                gatt = g;
+            } catch (Throwable t) {
+                if (myEpoch == connEpoch) {
+                    bleConnecting = false;
+                    emitConnectResult(false, "", t.getMessage() != null ? t.getMessage() : "BLE connect failed");
+                }
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public void sendCmd(String reqId, String rawCmd, int timeoutMs) {
+        final int safeTimeout = Math.max(250, Math.min(12000, timeoutMs));
+        final String cmd;
+        try {
+            cmd = assertSafeCommand(rawCmd);
+        } catch (SecurityException se) {
+            emitResp(reqId, "", false, se.getMessage());
+            return;
+        }
+        final long myEpoch = connEpoch;
+        ioExec.execute(() -> {
+            if (myEpoch != connEpoch || !isConnected) {
+                emitResp(reqId, "", false, "Bluetooth adapter disconnected");
+                return;
+            }
+            if (isBleMode) {
+                sendBleCmd(reqId, cmd, safeTimeout, myEpoch);
+            } else {
+                sendClassicCmd(reqId, cmd, safeTimeout, myEpoch);
+            }
+        });
+    }
+
+    private void sendClassicCmd(String reqId, String cmd, int timeoutMs, long myEpoch) {
+        try {
+            InputStream in = classicIn;
+            OutputStream out = classicOut;
+            if (in == null || out == null) {
+                emitResp(reqId, "", false, "Classic BT stream closed");
+                return;
+            }
+            // Drain any stale bytes left before sending a fresh command
+            int avail = in.available();
+            if (avail > 0) {
+                byte[] drain = new byte[Math.min(avail, 2048)];
+                while (in.available() > 0) {
+                    if (in.read(drain) <= 0) break;
+                }
+            }
+            out.write((cmd + "\r").getBytes(StandardCharsets.US_ASCII));
+            out.flush();
+
+            StringBuilder sb = new StringBuilder();
+            byte[] buf = new byte[512];
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (System.currentTimeMillis() < deadline && myEpoch == connEpoch && isConnected) {
+                if (in.available() > 0) {
+                    int n = in.read(buf);
+                    if (n < 0) throw new IOException("Stream EOF");
+                    for (int i = 0; i < n; i++) {
+                        char ch = (char) (buf[i] & 0xFF);
+                        if (ch == '\0') continue;
+                        if (ch == '>') {
+                            emitResp(reqId, sb.toString().trim(), false, "");
+                            return;
+                        }
+                        sb.append(ch);
+                    }
+                } else {
+                    Thread.sleep(4);
+                }
+            }
+            if (myEpoch != connEpoch || !isConnected) {
+                emitResp(reqId, "", false, "Bluetooth disconnected");
+                return;
+            }
+            String partial = sb.toString().trim();
+            emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
+        } catch (Throwable t) {
+            if (myEpoch == connEpoch) {
+                disconnectInternal(true, "Classic BT connection dropped: " + t.getMessage());
+                emitResp(reqId, "", false, "Classic BT I/O error: " + t.getMessage());
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void sendBleCmd(String reqId, String cmd, int timeoutMs, long myEpoch) {
+        try {
+            BluetoothGatt g = gatt;
+            BluetoothGattCharacteristic tx = bleTx;
+            if (g == null || tx == null) {
+                emitResp(reqId, "", false, "BLE UART disconnected");
+                return;
+            }
+            byte[] payload = (cmd + "\r").getBytes(StandardCharsets.US_ASCII);
+            synchronized (bleWaitLock) {
+                bleBuf.setLength(0);
+                bleWaitingPrompt = true;
+            }
+            int chunk = Math.max(20, bleWriteChunk);
+            for (int off = 0; off < payload.length; off += chunk) {
+                if (myEpoch != connEpoch || !isConnected) {
+                    throw new IOException("BLE disconnected");
+                }
+                int end = Math.min(payload.length, off + chunk);
+                byte[] part = Arrays.copyOfRange(payload, off, end);
+                int props = tx.getProperties();
+                int writeType = (props & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
+                        ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                        : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
+                synchronized (bleWaitLock) {
+                    bleWritePending = true;
+                }
+                boolean started;
+                if (Build.VERSION.SDK_INT >= 33) {
+                    int rc = g.writeCharacteristic(tx, part, writeType);
+                    started = (rc == 0);
+                } else {
+                    tx.setWriteType(writeType);
+                    tx.setValue(part);
+                    started = g.writeCharacteristic(tx);
+                }
+                if (!started) {
+                    synchronized (bleWaitLock) { bleWritePending = false; }
+                    throw new IOException("BLE write failed to start");
+                }
+                long wEnd = System.currentTimeMillis() + 1200;
+                synchronized (bleWaitLock) {
+                    while (bleWritePending && System.currentTimeMillis() < wEnd && myEpoch == connEpoch && isConnected) {
+                        bleWaitLock.wait(25);
+                    }
+                    bleWritePending = false;
+                }
+            }
+
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            synchronized (bleWaitLock) {
+                while (myEpoch == connEpoch && isConnected) {
+                    int pIdx = bleBuf.indexOf(">");
+                    if (pIdx >= 0) {
+                        String resp = bleBuf.substring(0, pIdx).trim();
+                        bleBuf.delete(0, pIdx + 1);
+                        bleWaitingPrompt = false;
+                        emitResp(reqId, resp, false, "");
+                        return;
+                    }
+                    long rem = deadline - System.currentTimeMillis();
+                    if (rem <= 0) break;
+                    bleWaitLock.wait(Math.min(rem, 40));
+                }
+                bleWaitingPrompt = false;
+                if (myEpoch != connEpoch || !isConnected) {
+                    emitResp(reqId, "", false, "BLE disconnected");
+                    return;
+                }
+                String partial = bleBuf.toString().trim();
+                bleBuf.setLength(0);
+                emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
+            }
+        } catch (Throwable t) {
+            synchronized (bleWaitLock) {
+                bleWaitingPrompt = false;
+                bleWritePending = false;
+            }
+            if (myEpoch == connEpoch) {
+                emitResp(reqId, "", false, "BLE I/O error: " + t.getMessage());
+            }
+        }
+    }
+
+    @JavascriptInterface
+    public void disconnect() {
+        stopBleScan();
+        disconnectInternal(false);
+    }
+
+    public void shutdown() {
+        stopBleScan();
+        disconnectInternal(false);
+        ioExec.shutdownNow();
+        connExec.shutdownNow();
+    }
+
+    private void disconnectInternal(boolean notifyJs) {
+        disconnectInternal(notifyJs, "Bluetooth disconnected");
+    }
+
+    @SuppressLint("MissingPermission")
+    private void disconnectInternal(boolean notifyJs, String reason) {
+        connEpoch++;
+        boolean wasConn = isConnected || bleConnecting;
+        isConnected = false;
+        bleConnecting = false;
+        synchronized (bleWaitLock) {
+            bleWritePending = false;
+            bleWaitingPrompt = false;
+            bleWaitLock.notifyAll();
+        }
+        closeQuietly(classicIn);
+        closeQuietly(classicOut);
+        closeQuietly(classicSocket);
+        classicIn = null;
+        classicOut = null;
+        classicSocket = null;
+        BluetoothGatt g = gatt;
+        gatt = null;
+        bleTx = null;
+        bleRx = null;
+        if (g != null) {
+            try {
+                if (hasBtPermissions()) g.disconnect();
+            } catch (Throwable ignored) {}
+            try {
+                g.close();
+            } catch (Throwable ignored) {}
+        }
+        if (notifyJs && wasConn) {
+            evalJs("window.__obdOnDisconnect && window.__obdOnDisconnect(" + JSONObject.quote(reason) + ");");
+        }
+    }
+
+    private void emitConnectResult(boolean ok, String name, String err) {
+        evalJs("window.__obdOnConnectResult && window.__obdOnConnectResult("
+                + ok + "," + JSONObject.quote(name == null ? "" : name) + ","
+                + JSONObject.quote(err == null ? "" : err) + ");");
+    }
+
+    private void emitResp(String reqId, String resp, boolean timedOut, String err) {
+        evalJs("window.__obdOnResp && window.__obdOnResp("
+                + JSONObject.quote(reqId) + "," + JSONObject.quote(resp == null ? "" : resp) + ","
+                + timedOut + "," + JSONObject.quote(err == null ? "" : err) + ");");
+    }
+
+    private void evalJs(String js) {
+        mainHandler.post(() -> {
+            try {
+                webView.evaluateJavascript(js, null);
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    private static void closeQuietly(java.io.Closeable c) {
+        if (c == null) return;
+        try { c.close(); } catch (Throwable ignored) {}
+    }
+
+    private final class BleGattCb extends BluetoothGattCallback {
+        private final long myEpoch;
+
+        BleGattCb(long epoch) {
+            this.myEpoch = epoch;
+        }
+
+        @SuppressLint("MissingPermission")
+        @Override
+        public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
+            if (myEpoch != connEpoch) return;
+            if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
+                try {
+                    if (!g.requestMtu(247)) {
+                        g.discoverServices();
+                    }
+                } catch (Throwable t) {
+                    try { g.discoverServices(); } catch (Throwable ignored) {}
+                }
+            } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                boolean duringConnect = bleConnecting && bleConnectEpoch == myEpoch;
+                disconnectInternal(!duringConnect, "BLE adapter disconnected (status " + status + ")");
+                if (duringConnect) {
+                    emitConnectResult(false, "", "BLE device disconnected during setup (status " + status + ")");
+                }
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        @Override
+        public void onMtuChanged(BluetoothGatt g, int mtu, int status) {
+            if (myEpoch != connEpoch) return;
+            if (status == BluetoothGatt.GATT_SUCCESS && mtu >= 23) {
+                bleWriteChunk = Math.max(20, Math.min(240, mtu - 3));
+            }
+            try { g.discoverServices(); } catch (Throwable t) {
+                disconnectInternal(false);
+                emitConnectResult(false, "", "BLE service discovery failed: " + t.getMessage());
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        @Override
+        public void onServicesDiscovered(BluetoothGatt g, int status) {
+            if (myEpoch != connEpoch) return;
+            if (status != BluetoothGatt.GATT_SUCCESS) {
+                disconnectInternal(false);
+                emitConnectResult(false, "", "BLE service discovery error (" + status + ")");
+                return;
+            }
+            BluetoothGattCharacteristic tx = null;
+            BluetoothGattCharacteristic rx = null;
+            for (String[] p : BLE_PROFILES) {
+                BluetoothGattService svc = g.getService(UUID.fromString(p[1]));
+                if (svc != null) {
+                    BluetoothGattCharacteristic cTx = svc.getCharacteristic(UUID.fromString(p[2]));
+                    BluetoothGattCharacteristic cRx = p[2].equals(p[3])
+                            ? cTx
+                            : svc.getCharacteristic(UUID.fromString(p[3]));
+                    if (cTx != null && cRx != null) {
+                        tx = cTx;
+                        rx = cRx;
+                        break;
+                    }
+                }
+            }
+            if (tx == null || rx == null) {
+                for (BluetoothGattService svc : g.getServices()) {
+                    BluetoothGattCharacteristic cTx = null;
+                    BluetoothGattCharacteristic cRx = null;
+                    for (BluetoothGattCharacteristic c : svc.getCharacteristics()) {
+                        int props = c.getProperties();
+                        if (cTx == null && ((props & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
+                                || (props & BluetoothGattCharacteristic.PROPERTY_WRITE) != 0)) {
+                            cTx = c;
+                        }
+                        if (cRx == null && ((props & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0
+                                || (props & BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0)) {
+                            cRx = c;
+                        }
+                    }
+                    if (cTx != null && cRx != null) {
+                        tx = cTx;
+                        rx = cRx;
+                        break;
+                    }
+                }
+            }
+            if (tx == null || rx == null) {
+                disconnectInternal(false);
+                emitConnectResult(false, "", "No compatible OBD2 BLE UART service found on this adapter.");
+                return;
+            }
+            bleTx = tx;
+            bleRx = rx;
+            try {
+                g.setCharacteristicNotification(rx, true);
+                BluetoothGattDescriptor cccd = rx.getDescriptor(CCCD_UUID);
+                if (cccd == null) {
+                    bleConnecting = false;
+                    isConnected = true;
+                    emitConnectResult(true, bleDeviceName, "");
+                    return;
+                }
+                int props = rx.getProperties();
+                byte[] val = (props & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0
+                        ? BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                        : BluetoothGattDescriptor.ENABLE_INDICATION_VALUE;
+                boolean ok;
+                if (Build.VERSION.SDK_INT >= 33) {
+                    ok = g.writeDescriptor(cccd, val) == 0;
+                } else {
+                    cccd.setValue(val);
+                    ok = g.writeDescriptor(cccd);
+                }
+                if (!ok) {
+                    bleConnecting = false;
+                    isConnected = true;
+                    emitConnectResult(true, bleDeviceName, "");
+                }
+            } catch (Throwable t) {
+                disconnectInternal(false);
+                emitConnectResult(false, "", "BLE notify setup failed: " + t.getMessage());
+            }
+        }
+
+        @Override
+        public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor descriptor, int status) {
+            if (myEpoch != connEpoch || !bleConnecting) return;
+            bleConnecting = false;
+            if (status == BluetoothGatt.GATT_SUCCESS) {
+                isConnected = true;
+                emitConnectResult(true, bleDeviceName, "");
+            } else {
+                disconnectInternal(false);
+                emitConnectResult(false, "", "BLE notification descriptor failed (" + status + ")");
+            }
+        }
+
+        @Override
+        public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic ch, int status) {
+            synchronized (bleWaitLock) {
+                bleWritePending = false;
+                bleWaitLock.notifyAll();
+            }
+        }
+
+        @SuppressWarnings("deprecation")
+        @Override
+        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic ch) {
+            if (Build.VERSION.SDK_INT < 33 && ch != null) {
+                handleNotify(ch.getValue());
+            }
+        }
+
+        @Override
+        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic ch, byte[] value) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                handleNotify(value);
+            }
+        }
+
+        private void handleNotify(byte[] data) {
+            if (data == null || data.length == 0 || myEpoch != connEpoch) return;
+            String chunk = new String(data, StandardCharsets.US_ASCII).replace("\0", "");
+            synchronized (bleWaitLock) {
+                if (bleWaitingPrompt) {
+                    bleBuf.append(chunk);
+                    if (chunk.indexOf('>') >= 0) {
+                        bleWaitLock.notifyAll();
+                    }
+                }
+            }
+        }
+    }
+}
