@@ -2,6 +2,14 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v4.8.0 — Multi-Model Tata.ev Platform Support (2026-12-23)
+### Added
+- **12-variant Tata.ev Model Catalog (`TATA_EV_MODELS`) across 6 India RHD families:** Punch.ev (`35 kWh` LR verified `102S` + `25 kWh` MR), Nexon.ev (`45`, `40.5`, `30 kWh`), Curvv.ev (`55`, `45 kWh`), Tiago.ev (`24`, `19.2 kWh`), Tigor.ev / Xpres-T (`26 kWh`), and Harrier.ev (`75`, `65 kWh`).
+- **Model Selector (`#evModelSel`)** in the Connection card (persisted in `punchev_care_v4_model`, defaults to `punch_ev_lr`) with transparent **Verified vs Inherited/Experimental** status pills and a quick **`📋 Calibrate`** button.
+- **Dynamic Battery Physics & Safe Watchdogs:** Scales usable kWh (`CALC 875`), projected range, `₹` charge cost, lifetime kWh (`packVNom`), estimated series cell counts (`vAvg = (vmin+vmax)/2` when cell count is unknown so non-102S packs never trigger false `atomicOk` errors), LFP rest-voltage ceilings, and report/header branding.
+- **6 Distinct 360° Body Silhouettes (`renderPunch360Svg`):** Real-world length/width/height ratios for `microsuv` (Punch.ev), `suv` (Nexon.ev), `coupe` (Curvv.ev fastback), `hatch` (Tiago.ev), `sedan` (Tigor.ev 3-box notchback), and `fullsuv` (Harrier.ev), with **front nose vs rear-left fender charge flaps**, connected rear LED tailbars, and roof-rail toggles.
+- **Model-Tagged Exports & Tests:** Stamps `vehicleId`, `vehicleName`, `platform`, and `verificationStatus` into `punchev_calibration_bundle_v1` and `punchev_visual_feedback_v1` JSON; added 2 unit tests (`53/53` unit tests).
+
 ## v4.7.3 — Live Sensor Search & 360° Tata Punch.ev Exterior View (2026-12-23)
 ### Added
 - **Live Sensor Search bar (`#liveSearch`) on `Health` tab:** Real-time filtering across all categories and tiers, clear (`×`) button, Escape-to-clear, and one-tap jump (`Open in Sensors Tab ↗`) when searching pre-scan or with 0 working matches.
