@@ -73,12 +73,7 @@ public final class MainActivity extends Activity {
                 );
                 v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
             } else {
-                v.setPadding(
-                        insets.getSystemWindowInsetLeft(),
-                        insets.getSystemWindowInsetTop(),
-                        insets.getSystemWindowInsetRight(),
-                        insets.getSystemWindowInsetBottom()
-                );
+                applyLegacyInsets(v, insets);
             }
             return insets;
         });
@@ -106,6 +101,17 @@ public final class MainActivity extends Activity {
         }
 
         webView.loadUrl(ASSET_URL);
+        root.requestApplyInsets();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applyLegacyInsets(View v, WindowInsets insets) {
+        v.setPadding(
+                insets.getSystemWindowInsetLeft(),
+                insets.getSystemWindowInsetTop(),
+                insets.getSystemWindowInsetRight(),
+                insets.getSystemWindowInsetBottom()
+        );
     }
 
     @SuppressWarnings("deprecation")

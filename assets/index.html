@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v4.5 — Read-only EV health diagnostics, priority-batched live monitor, 102-cell pack map, calibration lab, and automated testing modules for Tata Punch.ev Empowered+ LR." />
+<meta name="description" content="Punch.ev Care Pro v4.7.2 — Offline EV health diagnostics, multi-ECU DTC scanner, live sensor inspector, calibration bundle recorder, and gated Expert Mode for Tata Punch.ev Empowered+ LR." />
 <meta name="theme-color" content="#0a0f1c" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v4.7.1 — EV Health, DTCs, Calibration & Expert Mode</title>
+<title>Punch.ev Care Pro v4.7.2 — EV Health, DTCs, Calibration & Expert Mode</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v4.5%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1c%22%2C%22theme_color%22%3A%22%230a0f1c%22%7D" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v4.7.2%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1c%22%2C%22theme_color%22%3A%22%230a0f1c%22%7D" />
 <style>
 :root{
   --bg:#0a0f1c; --bg2:#0f172a; --card:#111c30; --card2:#16243d; --border:#233452;
@@ -327,7 +327,7 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
     <div class="brand">
       <div class="logo">⚡</div>
       <div>
-        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.7.1</span></h1>
+        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.7.2</span></h1>
         <div class="b-sub">2024 Empowered+ LR · 35 kWh LFP · Diagnostics &amp; Testing Suite</div>
       </div>
     </div>
@@ -350,7 +350,7 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
 
 <main class="wrap">
   <div id="httpsWarn" class="banner warn" style="display:none;">
-    ⚠️ <strong>Bluetooth needs a local or HTTPS web address.</strong> Android Chrome blocks Bluetooth on <code>file://</code> links. Open this file via HTTPS or run <code>python -m http.server 8080</code> and visit <code>http://localhost:8080/PunchEV_Care_Pro_v4_5.html</code>. (Offline Demo Simulator and Testing Modules work right here!)
+    ⚠️ <strong>Bluetooth needs a local or HTTPS web address.</strong> Android Chrome blocks Bluetooth on <code>file://</code> links. Open this file via HTTPS or run <code>python -m http.server 8080</code> and visit <code>http://localhost:8080/index.html</code>. (Offline Demo Simulator and Testing Modules work right here!)
   </div>
 
   <!-- ===================================================================== -->
@@ -1059,7 +1059,8 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
         <li><strong>Car not in READY mode:</strong> In Accessory mode (without pressing brake), the Main Battery (BMS) and Motor Inverter (MCU) stay asleep. Press brake + Start until the green <strong>READY</strong> indicator appears.</li>
         <li><strong>AC Charger (OBC) sleeping:</strong> The dedicated On-Board Charger module normally sleeps unless your home AC charger cable is plugged in. This is completely normal!</li>
         <li><strong>Trim differences (NRC 0x31):</strong> Tata shares one diagnostic catalog across Punch.ev, Nexon.ev, Curvv, and AWD models. Sensors your trim lacks are automatically remembered and hidden from your everyday report.</li>
-        <li><strong>v4.5 Upgrades:</strong> Fixed imported-JSON crash guards, <code>ATH1</code> single-frame ISO-TP padding trim, <code>CC/FF</code> ResponsePending skipping, Simple-mode raw bitmask hiding (<code>3479/4015/4430/4C08</code>), live Monitor scope rebuild, Sweep #N progress &amp; ECU backoff display, customizable <code>Wh/km</code> + <code>₹/kWh</code> estimator, 102-cell visual balance map, OBC/Coulombic efficiency KPIs, History trend charts &amp; notes/backups, Event Markers, 2 new Demo presets + Fault Injector, and a dedicated 5-module <strong>Testing Suite</strong> (45+ unit tests, 10 isolated integration scenarios, UDS Frame Parser, Formula/Calibration Lab, Safety Denylist Fuzzer).</li>
+        <li><strong>v4.6–v4.7.2 Upgrades:</strong> Live Sensor Inspector (P0–P3 tap-to-inspect), Multi-ECU DTC Scanner (<code>0x19 02/04</code>) with offline 2,478-code Tata + 195 SAE + 109 FTB dictionary, Dual-Loop Thermal comparison, Safe Bus Discovery (<code>3E00</code>), gated Expert Mode (<code>0x2F</code>/<code>0x14</code>/<code>0x31</code>/Raw with sticky Emergency Release), Guided Calibration Bundle Recorder, compiled equation cache + <code>O(1)</code> sensor lookup maps, and Android BLE write fail-fast hardening.</li>
+        <li><strong>v4.5 Foundation:</strong> Fixed imported-JSON crash guards, <code>ATH1</code> single-frame ISO-TP padding trim, <code>CC/FF</code> ResponsePending skipping, Simple-mode raw bitmask hiding (<code>3479/4015/4430/4C08</code>), live Monitor scope rebuild, Sweep #N progress &amp; ECU backoff display, customizable <code>Wh/km</code> + <code>₹/kWh</code> estimator, 102-cell visual balance map, OBC/Coulombic efficiency KPIs, History trend charts &amp; notes/backups, Event Markers, 2 new Demo presets + Fault Injector, and a dedicated 5-module <strong>Testing Suite</strong> (45+ unit tests, 10 isolated integration scenarios, UDS Frame Parser, Formula/Calibration Lab, Safety Denylist Fuzzer).</li>
         <li><strong>v4 Foundation:</strong> Classic Bluetooth SPP (<code>Web Serial API</code> Chrome 138+), two-stage Aux 12V Guard (&lt;12.4 V pause, ≤12.3 V hard stop), P0–P3 priority Live Monitor with exponential backoff, deadband Change Feed, watchlist tracker, sparklines, DC-DC efficiency, 100% charge trend chart, and History JSON import.</li>
       </ul>
     </div>
@@ -1843,6 +1844,11 @@ function rewriteIfExpressions(expr) {
   return e;
 }
 
+const _eqCache = new Map();
+const _eqGetBit = (x, n) => ((x | 0) >> (n | 0)) & 1;
+const _eqAnd = (x, y) => (x | 0) & (y | 0);
+const _eqShortSigned = (a, b) => { const v = ((a & 255) << 8) | (b & 255); return v >= 32768 ? v - 65536 : v; };
+
 function evalEquation(expr, bytes, calcMap) {
   let e = String(expr || "");
   if (calcMap && e.includes("{")) {
@@ -1856,11 +1862,12 @@ function evalEquation(expr, bytes, calcMap) {
   const need = /\bD\b/.test(e) ? 4 : /\bC\b/.test(e) ? 3 : /\bB\b/.test(e) ? 2 : /\bA\b/.test(e) ? 1 : 0;
   if (bytes.length < need) throw new Error("SHORT_DATA");
   const A = bytes[0] ?? 0, B = bytes[1] ?? 0, C = bytes[2] ?? 0, D = bytes[3] ?? 0;
-  const GetBit = (x, n) => ((x | 0) >> (n | 0)) & 1;
-  const And = (x, y) => (x | 0) & (y | 0);
-  const ShortSigned = (a, b) => { const v = ((a & 255) << 8) | (b & 255); return v >= 32768 ? v - 65536 : v; };
-  const fn = new Function("A","B","C","D","GetBit","And","ShortSigned", `"use strict"; return (${e});`);
-  const out = Number(fn(A, B, C, D, GetBit, And, ShortSigned));
+  let fn = _eqCache.get(e);
+  if (!fn) {
+    fn = new Function("A","B","C","D","GetBit","And","ShortSigned", `"use strict"; return (${e});`);
+    _eqCache.set(e, fn);
+  }
+  const out = Number(fn(A, B, C, D, _eqGetBit, _eqAnd, _eqShortSigned));
   if (!Number.isFinite(out)) throw new Error("NAN");
   return out;
 }
@@ -2550,7 +2557,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v4.5)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v4.7.2)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -3890,9 +3897,16 @@ function groupByEcu(items) {
   for (const it of items) if (out[it.ecu]) out[it.ecu].push(it);
   return out;
 }
+const SENSORS_BY_KEY = new Map();
+const FIRST_SENSOR_BY_KEY = new Map();
+for (const _s of SENSORS) {
+  if (_s[10] === "CALC") continue;
+  const _k = _s[4] + ":" + _s[5];
+  if (!SENSORS_BY_KEY.has(_k)) { SENSORS_BY_KEY.set(_k, []); FIRST_SENSOR_BY_KEY.set(_k, _s); }
+  SENSORS_BY_KEY.get(_k).push(_s);
+}
 function sensorsForKey(key) {
-  const [ecu, did] = key.split(":");
-  return SENSORS.filter(s => s[10] !== "CALC" && s[4] === ecu && s[5] === did);
+  return SENSORS_BY_KEY.get(key) || [];
 }
 function pushTrend(arr, val, cap = 40) {
   if (val == null || Number.isNaN(val)) return;
@@ -4764,6 +4778,18 @@ function buildUnitTestDefs() {
     const moved = b.diffSummary.find(d => d.key === "VECU:34FD")?.moved === true;
     return !hasSecret && !leaked && moved && b.privacyScrubbed && b.format === "punchev_calibration_bundle_v1" ? true : JSON.stringify({ hasSecret, leaked, moved });
   });
+  t("DTC", "parseUds19 reassembles ATH1 FF/CF multi-frame DTC response cleanly", () => {
+    const ath1 = "7EB100B590209A24A15\n7EB212FA26015090000";
+    const p = parseUds19(ath1, "02");
+    if (!p.ok || p.hex.length !== 22) return JSON.stringify(p);
+    const d = parseDtcHex("BCM", p.hex);
+    return d.count === 2 && d.records[0].base === "B224A" && d.records[1].base === "B2260" ? true : JSON.stringify(d);
+  });
+  t("Catalog", "O(1) SENSORS_BY_KEY cache & memoized _eqCache match catalog", () => {
+    const v1 = evalEquation(SENSORS[0][6], hexToBytes("0D43"), null);
+    const v2 = evalEquation(SENSORS[0][6], hexToBytes("0D43"), null);
+    return _eqCache.size >= 1 && v1 === v2 && SENSORS_BY_KEY.get("BMS:3400")?.length >= 1 ? true : "Cache mismatch";
+  });
   t("DTC", "Offline DTC dictionary resolves B224A15, B226015, P120117 & 26 ECUs", () => {
     const a = decode3ByteDtc("BCM", "A24A15");
     const b = decode3ByteDtc("BCM", "A26015");
@@ -5191,6 +5217,9 @@ function runSafetyFuzzSuite() {
     if (r.allowed && h !== "22") unexpectedSids.push(h);
   }
   rows.push({ label: "Exhaustive 256-SID sweep (only 0x22 allowed with 4-hex payload)", pass: unexpectedSids.length === 0, detail: unexpectedSids.length ? "Unexpected: " + unexpectedSids.join(",") : "All 255 non-0x22 SIDs blocked" });
+  const expHardBad = ["2F34360301","31014F01","3101FF00","31012002","3101200A","2E340001","1101","2803","2701","04","3400","3500","3600","37","22125B","22349A"];
+  const expLeaks = expHardBad.filter(c => testSafetyCmd(c, true).allowed);
+  rows.push({ label: "Expert Mode permanent hard-blocks (16 critical vectors)", pass: expLeaks.length === 0, detail: expLeaks.length ? "LEAKED: " + expLeaks.join(",") : "All 16 catastrophic vectors blocked even in Expert Mode" });
 
   const passCnt = rows.filter(x => x.pass).length;
   const out = $("fuzzSuiteOut");
@@ -5352,7 +5381,7 @@ function getCompanionDids(sensor) {
   const key = ecu + ":" + did;
   const list = COMPANION_MAP[key] || [];
   // Enforce strictly same-ECU companion reads (zero header switch / no bus thrashing)
-  return list.filter(cd => cd !== did && SENSORS.some(s => s[10] !== "CALC" && s[4] === ecu && s[5] === cd));
+  return list.filter(cd => cd !== did && FIRST_SENSOR_BY_KEY.has(ecu + ":" + cd));
 }
 
 function getDetailedSensorGuide(sensor, val, status, nrc, valMap) {
@@ -5842,6 +5871,24 @@ function parseUds19(rawText, expectSub = "02") {
   }
   if (bestPos) return { ok: true, status: "OK", nrc: null, hex: bestPos, raw: cleanText };
 
+  // Handle ATH1 ISO-TP FF/CF frames (e.g. "7EB 10 87 59 02 FF ... / 7EB 21 ...")
+  const ffMatch = lines.map(l => l.replace(/[^0-9A-Fa-f]/g, "").toUpperCase()).filter(h => /^7[0-9A-F]{2}(?:1[0-9A-F]{3}|2[0-9A-F])/.test(h));
+  if (ffMatch.length >= 2 && /^7[0-9A-F]{2}1[0-9A-F]{3}59/.test(ffMatch[0])) {
+    const expLen = parseInt(ffMatch[0].slice(4, 7), 16);
+    let asm = ffMatch[0].slice(7);
+    let prevSeq = 0;
+    let seqOk = true;
+    for (let i = 1; i < ffMatch.length; i++) {
+      const seq = parseInt(ffMatch[i][4], 16);
+      if (((prevSeq + 1) & 0xF) !== seq) { seqOk = false; break; }
+      prevSeq = seq;
+      asm += ffMatch[i].slice(5);
+    }
+    if (seqOk && asm.startsWith(marker)) {
+      if (expLen > 0 && asm.length >= expLen * 2) asm = asm.slice(0, expLen * 2);
+      return { ok: true, status: "OK", nrc: null, hex: asm, raw: cleanText };
+    }
+  }
   const flat = joined.replace(/[^0-9A-F]/g, "").replace(/^(?:7F1978(?:CC|FF)*)+/, "");
   if (flat.startsWith(marker)) return { ok: true, status: "OK", nrc: null, hex: flat, raw: cleanText };
   if (flat.startsWith("7F19") && flat.length >= 6 && flat.slice(4, 6) !== "78") {
@@ -6195,7 +6242,7 @@ function setExpertMode(enabled) {
 function startExpertKeepAlive() {
   if (state.keepAliveTimer) return;
   state.keepAliveTimer = setInterval(() => {
-    if (!transport || !state.heldDids.size || state.busy) return;
+    if (!transport || !state.heldDids.size || state.busy || state.activeEcu !== "VECU") return;
     transport.send("3E00", 900, 0).catch(() => {});
   }, 2200);
 }
@@ -6298,6 +6345,7 @@ async function runAutoChiller() {
       return;
     }
     state.heldDids.add("3437"); startExpertKeepAlive();
+    if (state.chillerAbort || !transport) throw new Error("Aborted");
     const cr = await transport.send("2F344D0301", 2000, 15);
     if (cr.replace(/\s+/g, "").toUpperCase().includes("6F344D")) state.heldDids.add("344D");
     setAutoStep(4, "done", `6F OK (${duty}% + Valve)`);
@@ -6385,7 +6433,8 @@ async function holdSingleActuator(a) {
     if (up.includes("6F" + a.did)) {
       state.heldDids.add(a.did); startExpertKeepAlive();
       const rb = await transport.send(`22${a.did}`, 1500, 10);
-      if ($(`sR_${a.did}`)) $(`sR_${a.did}`).textContent = `Readback: ${rb.trim()}`;
+      const rbp = parseUds22(rb, a.did);
+      if ($(`sR_${a.did}`)) $(`sR_${a.did}`).textContent = `Readback: ${rbp.ok ? "0x" + rbp.hex : rb.trim()}`;
       showToast(`${a.name} HELD`);
     } else {
       const m = up.match(/7F2F([0-9A-F]{2})/);
@@ -6403,7 +6452,8 @@ async function releaseSingleActuator(a) {
     state.heldDids.delete(a.did);
     if (!state.heldDids.size) stopExpertKeepAlive();
     const rb = await transport.send(`22${a.did}`, 1500, 10);
-    if ($(`sR_${a.did}`)) $(`sR_${a.did}`).textContent = `Readback: ${rb.trim()} (Released)`;
+    const rbp = parseUds22(rb, a.did);
+    if ($(`sR_${a.did}`)) $(`sR_${a.did}`).textContent = `Readback: ${rbp.ok ? "0x" + rbp.hex : rb.trim()} (Released)`;
     await restoreActiveSession();
     showToast(`${a.name} released`);
   } finally { state.busy = false; updateUiLocks(); refreshSingleCards(); }
@@ -6422,6 +6472,14 @@ async function clearEcuDtcs(ecuKey) {
   if (!confirm(`Clear ALL DTCs on ${ecuKey} (sends 14 FF FF FF)?\nExport DTC JSON/CSV & save Freeze Frames first — clearing erases fault & warranty history.`)) return;
   state.busy = true; updateUiLocks();
   try {
+    const v12 = await readAtrv();
+    const g = checkAuxGuard(v12, "Clear DTCs");
+    if (!g.ok && isLiveConn()) {
+      playAlertBeep(g.hard);
+      if ($("dtcStatusBanner")) $("dtcStatusBanner").textContent = g.msg;
+      showToast(g.msg, 3500);
+      return;
+    }
     await selectAndPingEcu(ecuKey, false);
     const resp = await transport.send("14FFFFFF", 3500, 15);
     const up = resp.replace(/\s+/g, "").toUpperCase();
@@ -6522,7 +6580,7 @@ function getCalScenarioKeys(scenarioId) {
     const [ecu, did] = String(k).split(":");
     if (!ECUS[ecu] || !did || CAL_PRIVACY_EXCLUDE_DIDS.has(did.toUpperCase())) continue;
     if (BLOCKED_CMDS.has("22" + did.toUpperCase())) continue;
-    if (!SENSORS.some(s => s[10] !== "CALC" && s[4] === ecu && s[5] === did)) continue;
+    if (!FIRST_SENSOR_BY_KEY.has(ecu + ":" + did)) continue;
     seen.add(k);
     out.push(k);
   }
@@ -6552,7 +6610,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "4.7.1",
+    appVersion: "4.7.2",
     scenario: scenarioId,
     scenarioTitle: sc.title,
     capturedAt: new Date().toISOString(),
@@ -6681,8 +6739,7 @@ function exportCalBundle() {
 }
 
 function openSensorInspectorByKey(key) {
-  const [ecu, did] = String(key || "").split(":");
-  const s = SENSORS.find(x => x[4] === ecu && x[5] === did);
+  const s = FIRST_SENSOR_BY_KEY.get(String(key || ""));
   if (s) openSensorInspector(s[0]);
 }
 

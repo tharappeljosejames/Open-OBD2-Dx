@@ -6,7 +6,7 @@ SDK="${ANDROID_HOME:-/opt/android-sdk}"
 BT="${SDK}/build-tools/${BUILD_TOOLS_VERSION:-35.0.0}"
 PLATFORM="${SDK}/platforms/android-35/android.jar"
 OUT="${ROOT}/build"
-APK_OUT="${1:-${ROOT}/build/PunchEV_Care_Pro_v4_5.apk}"
+APK_OUT="${1:-${ROOT}/build/PunchEV_Care_Pro_v4_7_2.apk}"
 KS_PATH="${KEYSTORE_PATH:-${ROOT}/build-keystore.jks}"
 KS_ALIAS="${KEYSTORE_ALIAS:-punchev}"
 KS_PASS="${KEYSTORE_PASS:-android}"
@@ -34,8 +34,8 @@ echo "[2/6] Linking resources, manifest & assets (aapt2)..."
   --manifest "${ROOT}/AndroidManifest.xml" \
   --min-sdk-version 26 \
   --target-sdk-version 35 \
-  --version-code 471 \
-  --version-name "4.7.1" \
+  --version-code 472 \
+  --version-name "4.7.2" \
   -A "${ROOT}/assets" \
   --java "${OUT}/gen" \
   -o "${OUT}/unaligned.apk" \

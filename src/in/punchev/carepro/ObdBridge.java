@@ -118,6 +118,7 @@ public final class ObdBridge {
     private final Object bleWaitLock = new Object();
     private final StringBuilder bleBuf = new StringBuilder();
     private volatile boolean bleWritePending = false;
+    private volatile int bleWriteStatus = BluetoothGatt.GATT_SUCCESS;
     private volatile boolean bleWaitingPrompt = false;
     private volatile boolean bleConnecting = false;
     private volatile long bleConnectEpoch = 0;
@@ -492,6 +493,8 @@ public final class ObdBridge {
             byte[] buf = new byte[512];
             long deadline = System.currentTimeMillis() + timeoutMs;
             while (System.currentTimeMillis() < deadline && myEpoch == connEpoch && isConnected) {
+                BluetoothSocket sock = classicSocket;
+                if (sock == null || !sock.isConnected()) throw new IOException("Classic BT socket closed");
                 if (in.available() > 0) {
                     int n = in.read(buf);
                     if (n < 0) throw new IOException("Stream EOF");
@@ -549,15 +552,14 @@ public final class ObdBridge {
                         : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
                 synchronized (bleWaitLock) {
                     bleWritePending = true;
+                    bleWriteStatus = BluetoothGatt.GATT_SUCCESS;
                 }
                 boolean started;
                 if (Build.VERSION.SDK_INT >= 33) {
                     int rc = g.writeCharacteristic(tx, part, writeType);
                     started = (rc == 0);
                 } else {
-                    tx.setWriteType(writeType);
-                    tx.setValue(part);
-                    started = g.writeCharacteristic(tx);
+                    started = writeCharLegacy(g, tx, part, writeType);
                 }
                 if (!started) {
                     synchronized (bleWaitLock) { bleWritePending = false; }
@@ -568,7 +570,11 @@ public final class ObdBridge {
                     while (bleWritePending && System.currentTimeMillis() < wEnd && myEpoch == connEpoch && isConnected) {
                         bleWaitLock.wait(25);
                     }
+                    int wStat = bleWriteStatus;
                     bleWritePending = false;
+                    if (wStat != BluetoothGatt.GATT_SUCCESS) {
+                        throw new IOException("BLE write rejected (status " + wStat + ")");
+                    }
                 }
             }
 
@@ -650,13 +656,32 @@ public final class ObdBridge {
             try {
                 if (hasBtPermissions()) g.disconnect();
             } catch (Throwable ignored) {}
-            try {
-                g.close();
-            } catch (Throwable ignored) {}
+            if (ioExec.isShutdown()) {
+                try { g.close(); } catch (Throwable ignored) {}
+            } else {
+                mainHandler.postDelayed(() -> {
+                    try { g.close(); } catch (Throwable ignored) {}
+                }, 80L);
+            }
         }
         if (notifyJs && wasConn) {
             evalJs("window.__obdOnDisconnect && window.__obdOnDisconnect(" + JSONObject.quote(reason) + ");");
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    @SuppressWarnings("deprecation")
+    private static boolean writeCharLegacy(BluetoothGatt g, BluetoothGattCharacteristic tx, byte[] part, int writeType) {
+        tx.setWriteType(writeType);
+        tx.setValue(part);
+        return g.writeCharacteristic(tx);
+    }
+
+    @SuppressLint("MissingPermission")
+    @SuppressWarnings("deprecation")
+    private static boolean writeDescLegacy(BluetoothGatt g, BluetoothGattDescriptor cccd, byte[] val) {
+        cccd.setValue(val);
+        return g.writeDescriptor(cccd);
     }
 
     private void emitConnectResult(boolean ok, String name, String err) {
@@ -796,8 +821,7 @@ public final class ObdBridge {
                 if (Build.VERSION.SDK_INT >= 33) {
                     ok = g.writeDescriptor(cccd, val) == 0;
                 } else {
-                    cccd.setValue(val);
-                    ok = g.writeDescriptor(cccd);
+                    ok = writeDescLegacy(g, cccd, val);
                 }
                 if (!ok) {
                     bleConnecting = false;
@@ -826,6 +850,7 @@ public final class ObdBridge {
         @Override
         public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic ch, int status) {
             synchronized (bleWaitLock) {
+                bleWriteStatus = status;
                 bleWritePending = false;
                 bleWaitLock.notifyAll();
             }

@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Android SDK (platform 35 + build-tools 35.0.0)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+
+      - name: Run JS Unit, Scenario & Safety Fuzz Suites
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('assets/index.html', 'utf8');
+          const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+          const els = new Map();
+          const makeEl = (id = '') => {
+            const c = new Set();
+            return {
+              id, value: id === 'speedSel' ? 'balanced' : id === 'monScope' ? 'deep_watch' : id === 'monBatch' ? '12' : id === 'monPause' ? '500' : id === 'simPreset' ? 'ready' : id === 'calScenarioSel' ? 'brake' : id === 'dtcLookupEcu' ? 'ALL' : '',
+              checked: ['monLiveWd','chkSkipUnsup','chkDiffOnly','chkDtcAct','chkDtcHist'].includes(id),
+              textContent: '', innerHTML: '', style: {}, dataset: {}, disabled: false, options: [], selectedIndex: 0, childNodes: [], firstChild: null, scrollTop: 0, scrollHeight: 0, className: '',
+              classList: { add: x => c.add(x), remove: x => c.delete(x), toggle: (x, f) => f === undefined ? (c.has(x) ? c.delete(x) : c.add(x)) : (f ? c.add(x) : c.delete(x)), contains: x => c.has(x) },
+              addEventListener() {}, appendChild(x) { this.childNodes.push(x); if (!this.firstChild) this.firstChild = x; }, removeChild() {}, remove() {},
+              querySelector() { return { addEventListener() {}, textContent: '' }; }, querySelectorAll() { return []; }, add(o) { this.options.push(o); }, click() {}, setAttribute() {}, getAttribute() { return ''; }
+            };
+          };
+          const store = new Map();
+          const sb = {
+            console, setTimeout, clearTimeout, setInterval, clearInterval, performance: { now: () => Date.now() },
+            TextDecoder, TextEncoder, Uint8Array, Array, Map, Set, Math, Date, JSON, Number, String, Boolean, RegExp, Error, Promise, parseInt, parseFloat, isNaN, isFinite,
+            localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
+            navigator: { clipboard: { writeText: async () => {} } }, location: { protocol: 'https:', href: 'https://localhost/' },
+            requestAnimationFrame: cb => cb(), Option: function(t, v) { return { text: t, value: v }; },
+            alert: () => {}, confirm: () => true, prompt: () => null,
+            document: { hidden: false, addEventListener() {}, documentElement: { setAttribute() {}, getAttribute: () => 'dark' }, body: { classList: { add() {}, remove() {}, toggle() {} } }, getElementById: id => { if (!els.has(id)) els.set(id, makeEl(id)); return els.get(id); }, createElement: t => makeEl(t), createDocumentFragment: () => ({ childNodes: [], appendChild(x) { this.childNodes.push(x); } }), querySelector: () => null, querySelectorAll: () => [] }
+          };
+          sb.window = sb; sb.self = sb; sb.isSecureContext = true;
+          vm.createContext(sb);
+          vm.runInContext(js.replace(/\ninit\(\);\s*$/, '\n'), sb);
+          sb.init();
+          (async () => {
+            const u = sb.runAllUnitTests('ALL');
+            console.log(`Unit: ${u.passed}/${u.total}`);
+            if (u.passed !== u.total) process.exit(1);
+            const s = await sb.runIntegrationScenarios();
+            console.log(`Scenarios: ${s.filter(x => x.ok).length}/${s.length}`);
+            if (s.some(x => !x.ok)) process.exit(1);
+            const f = sb.runSafetyFuzzSuite();
+            console.log(`Fuzz: ${f.passCnt}/${f.total}`);
+            if (f.passCnt !== f.total) process.exit(1);
+          })();
+          NODE
+
+      - name: Build & Verify Offline Android APK (Zero INTERNET Permission)
+        run: |
+          ./build.sh build/ci-test.apk
+          PERMS=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions build/ci-test.apk)
+          echo "$PERMS"
+          if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
+            echo "ERROR: INTERNET permission must never be declared!" >&2
+            exit 1
+          fi
+
+      - name: Run JVM ObdBridge.assertSafeCommand Safety Suite
+        run: |
+          cat > /tmp/SafetyCheck.java <<'JAVA'
+          import in.punchev.carepro.ObdBridge;
+          public class SafetyCheck {
+              public static void main(String[] args) {
+                  String[] roBlocked = {"2F34370350","14FFFFFF","31033409","2E340001","1101","2803","2701","04","3400","3500","3600","37","22125B","1901FF"};
+                  String[] roAllowed = {"","ATRV","ATSH785","1001","1003","3E00","223400","2234001","1902FF","190209","1904A24A1501"};
+                  String[] exBlocked = {"2F34360301","31014F01","3101FF00","31012002","3101200A","2E340001","1101","2803","2701","04","3400","3500","3600","37","22125B","22349A","ATZ\r\n2F343700"};
+                  String[] exAllowed = {"2F34370350","2F343700","2F344D0301","14FFFFFF","31033409","31010203","1902FF","223400","010C","03","ATRV"};
+                  int p = 0;
+                  for (String b : roBlocked) { try { ObdBridge.assertSafeCommand(b, false); throw new AssertionError(b); } catch (SecurityException ok) { p++; } }
+                  for (String a : roAllowed) { ObdBridge.assertSafeCommand(a, false); p++; }
+                  for (String b : exBlocked) { try { ObdBridge.assertSafeCommand(b, true); throw new AssertionError(b); } catch (SecurityException ok) { p++; } }
+                  for (String a : exAllowed) { ObdBridge.assertSafeCommand(a, true); p++; }
+                  System.out.println("JVM SafetyCheck: " + p + " PASSED");
+              }
+          }
+          JAVA
+          CP="build/obj:$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 11 -cp "$CP" -d /tmp /tmp/SafetyCheck.java
+          java -cp "$CP:/tmp" SafetyCheck
