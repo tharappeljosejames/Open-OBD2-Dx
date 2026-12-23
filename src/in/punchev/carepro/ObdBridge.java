@@ -65,16 +65,25 @@ public final class ObdBridge {
             {"Generic ELM (FFE0)", "0000ffe0-0000-1000-8000-00805f9b34fb", "0000ffe1-0000-1000-8000-00805f9b34fb", "0000ffe1-0000-1000-8000-00805f9b34fb"}
     };
 
-    private static final Set<String> BLOCKED_SIDS = new HashSet<>(Arrays.asList(
-            "2E", "11", "28", "34", "35", "36", "37", "2F", "31", "14"
+    private static final Set<String> ALWAYS_BLOCKED_SIDS = new HashSet<>(Arrays.asList(
+            "2E", "11", "28", "34", "35", "36", "37", "27", "04"
+    ));
+    private static final Set<String> READONLY_BLOCKED_SIDS = new HashSet<>(Arrays.asList(
+            "2E", "11", "28", "34", "35", "36", "37", "2F", "31", "14", "27", "04"
     ));
     private static final Set<String> BLOCKED_CMDS = new HashSet<>(Arrays.asList(
             "22349A", "223436", "22125B", "22354B", "223590",
             "227283", "224222", "224428", "225246", "22722D"
     ));
+    private static final Set<String> DANGEROUS_RIDS = new HashSet<>(Arrays.asList(
+            "2002", "FF00", "200A"
+    ));
     private static final Pattern CTRL_PATTERN = Pattern.compile("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F\\r\\n]");
     private static final Pattern AT_PATTERN = Pattern.compile("^(AT|ST)[A-Z0-9]+$");
-    private static final Pattern UDS_SAFE_PATTERN = Pattern.compile("^(10(01|03)|3E(00|80)|22[0-9A-F]{4}1?)$");
+    private static final Pattern HEX_PATTERN = Pattern.compile("^[0-9A-F]{2,64}$");
+    private static final Pattern UDS_SAFE_PATTERN = Pattern.compile(
+            "^(10(01|03)|3E(00|80)|22[0-9A-F]{4}1?|1902[0-9A-F]{2}|1904[0-9A-F]{6}(01|FF))$"
+    );
     private static final Pattern OBD_NAME_PATTERN = Pattern.compile(
             "(vlinker|vgate|obd|elm|v-?link|ios-vlink|android-vlink|carista|tonwon)",
             Pattern.CASE_INSENSITIVE
@@ -94,6 +103,7 @@ public final class ObdBridge {
     private volatile long connEpoch = 0;
     private volatile boolean isBleMode = false;
     private volatile boolean isConnected = false;
+    private volatile boolean expertMode = false;
 
     // Classic BT state
     private volatile BluetoothSocket classicSocket;
@@ -122,8 +132,29 @@ public final class ObdBridge {
         }
     }
 
-    /** Exact mirror of JS assertSafeCommand (read-only defense in depth). */
+    @JavascriptInterface
+    public void setExpertMode(boolean enabled) {
+        this.expertMode = enabled;
+    }
+
+    @JavascriptInterface
+    public boolean isExpertMode() {
+        return this.expertMode;
+    }
+
+    /** Strict read-only default overload. */
     public static String assertSafeCommand(String rawCmd) {
+        return assertSafeCommand(rawCmd, false);
+    }
+
+    /**
+     * Exact mirror of JS assertSafeCommand (defense in depth).
+     * Even when expert=true, bootloader flashing (34-37), ECU reset (11),
+     * WriteData (2E), CommControl (28), SecurityAccess (27), gun lock (3436),
+     * secret keys, and dangerous 0x31 routines (4Fxx/2002/FF00/200A) remain
+     * permanently blocked.
+     */
+    public static String assertSafeCommand(String rawCmd, boolean expert) {
         String raw = rawCmd == null ? "" : rawCmd;
         if (CTRL_PATTERN.matcher(raw).find()) {
             throw new SecurityException("SAFETY BLOCK: Control characters or embedded newlines are not allowed.");
@@ -136,17 +167,37 @@ public final class ObdBridge {
             }
             return c;
         }
-        if (c.length() >= 2) {
-            String sid = c.substring(0, 2);
-            if (BLOCKED_SIDS.contains(sid)) {
-                throw new SecurityException("SAFETY BLOCK: Service 0x" + sid + " is write/control and permanently disabled.");
-            }
-            if ("22".equals(sid) && c.length() >= 6 && BLOCKED_CMDS.contains(c.substring(0, 6))) {
-                throw new SecurityException("SAFETY BLOCK: Unsafe/stalling register " + c + " blocked.");
-            }
+        if (c.length() < 2) {
+            throw new SecurityException("SAFETY BLOCK: Truncated command (" + c + ").");
         }
-        if (!UDS_SAFE_PATTERN.matcher(c).matches()) {
-            throw new SecurityException("SAFETY BLOCK: Only default/extended session, tester present and single reads permitted (" + c + ").");
+        String sid = c.substring(0, 2);
+        if (ALWAYS_BLOCKED_SIDS.contains(sid)) {
+            throw new SecurityException("SAFETY BLOCK: Service 0x" + sid + " is permanently blocked for vehicle safety.");
+        }
+        if ("22".equals(sid) && c.length() >= 6 && BLOCKED_CMDS.contains(c.substring(0, 6))) {
+            throw new SecurityException("SAFETY BLOCK: Unsafe/secret/stalling register " + c + " blocked.");
+        }
+        if (!expert) {
+            if (READONLY_BLOCKED_SIDS.contains(sid)) {
+                throw new SecurityException("SAFETY BLOCK: Service 0x" + sid + " requires Expert Mode (currently Read-Only Locked).");
+            }
+            if (!UDS_SAFE_PATTERN.matcher(c).matches()) {
+                throw new SecurityException("SAFETY BLOCK: Only read-only 0x22, 0x19 02/04 DTC reads, 1001/1003, and 3E00/3E80 permitted (" + c + ").");
+            }
+            return c;
+        }
+        // Expert Mode checks (still blocks HV gun lock, bootloader/flashing routines & non-hex payloads)
+        if (!HEX_PATTERN.matcher(c).matches() || (c.length() % 2 != 0 && !c.matches("^22[0-9A-F]{4}1$"))) {
+            throw new SecurityException("SAFETY BLOCK: Malformed hex diagnostic command (" + c + ").");
+        }
+        if ("2F".equals(sid) && c.length() >= 6 && "3436".equals(c.substring(2, 6))) {
+            throw new SecurityException("SAFETY BLOCK: HV Charging Gun Lock (2F 3436) is permanently blocked.");
+        }
+        if ("31".equals(sid) && c.length() >= 8) {
+            String rid = c.substring(4, 8);
+            if (rid.startsWith("4F") || DANGEROUS_RIDS.contains(rid)) {
+                throw new SecurityException("SAFETY BLOCK: Dangerous RoutineControl 0x31 " + rid + " is permanently blocked.");
+            }
         }
         return c;
     }
@@ -399,7 +450,7 @@ public final class ObdBridge {
         final int safeTimeout = Math.max(250, Math.min(12000, timeoutMs));
         final String cmd;
         try {
-            cmd = assertSafeCommand(rawCmd);
+            cmd = assertSafeCommand(rawCmd, expertMode);
         } catch (SecurityException se) {
             emitResp(reqId, "", false, se.getMessage());
             return;
@@ -579,6 +630,7 @@ public final class ObdBridge {
         boolean wasConn = isConnected || bleConnecting;
         isConnected = false;
         bleConnecting = false;
+        expertMode = false;
         synchronized (bleWaitLock) {
             bleWritePending = false;
             bleWaitingPrompt = false;

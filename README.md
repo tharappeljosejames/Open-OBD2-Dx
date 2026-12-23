@@ -1,13 +1,29 @@
-# Punch.ev Care Pro v4.5.2 (Android APK + Web App)
+# Punch.ev Care Pro v4.7.0 (Android APK + Web App)
 
-Offline, read-only EV battery health diagnostics, priority-batched live monitor, 102-cell LFP balance map, live sensor inspector, calibration lab, and automated testing suite for the **Tata Punch.ev Empowered+ LR (35 kWh LFP)**.
+Offline EV battery health diagnostics, multi-ECU DTC scanner (`2,478` Tata codes + `195` SAE + `109` FTBs), priority-batched live monitor, 102-cell LFP balance map, live sensor inspector, **gated Expert Mode** (`0x2F`, `0x14`, `0x31`, Raw Terminal), calibration lab, and automated testing suite for the **Tata Punch.ev Empowered+ LR (35 kWh LFP)**.
 
 ## Direct Download
-- **Android APK (`v4.5.2`, 149 KB):** [Download `PunchEV_Care_Pro_v4_5_2.apk`](releases/PunchEV_Care_Pro_v4_5_2.apk) ([checksum](releases/PunchEV_Care_Pro_v4_5_2.apk.sha256): `5d50b20f92737d714ba594e04f8bd19c5d2f91bfe932ce4a62b65b5e44063d71`)
-- **Previous Release (`v4.5.1`, 141 KB):** [Download `PunchEV_Care_Pro_v4_5.apk`](releases/PunchEV_Care_Pro_v4_5.apk)
+- **Android APK (`v4.7.0`, 193 KB):** [Download `PunchEV_Care_Pro_v4_7_0.apk`](releases/PunchEV_Care_Pro_v4_7_0.apk) ([checksum](releases/PunchEV_Care_Pro_v4_7_0.apk.sha256): `627b18e305e9ec71a5f56f4124ffde170516d52b8e45c4f5b3335e00fb4a9dc8`)
+- **Previous Releases:** [`v4.5.2` (149 KB)](releases/PunchEV_Care_Pro_v4_5_2.apk) · [`v4.5.1` (141 KB)](releases/PunchEV_Care_Pro_v4_5.apk)
 - **Standalone Web App:** [assets/index.html](assets/index.html)
 
-## New in v4.5.2 — Live Sensor Inspector
+## New in v4.7.0 — Gated Expert Mode (Read-Only by Default)
+Defaults to **🔒 Read-Only** on every launch and auto-disarms on disconnect or Emergency Release. Unlocking requires checking the **parked / handbrake / unplugged** confirmation and typing **`EXPERT`** (synced to both JS and native Java `ObdBridge.setExpertMode(boolean)`):
+- **`0x2F` Cooling Actuators & Auto Chiller Test (`Monitor` tab):** Automated 6-step Chiller + Pump verification (`≤ 0.5 km/h` + unplugged + `12V ≥ 12.40 V` interlock, `NRC 0x33` explanation if Tata `0x27` locks `0x2F`), 6 single actuators (`3437`, `3439`, `344D`, `344C`, `3453`, `3452`) with keep-alive timer & readback, and sticky **🛑 Emergency Release All (`2F..00 + 1001`)**.
+- **`0x14` Clear DTCs (`DTCs` tab):** Per-ECU `14 FF FF FF` with confirmation prompt reminding you to export JSON/CSV & save Freeze Frames first.
+- **`0x31` RoutineControl (`Tech` tab):** Quick **`31 03 3409` BCM Input Switch Status** button plus raw `0x31` routine execution.
+- **Expert Raw Diagnostic Terminal (`Tech` tab):** ECU target chips (`BMS`–`IMMO`) + arbitrary valid hex diagnostic commands when armed.
+- **Permanently Hard-Blocked (Even in Expert Mode, JS + Java):** Flashing (`34–37`), ECU Reset (`11`), WriteData (`2E`), CommControl (`28`), SecurityAccess (`27`), OBD-II Clear (`04`), HV Charging Gun Lock (`2F 3436`), AES/RF secret keys (`125B`, `4222`, `4428`, `5246`, `349A`, `354B`, `3590`, `7283`, `722D`), dangerous `0x31` routines (`4Fxx`, `2002`, `FF00`, `200A`), and CR/LF/control-char injections.
+
+## Diagnostic Suite Features (v4.6.0)
+- **Read-Only Multi-ECU DTC Scanner (`DTCs` tab, UDS `0x19`):** Scans `BMS`, `VECU`, `BCM (190209)`, `DCDC`, `MCU`, `OBC`, `PEPS` (optional `IMMO`), decodes 3-byte DTCs & status masks (`Active/Pending`, `Confirmed/History`, `Unrun Monitors`), supports per-DTC Freeze Frame (`19 04`), owner-capture quick Freeze Frames (`B224A(15)` / `B2260(15)`), JSON/CSV export, and a hardened modulo-16 ISO-TP multi-frame parser (`parseUds19`) verified against a real 20-frame vLinker capture (`U1329(08)`).
+- **Offline DTC Dictionary:** `2,478` Tata Punch.ev OEM fault codes across 26 ECUs + `195` SAE J2012 generic codes + `109` ISO 15031-6 Failure Type Bytes — instant offline search by code, keyword, or ECU.
+- **Safe Read-Only ECU Bus Discovery:** Sweeps `0x700–0x7F7` (skipping `0x7DF`) using **only `3E00` TesterPresent** with 12V Aux Guard and automatic `ATST` restore.
+- **Dual-Loop Thermal Comparison Card:** Side-by-side pack max/min, coolant in/out, and charge-plug pin temps with `ΔT` badges; tap any bar to open the Live Sensor Inspector.
+- **Read-Only Diagnostic Terminal (`Tech` tab):** Quick-chip command runner strictly enforcing the JS + Java allowlist.
+- **Hardened Security Precautions:** Added `0x27` (`SecurityAccess`) and `0x04` (OBD-II Clear DTCs) to `BLOCKED_SIDS` in **both** JS and Java `ObdBridge.java`; allowed strictly `1902XX` and `1904XXXXXX(01|FF)`. **Intentionally excluded** `0x2F` actuator controls (compressor/pump/valve forcing), `0x14` Clear DTCs, `0x31` RoutineControl, unrestricted raw terminals, and unverified/conflicting `ALL_PIDS` entries (e.g. secret keys `125B/4222/4428/5246` and `-3200` offset error on `BMS 3401`).
+
+## Live Sensor Inspector (v4.5.2)
 - **Tap any sensor card, All Readings row, or 102-cell map legend pill** to open a live focus sheet with industry-standard **P0–P3** priority cadence (`P0`: ~2.5 Hz / 400 ms, `P1`: ~1.2 Hz / 850 ms, `P2`: 0.6 Hz / 1.6 s, `P3`: on-demand + 10 s).
 - **Bus-safe half-duplex scheduling:** Uses road-safe default session `1001` (escalating to `1003` only on `NRC 0x7F` and restoring `1001` on close), same-ECU companion context reads (zero header thrash), and **Boost to P0** pinning when Live Monitor is running.
 - **Safety & power guards:** Checks 12V Aux Guard (`<12.40 V` pause / `≤12.30 V` hard stop), auto-pauses after `60 s` or when backgrounded, closes cleanly on Android Back button, and flags unconfirmed `WATCHLIST` registers without guessing formulas.
