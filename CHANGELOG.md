@@ -2,6 +2,15 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v6.0.0 — Consolidated Fully Offline Edition: Every Feature on `main` (2026-12-24)
+Single consolidated offline branch (`versionCode 600`, `versionName "6.0.0"`, **zero `INTERNET`**, **`allowBackup="false"`**, original keystore `f79ff7b8…`):
+### Added
+- **Local Auto-Improve & Formula Solver Lab (`#autoLabCard`, `src/web/07-local-auto-improve.js`, `docs/AUTO_IMPROVE.md`):** 100% on-device scaling/offset/byte-width formula solver (`solveFormulaFromSamples`), cross-ECU `BMS` ↔ `VECU` validation, calibration bit-mask XOR finder, reversible overlay audit log with 1-tap Undo, opt-in high-confidence Auto-Apply (`>= 92%`, `>= 3` samples, default Review Only), and offline **Copy AI Review Prompt** handoff (zero network sockets).
+- **Trend & Degradation Forecast (`#autoTrendCard`):** Local OLS linear regression (`fitLinearOLS`) over saved health snapshots, charging sessions, and top-of-charge drift.
+- **Included Everything Already on `main`:** `v5.4.1`/`v5.4.2` Auto-Pilot post-connect pipeline, rich `BigTextStyle` persistent notification with working **Disconnect** & **Cockpit** actions, live Digital Cockpit / Android Auto sync, automatic out-of-range error flagging & manual fix guides, `cad9d52` audit hardening, revamped 4-mode Cockpit (`Drive`/`Battery`/`Charge`/`HUD` mirrored), charge-target alerts & offline TTS, Quick Settings Tile, app shortcuts, Wear OS scaffold, and Tier 1/2/4 suite.
+### Changed
+- Dropped direct HTTPS AI endpoints, ABRP relay, and Home Assistant/MQTT webhooks from active development — **`main` is now the single strictly offline branch.**
+
 ## v5.4.2 — Restored Original Keystore Signature for Seamless In-Place Upgrades (2026-12-24)
 ### Fixed
 - **APK Signing Key Alignment (`versionCode 542`):** Rebuilt all **`v5.4.1`** upgrades (Auto-Pilot diagnostics, rich `BigTextStyle` notification with working **Disconnect**, live Cockpit/Android Auto sync, manual fix guides, and `cad9d52` audit hardening) using the repository's original signing certificate (`f79ff7b8…`, matching `v5.2.0` / `v5.3.0` / `v5.4.0` / `v5.5.0-auto` / `v5.5.1-auto`) so existing installs upgrade cleanly **in place** with **zero `INTERNET`** and **`allowBackup="false"`**.

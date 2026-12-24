@@ -6,17 +6,17 @@ Offline EV battery health diagnostics, multi-ECU UDS fault scanner (`2,478` Tata
 
 > **Independent Community Project (Non-Affiliation Notice):** Not affiliated with, endorsed by, or authorized by Tata Motors Limited, Tata Passenger Electric Mobility Limited, or any adapter vendor. Brand names are used strictly in plain text for compatibility identification under nominative fair use (Trade Marks Act, 1999 Sec. 30). See [`docs/LEGAL.md`](docs/LEGAL.md) for full DPDP Act 2023/Rules 2025, MV Act Sec. 184, CMVR, IT Act Sec. 43/66, and Consumer Protection disclosures.
 
-## Download (`v5.4.2`)
+## Download (`v6.0.0`)
 
-- **Android APK (`430 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v5_4_2.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v5.4.2/releases/TataEV_Care_Pro_v5_4_2.apk) *(note: signed with a new key vs `v5.4.0` — export your History backup and uninstall `v5.4.0` before installing)*
-- **SHA-256 checksum:** [`releases/TataEV_Care_Pro_v5_4_2.apk.sha256`](releases/TataEV_Care_Pro_v5_4_2.apk.sha256)  
-  `9836eaebd164d17b01905fba23f6a3eee876caed7b1bb0823cf497714ac93a8f`
-- **Standalone Web App (`v5.4.2`):** [`assets/index.html`](assets/index.html) (also opens directly in desktop/mobile Chrome; modular source under [`src/web/`](src/web/))
+- **Android APK (`442 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v6_0_0.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v6.0.0/releases/TataEV_Care_Pro_v6_0_0.apk) *(note: signed with a new key vs `v5.4.0` — export your History backup and uninstall `v5.4.0` before installing)*
+- **SHA-256 checksum:** [`releases/TataEV_Care_Pro_v6_0_0.apk.sha256`](releases/TataEV_Care_Pro_v6_0_0.apk.sha256)  
+  `ce70f3be720c0b92d7eafb01a5427acf94cda2f8a7e880e625ed79ae9bbf09c7`
+- **Standalone Web App (`v6.0.0`):** [`assets/index.html`](assets/index.html) (also opens directly in desktop/mobile Chrome; modular source under [`src/web/`](src/web/))
 - **Previous Releases:** [GitHub Releases](https://github.com/tharappeljosejames/punchev-care-pro/releases) (superseded APKs are kept under their immutable release tags rather than on `main` to keep the repository lightweight)
 
 ## Quick Start
 
-1. Install **`TataEV_Care_Pro_v5_4_2.apk`** on Android 8.0+ (`minSdk 26`, `targetSdk 35`). *(If upgrading from `v5.4.0`, uninstall the old app first because the signing certificate changed.)*
+1. Install **`TataEV_Care_Pro_v6_0_0.apk`** on Android 8.0+ (`minSdk 26`, `targetSdk 35`). *(If upgrading from `v5.4.0`, uninstall the old app first because the signing certificate changed.)*
 2. **Complete the 5-step First-Time Setup Wizard:** accept the 18+ parked/passenger safety & non-OEM acknowledgment (MV Act Sec. 184), then pick your Tata.ev model (**12 variants across 6 families**), nickname, tariff & currency (`₹`/`$`/`€`/`£`), units (`km/°C` or `mi/°F`), adapter type, and theme — or tap **Skip** (stays read-only locked).
 3. **Try offline immediately:** tap **Try Demo Car** to explore every tab (`Health`, `Monitor`, `DTCs`, `Sensors`, `History`, `Tests`, `Tech`), the **Pro EV Diagnostic Suite (`#v54SuiteCard`)**, **Studio 360° Render Deck**, revamped 4-mode **Digital Cockpit** (`Drive`/`Battery`/`Charge`/`HUD`), **Smart Charge & Trip Calculator**, and **Diagnostic Summary (Non-OEM)** without an OBD2 adapter.
 4. **Connect to your vehicle (parked, `READY` mode recommended):** pair a vLinker MC/FD or ELM327 Bluetooth adapter via **Classic BT SPP** or **BLE GATT** (4 UART profiles + dynamic fallback, MTU 247, BLE `CONNECTION_PRIORITY_HIGH`, and 15 s idle `ATRV` keep-alive heartbeat). On connect, **Auto-Pilot** automatically starts the rich persistent notification (**SoC%**, **12V Aux**, **kW**, **Range**, **Temp**, **Issues**, **Date/Time**, **Disconnect** & **Cockpit** buttons), runs **All Sensors → 7-ECU DTC Scan → Firmware IDs**, flags any out-of-range readings with parked-safe manual fix steps, and starts **live background polling** for the Digital Cockpit & Android Auto (configurable or pausable via the Auto-Pilot card; `Disconnect` stays enabled anytime).
@@ -35,10 +35,10 @@ Offline EV battery health diagnostics, multi-ECU UDS fault scanner (`2,478` Tata
 
 ## Key Features
 
-- **Auto-Pilot Diagnostics, Live Cockpit Polling & Anomaly Fix Guide (`v5.4.2`):** Automatically starts the rich `BigTextStyle` persistent notification (`SoC%`, `12V Aux`, `kW`, `Range`, `Temp`, `ΔV`, `Issues`, `Date/Time`, working **Disconnect** & **Cockpit** buttons) on Bluetooth connect, runs **All Sensors (`lab` 734 / `deep` 142 / `everyday` 54) → 7-ECU DTC Scan → Non-PII Firmware IDs (`F188`/`F187`)**, automatically flags out-of-range readings, watchdogs, and DTCs with parked-safe manual fix steps (downgrading unconfirmed `WATCHLIST` DIDs to **Verify Formula**), and feeds live `runMonitorLoop()` updates straight into the Digital Cockpit, Android Auto telemetry, Quick Tile, and notification.
+- **Auto-Pilot Diagnostics, Live Cockpit Polling & Anomaly Fix Guide (`v6.0.0`):** Automatically starts the rich `BigTextStyle` persistent notification (`SoC%`, `12V Aux`, `kW`, `Range`, `Temp`, `ΔV`, `Issues`, `Date/Time`, working **Disconnect** & **Cockpit** buttons) on Bluetooth connect, runs **All Sensors (`lab` 734 / `deep` 142 / `everyday` 54) → 7-ECU DTC Scan → Non-PII Firmware IDs (`F188`/`F187`)**, automatically flags out-of-range readings, watchdogs, and DTCs with parked-safe manual fix steps (downgrading unconfirmed `WATCHLIST` DIDs to **Verify Formula**), and feeds live `runMonitorLoop()` updates straight into the Digital Cockpit, Android Auto telemetry, Quick Tile, and notification.
 - **Hardened 12V Aux Guard & Bluetooth Keep-Alive (`v5.2.0`+):** Strict `parseAtrvVoltage()` in JS & Java rejects hex/NRC noise (`"7F 22 31"`), adds 2-sample transient confirmation + adapter ADC offset calibration (`#prefAuxOffsetIn`), auto-resumes Live Monitor after soft-pause recovery, removes the 60 s 360° live auto-pause, runs a 15 s idle `ATRV` keep-alive heartbeat with bounded `PARTIAL_WAKE_LOCK` (`WAKE_LOCK`, still zero `INTERNET`), requests BLE `CONNECTION_PRIORITY_HIGH`, and adds 1-tap backoff reconnect (`#btnHdrReconnect`).
-- **Studio 360° Render Deck & Revamped Digital Cockpit (`v5.2.0`–`v5.4.2`):** 5 original, logo/copyright-free photorealistic WebP studio renders (`front34`, `front`, `side_r`, `top`, `rear34` — `95.6 KB` total) with **Studio / 3D Live** toggle, 8 paint swatches + Black Roof toggle, pixel-calibrated live lamp/door/bonnet/tailgate/CCS2/EPB overlays, and a landscape Coolwalk-style **Digital Cockpit** (`#aaCockpitModal`) with `Drive` / `Battery` / `Charge` / `HUD` tabs, radial SVG gauges, mirrored windshield HUD, drag-to-orbit stage, live `#aaIssueBadge`, full-polling **Start Live**, plus a separate Gradle-ready **`android-auto/`** `androidx.car.app` `IOT` template module (see [`android-auto/README.md`](android-auto/README.md)).
-- **Pro EV Diagnostic Suite & Persistent Service (`v5.4.0`–`v5.4.2`):** Cross-ECU 12V check, Smart DTC Clear, Fair Health Score (`Incomplete ≠ Failed`), Post-Scan Delta tracker, CCS2/AC charging curve, monsoon insulation watch, non-PII `F188`/`F187` firmware diff tracker, 12V resting/load/READY verdict, Service Visit PDF Pack (`printHtml`), custom dashboard tiles, 6-language offline i18n (`EN`, `ML`, `TA`, `HI`, `KN`, `MR`), Quick Settings Tile, launcher shortcuts, Demo Replay, Torque/Car Scanner `0x22` CSV PID importer, and auto-started `ObdKeepAliveService` foreground logging + charging alerts.
+- **Studio 360° Render Deck & Revamped Digital Cockpit (`v5.2.0`–`v6.0.0`):** 5 original, logo/copyright-free photorealistic WebP studio renders (`front34`, `front`, `side_r`, `top`, `rear34` — `95.6 KB` total) with **Studio / 3D Live** toggle, 8 paint swatches + Black Roof toggle, pixel-calibrated live lamp/door/bonnet/tailgate/CCS2/EPB overlays, and a landscape Coolwalk-style **Digital Cockpit** (`#aaCockpitModal`) with `Drive` / `Battery` / `Charge` / `HUD` tabs, radial SVG gauges, mirrored windshield HUD, drag-to-orbit stage, live `#aaIssueBadge`, full-polling **Start Live**, plus a separate Gradle-ready **`android-auto/`** `androidx.car.app` `IOT` template module (see [`android-auto/README.md`](android-auto/README.md)).
+- **Pro EV Diagnostic Suite & Persistent Service (`v5.4.0`–`v6.0.0`):** Cross-ECU 12V check, Smart DTC Clear, Fair Health Score (`Incomplete ≠ Failed`), Post-Scan Delta tracker, CCS2/AC charging curve, monsoon insulation watch, non-PII `F188`/`F187` firmware diff tracker, 12V resting/load/READY verdict, Service Visit PDF Pack (`printHtml`), custom dashboard tiles, 6-language offline i18n (`EN`, `ML`, `TA`, `HI`, `KN`, `MR`), Quick Settings Tile, launcher shortcuts, Demo Replay, Torque/Car Scanner `0x22` CSV PID importer, and auto-started `ObdKeepAliveService` foreground logging + charging alerts.
 - **Legal & Regulatory Hardening (`v5.1.0`):** `android:allowBackup="false"`, live **MV Act Sec. 184 Motion Caution Banner** (`> 2 km/h`), mandatory setup legal/safety acknowledgment, non-OEM Diagnostic Summary framing, IT Act Sec. 43/66 & warranty warning in Expert Mode, **Tech → Legal, Privacy & Data Rights** card, and one-tap **Erase All Local Data** (DPDP right to erasure, including v5.4 language/history/auto-pilot stores).
 - **Gated AI Assist Mode (`Tech` tab — Zero-`INTERNET` APK):** Starts locked (`🔒 AI Locked`) on every launch and never persists. Unlocking requires acknowledging privacy rules and typing `AI`. Includes:
   - **Confidential-Data Redactor (`scrubForAi`):** Strips VINs (`F190`), serials (`F18C`), secret-key/stalling DIDs (including pretty-printed JSON entries), MAC addresses, emails, phones, GPS coordinates, and API keys/tokens before sharing, with a live redaction count badge.
@@ -57,10 +57,11 @@ Offline EV battery health diagnostics, multi-ECU UDS fault scanner (`2,478` Tata
 
 | Document | Contents |
 |---|---|
-| [`CHANGELOG.md`](CHANGELOG.md) | Release history from `v4.5.1` through `v5.4.2` |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release history from `v4.5.1` through `v6.0.0` |
 | [`android-auto/README.md`](android-auto/README.md) | Gradle-ready `androidx.car.app` `IOT` template module & DHU notes |
 | [`wear-os/README.md`](wear-os/README.md) | Gradle-ready Wear OS tile scaffold notes |
 | [`docs/LEGAL.md`](docs/LEGAL.md) | India legal/regulatory matrix (DPDP, MV Act, CMVR, IT Act, Trademarks, Consumer Protection, Copyright), Privacy Notice template & commercial checklist |
+| [`docs/AUTO_IMPROVE.md`](docs/AUTO_IMPROVE.md) | Pure-local formula solver, OLS trend forecast, cross-ECU auto-analysis & 1-tap Undo |
 | [`docs/SAFETY.md`](docs/SAFETY.md) | Read-Only / Expert / AI Assist safety matrix, Aux Guard, `WAKE_LOCK`, permanent hard-blocks & privacy model |
 | [`docs/CALIBRATION.md`](docs/CALIBRATION.md) | Verified `2026-12-23` real-car baseline, unconfirmed `WATCHLIST` DIDs, Guided Calibration JSON schema |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Component diagram, Auto-Pilot & live sync flow, ECU routing table (`785/78D`–`704/70C`), JS ↔ Java bridge API, BLE profiles & build pipeline |
@@ -76,9 +77,9 @@ export ANDROID_HOME=/path/to/android-sdk
 ./build.sh
 ```
 
-Produces `build/TataEV_Care_Pro_v5_4_2.apk` (or pass a custom output path as `$1`) with **0 `javac` deprecation warnings**. Override signing credentials via `KEYSTORE_PATH`, `KEYSTORE_ALIAS`, and `KEYSTORE_PASS` — never commit your private keystore.
+Produces `build/TataEV_Care_Pro_v6_0_0.apk` (or pass a custom output path as `$1`) with **0 `javac` deprecation warnings**. Override signing credentials via `KEYSTORE_PATH`, `KEYSTORE_ALIAS`, and `KEYSTORE_PASS` — never commit your private keystore.
 
-## Verification Status (`v5.4.2`)
+## Verification Status (`v6.0.0`)
 
 - **JS Unit Suite:** `57/57` passed (includes `scrubForAi`, `validateAiPatch`, immutable-`SENSORS` apply/rollback, `buildAiPrompt`, 12-model catalog, 6 body-style 360° SVGs, `matchesSensorQuery`, `ATH1` DTC reassembly, `_eqCache`)
 - **Integration Scenarios:** `10/10` passed
@@ -87,7 +88,7 @@ Produces `build/TataEV_Care_Pro_v5_4_2.apk` (or pass a custom output path as `$1
 - **Audit & Auto-Pilot Regression Checks:** passed (`copyText`/`copyTextSafe`, `openCockpit`, `renderAllViews` v5.4/Auto-Pilot hooks, spaced JSON `scrubForAi`, `computeAux12vVerdict`, `v54EstimateRealisticRange`, `parseCustomPidCsv`, `collectDetectedIssues`, `v54BuildNotifPayload`, `__v54OnMonitorTick`, `btnDisc` enabled during polling, DPDP `punchev_v54_autopilot` erasure)
 - **JVM `ObdBridge` & Telemetry Suite:** `assertSafeCommand` `53/53` passed · `parseAtrvVoltage` `11/11` passed · `ObdKeepAliveService` constants OK
 - **Dual-Branch Privacy / Offline Guard:** `scripts/check_branch_sync.py` → OK
-- **APK Build Audit (`build/ci-test.apk`):** `apksigner verify` (v2 + v3), `versionCode=542`, `versionName=5.4.2`, **zero `INTERNET` permission**, **`allowBackup=false`**, `0` `javac` warnings (`430 KB`). *(Note: `releases/TataEV_Care_Pro_v5_4_0.apk` remains intact until rebuilt with the original release keystore.)*
+- **APK Build Audit (`build/ci-test.apk`):** `apksigner verify` (v2 + v3), `versionCode=600`, `versionName=6.0.0`, **zero `INTERNET` permission**, **`allowBackup=false`**, `0` `javac` warnings (`442 KB`). *(Note: `releases/TataEV_Care_Pro_v5_4_0.apk` remains intact until rebuilt with the original release keystore.)*
 - **CI:** Automated check workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 - **Hardware Caveat:** Live Classic BT SPP / BLE Auto-Pilot timing (`All Sensors` 734-signal first pass), Android 14/15 notification shade `BigTextStyle` layout & `Disconnect` tap action, live Cockpit cadence on physical vehicles, and Android Studio Gradle/DHU builds for `android-auto/` and `wear-os/` have **not** been executed in this environment. Always validate parked in `READY` mode first.
 
@@ -101,9 +102,9 @@ Produces `build/TataEV_Care_Pro_v5_4_2.apk` (or pass a custom output path as `$1
 │   ├── ObdKeepAliveService.java # Auto-started connectedDevice FGS, BigTextStyle & Disconnect handler
 │   ├── PunchEvQuickTileService.java # Quick Settings tile launching Digital Cockpit
 │   └── VehicleTelemetryState.java   # Thread-safe in-memory non-PII snapshot shared with Android Auto
-├── src/web/                     # Modular v5.4.2 CSS + JS sources (incl. 06-auto-pilot-diagnostics.js)
+├── src/web/                     # Modular v6.0.0 CSS + JS sources (incl. 06-auto-pilot-diagnostics.js)
 ├── assets/
-│   ├── index.html               # Standalone offline Tata.ev / Punch.ev Care Pro v5.4.2 engine
+│   ├── index.html               # Standalone offline Tata.ev / Punch.ev Care Pro v6.0.0 engine
 │   └── car360/*.webp            # 5 original photorealistic Studio 360° renders
 ├── res/                         # Dark theme, adaptive icon & app shortcuts
 ├── android-auto/                # Gradle-ready androidx.car.app IOT template module
