@@ -2,6 +2,19 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v5.1.0 — Legal & Regulatory Compliance Hardening (2026-12-24)
+### Added
+- **Compliance Guide & Templates (`docs/LEGAL.md`):** India-primary legal matrix covering **DPDP Act 2023 & DPDP Rules 2025** (incl. Phase III 13 May 2027 deadline), **Motor Vehicles Act 1988 Sec. 184**, **CMVR / AIS-156**, **IT Act 2000 Sec. 43/66**, **Trade Marks Act 1999 Sec. 30** nominative fair use, **Consumer Protection Act 2019**, **Copyright Act 1957**, and Google Play Data Safety checklist, plus editable DPDP Grievance Officer & Privacy Notice templates.
+- **In-App Legal, Privacy & Data Rights Card (`#legalCard` in `Tech` tab):** Displays non-affiliation & trademark notices, itemized local-storage disclosures (`zero INTERNET` + `allowBackup="false"`), road-safety/anti-tampering summary, MIT "AS IS" disclaimer, and **Erase All Local Data** (`eraseAllLocalData()` wiping all 17 `localStorage` keys + resetting in-memory state).
+- **Live Motion Caution Banner (`#motionGuardBar`):** Triggers automatically when live vehicle speed exceeds `2 km/h`, citing **MV Act, 1988 Sec. 184** handheld-use restrictions, with a session-only **Passenger View** dismiss (resets on disconnect/session reset).
+- **Mandatory Setup Legal & Safety Acknowledgment (`#obChkLegal`):** Step 1 of the First-Time Setup Wizard now requires confirming 18+ age, parked/passenger use, non-OEM independent disclaimer, and local-only storage before continuing (`Skip` remains read-only safe).
+
+### Changed
+- **Zero Cloud Backup (`AndroidManifest.xml`):** Set `android:allowBackup="false"` on the offline APK so Android Auto Backup cannot silently sync local diagnostic snapshots or caches to cloud storage.
+- **Non-OEM Diagnostic Summary Wording:** Reworded `#btnOpenCert`, `#certModal`, `buildCertSummaryText()`, command palette, share title, and print job name to **"Diagnostic Summary (Non-OEM)"** to prevent misleading warranty/statutory certification impressions.
+- **Expert Mode Legal Notice (`#expertModal`):** Added explicit **warranty/service-history erasure** and **IT Act Sec. 43/66 & CMVR lawful-use** bullets alongside existing permanent command hard-blocks.
+- **Version Bump:** Updated metadata, `MainActivity.getAppVersion()`, `ObdBridge` javadoc, `build.sh` (`versionCode 510`, `versionName "5.1.0"`), exports, and demo `ATZ` string to `v5.1.0`.
+
 ## v5.0.0 — Modern Commercial UI, First-Time Setup Wizard & EV Ownership Suite (2026-12-23)
 ### Added
 - **Modern Commercial UI Design System:** Obsidian Dark Cockpit (`#070b14`) & Crisp Light Daylight (`#f4f6fa`) themes, `color-scheme` sync, compact 2-zone sticky header, monoline SVG bottom navigation (and vertical left rail on desktop `≥ 960px`), mobile bottom-sheet modals, `focus-visible` outlines, and `prefers-reduced-motion` support.

@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
 
 /**
  * Native Classic Bluetooth (SPP RFCOMM) and Bluetooth Low Energy (GATT UART)
- * bridge for Punch.ev Care Pro v5.0.0 WebView.
+ * bridge for Punch.ev Care Pro v5.1.0 WebView.
  *
  * Enforces the same strict read-only OBD2 command allowlist as the JavaScript
  * transport layer (defense in depth).

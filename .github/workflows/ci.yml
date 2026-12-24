@@ -80,6 +80,10 @@ jobs:
             echo "ERROR: INTERNET permission must never be declared!" >&2
             exit 1
           fi
+          if "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree build/ci-test.apk --file AndroidManifest.xml | grep -q "allowBackup.*=true"; then
+            echo "ERROR: allowBackup must remain false on offline main!" >&2
+            exit 1
+          fi
 
       - name: Run JVM ObdBridge.assertSafeCommand Safety Suite
         run: |

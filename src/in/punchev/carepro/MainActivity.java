@@ -42,8 +42,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Full-screen offline WebView shell for Punch.ev Care Pro v5.0.0.
- * No INTERNET permission is declared; only local assets are loaded.
+ * Full-screen offline WebView shell for Punch.ev Care Pro v5.1.0.
+ * Zero INTERNET permission & allowBackup=false; only local assets are loaded.
  */
 public final class MainActivity extends Activity {
 
@@ -357,7 +357,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "5.0.0";
+            return "5.1.0";
         }
 
         @JavascriptInterface

@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v5.0.0 — Commercial-grade offline Tata.ev diagnostics, first-time setup wizard, garage profiles, smart charge calculator, warranty health certificate, maintenance tracker, 360° view, DTC scanner & gated AI Assist." />
+<meta name="description" content="Punch.ev Care Pro v5.1.0 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup), DPDP/MV Act notices, first-time setup wizard, garage profiles, smart charge calculator, diagnostic summary, and maintenance tracker." />
 <meta name="theme-color" content="#070b14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v5.0.0 — Tata.ev Diagnostics &amp; EV Health Suite</title>
+<title>Punch.ev Care Pro v5.1.0 — Independent EV Diagnostics (Offline)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.0.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.1.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
 <style>
 :root{
   color-scheme:dark;
@@ -484,7 +484,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
           <svg class="ico-svg lg" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z" fill="currentColor" stroke="none"/></svg>
         </div>
         <div class="brand-txt">
-          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.0</span></h1>
+          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.1</span></h1>
           <div id="brandSub" class="b-sub" title="Tap to switch vehicle or run setup">Punch.ev LR · 35 kWh LFP · acti.ev · Verified</div>
         </div>
       </div>
@@ -508,6 +508,10 @@ tr.tappable-row:hover{background:var(--info-bg);}
       <span id="atrvPill" class="pill">12V: --</span>
       <button id="btnHdrSetup" type="button" class="pill clickable info" title="Open First-Time Setup Wizard" style="display:none;">Setup</button>
     </div>
+  </div>
+  <div id="motionGuardBar" class="banner warn no-print" role="alert" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px auto 0;max-width:1120px;padding:6px 10px;font-size:11.6px;">
+    <span>⚠️ <strong>VEHICLE MOVING (<span id="motionSpdTxt" class="mono">0</span>)</strong> — Do not operate handheld while driving (<strong>MV Act, 1988 Sec. 184</strong>). Use only mounted or by a passenger.</span>
+    <button id="btnMotionDismiss" type="button" class="btn xs">Passenger View</button>
   </div>
   <div id="expertBar" class="banner err no-print" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px auto 0;max-width:1120px;padding:6px 10px;font-size:11.8px;">
     <span>⚠️ <strong>EXPERT MODE ARMED</strong> — <code>0x2F</code>/<code>0x14</code>/<code>0x31</code>/Raw unlocked · <span id="heldCountTxt" class="mono">0 held</span></span>
@@ -597,7 +601,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
       <div class="btn-row" style="margin-top:8px;">
         <button id="btnRun" type="button" class="btn ok" style="flex:1;min-width:190px;" disabled>Scan Car Now</button>
         <button id="btnStop" type="button" class="btn err sm" disabled>Stop</button>
-        <button id="btnOpenCert" type="button" class="btn sm primary" disabled>Certificate</button>
+        <button id="btnOpenCert" type="button" class="btn sm primary" disabled>Summary</button>
         <button id="btnPrint" type="button" class="btn sm" disabled>Print / PDF</button>
         <button id="btnCopy" type="button" class="btn sm" disabled>Copy</button>
         <button id="btnJson" type="button" class="btn sm" disabled>JSON</button>
@@ -1374,6 +1378,24 @@ tr.tappable-row:hover{background:var(--info-bg);}
       </div>
     </div>
 
+    <div class="card" id="legalCard">
+      <div class="chead">
+        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.1.0)</h2>
+        <span class="pill ok">Zero INTERNET · No Cloud Backup</span>
+      </div>
+      <div style="font-size:11.8px;color:var(--dim);line-height:1.5;display:flex;flex-direction:column;gap:8px;">
+        <div><strong>Non-Affiliation &amp; Trademarks (Trade Marks Act, 1999 Sec. 30):</strong> Independent, open-source community app. <strong>Not affiliated with, endorsed by, or authorized by</strong> Tata Motors Limited, Tata Passenger Electric Mobility Limited, or any adapter manufacturer (incl. Vgate/vLinker). Brand/model names are used strictly in plain text for compatibility identification.</div>
+        <div><strong>Privacy &amp; DPDP Act, 2023 / Rules, 2025 Notice:</strong> This offline APK declares <strong>zero <code>INTERNET</code> permission</strong> and sets <code>android:allowBackup="false"</code>. Data stored locally on this device only: preferences, optional vehicle nickname, garage profiles, diagnostic snapshots, DTC scan logs, maintenance reminders, session summaries, and learned ECU caches. Intended for adult operators (18+). No data is transmitted unless you explicitly press Export or Share.</div>
+        <div><strong>Grievance Officer (Commercial Template):</strong> <em>Set publisher entity, registered address &amp; Grievance Officer email in <code>docs/LEGAL.md</code> before paid/Play Store distribution.</em></div>
+        <div><strong>Road Safety &amp; Anti-Tampering (MV Act Sec. 184 / CMVR / IT Act Sec. 43 &amp; 66):</strong> Never use handheld while driving. Flashing (<code>34–37</code>), ECU Reset (<code>11</code>), WriteData (<code>2E</code>), CommControl (<code>28</code>), SecurityAccess (<code>27</code>), OBD Clear (<code>04</code>), HV Gun Lock (<code>2F 3436</code>), and secret-key DIDs are permanently hard-blocked in JS and native Java.</div>
+        <div><strong>Disclaimer (MIT License · Consumer Protection Act, 2019):</strong> Provided &ldquo;AS IS&rdquo; without warranty. Diagnostic Summaries are informational estimates — <strong>not</strong> OEM warranty or statutory fitness certificates. Unverified models/DIDs and AI suggestions require independent verification.</div>
+      </div>
+      <div class="btn-row" style="margin-top:10px;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:var(--dim);">DPDP Right to Erasure / Access: export via <strong>Full App Backup</strong> above, or wipe all local app data.</span>
+        <button id="btnEraseAllData" type="button" class="btn xs err">Erase All Local Data</button>
+      </div>
+    </div>
+
     <div class="card" id="aiAssistCard">
       <div class="chead">
         <h2 class="ctitle">🤖 AI Assist Mode (PID/DID Tuner &amp; Debugger)</h2>
@@ -1581,6 +1603,10 @@ tr.tappable-row:hover{background:var(--info-bg);}
         <div class="cert-cell"><span>Sensor Catalog</span><strong>879 Signals (P0–P3)</strong></div>
         <div class="cert-cell"><span>Command Safety</span><strong>Hard-Blocked Writes</strong></div>
       </div>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:9px 10px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;font-size:11.6px;line-height:1.45;cursor:pointer;">
+        <input id="obChkLegal" type="checkbox" style="margin-top:2px;" />
+        <span>I confirm I am <strong>18+</strong>, will use this app only while <strong>parked or as a passenger</strong> (MV Act, 1988 Sec. 184), understand it is an <strong>independent non-OEM tool</strong> (read-only by default, &ldquo;AS IS&rdquo;), and agree to <strong>local-only data storage</strong> (zero cloud backup).</span>
+      </label>
     </div>
 
     <div class="ob-step" data-ob-step="1">
@@ -1704,7 +1730,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
 <div id="certModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="certTitle">
   <div class="modal-card wide">
     <div class="chead" style="margin-bottom:6px;">
-      <h3 id="certTitle" class="ctitle">EV Battery Health Certificate</h3>
+      <h3 id="certTitle" class="ctitle">Diagnostic Summary (Non-OEM)</h3>
       <button id="btnCertClose" type="button" class="icon-btn" aria-label="Close">✕</button>
     </div>
     <div id="certBody" class="cert-sheet"></div>
@@ -1846,7 +1872,8 @@ tr.tappable-row:hover{background:var(--info-bg);}
       Unlocks <strong><code>0x2F</code> Cooling Actuators</strong>, <strong><code>0x14</code> Clear DTCs</strong>, <strong><code>0x31</code> RoutineControl</strong>, and <strong>Expert Raw Terminal</strong> for this session only (auto-locks on disconnect/restart).
       <ul style="margin:6px 0 6px 18px;padding:0;">
         <li><strong>Still permanently blocked:</strong> Flashing (<code>34–37</code>), ECU Reset (<code>11</code>), WriteData (<code>2E</code>), CommControl (<code>28</code>), SecurityAccess (<code>27</code>), HV Gun Lock (<code>2F 3436</code>), secret keys, and dangerous routines (<code>31 4Fxx/2002/FF00/200A</code>).</li>
-        <li>Clear DTCs erases fault/warranty history — export JSON/CSV &amp; Freeze Frames first.</li>
+        <li><strong>Warranty &amp; service history:</strong> Clear DTCs (<code>0x14</code>) erases fault records and may affect service investigations or warranty claims — export JSON/CSV &amp; Freeze Frames first.</li>
+        <li><strong>Lawful use (IT Act, 2000 Sec. 43/66 &amp; CMVR):</strong> Use only on a vehicle you own or are expressly authorized to inspect. Anti-tampering/flashing/security-bypass commands remain permanently blocked.</li>
       </ul>
       <label style="display:flex;gap:7px;align-items:flex-start;color:var(--text);font-weight:700;margin:8px 0;cursor:pointer;">
         <input id="chkExpertAck" type="checkbox" style="margin-top:2px;" />
@@ -2098,6 +2125,7 @@ const state = {
   dcTariff: 18,
   auxWarnV: 12.4,
   onboarded: false,
+  motionDismissed: false,
   garage: [],
   maint: [],
   sessions: [],
@@ -3432,7 +3460,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.0.0)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.1.0)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -4721,7 +4749,7 @@ window.dlJson = function(snap = state.currentSnap) {
   if (!snap) return;
   const ts = String(snap.isoTime || new Date().toISOString()).replace(/[:.]/g, "-").slice(0, 19);
   const m = getActiveModel();
-  const enriched = { ...snap, appVersion: "5.0.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
+  const enriched = { ...snap, appVersion: "5.1.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
   downloadBlob(JSON.stringify(enriched, null, 2), `PunchEV_Health_${snap.mode}_${ts}.json`, "application/json");
 };
 
@@ -6454,6 +6482,8 @@ function onDisconnected(reason) {
   stopExpertKeepAlive();
   state.heldDids.clear();
   setExpertMode(false);
+  state.motionDismissed = false;
+  updateMotionGuard(null);
   state.mon.focusKey = null;
   state.insp.runId++;
   state.insp.live = false;
@@ -7767,7 +7797,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "5.0.0",
+    appVersion: "5.1.0",
     vehicleId: getActiveModel().id,
     vehicleName: getActiveModel().name,
     platform: getActiveModel().platform,
@@ -8560,7 +8590,7 @@ function buildVeh360FeedbackBundle() {
   const stMap = getVeh360StateMap();
   return {
     format: "punchev_visual_feedback_v1",
-    appVersion: "5.0.0",
+    appVersion: "5.1.0",
     vehicleId: getActiveModel().id,
     vehicle: getActiveModel().name + " (RHD India)",
     platform: getActiveModel().platform,
@@ -8942,7 +8972,7 @@ Review the prompt preview first — API key stays in memory only.`)) return;
 }
 
 // =========================================================================
-// v5.0.0 COMMERCIAL EV SUITE: ONBOARDING, GARAGE, CHARGE CALC,
+// v5.1.0 COMMERCIAL & LEGAL-HARDENED EV SUITE: ONBOARDING, GARAGE, CHARGE CALC,
 // WARRANTY CERTIFICATE, MAINTENANCE TRACKER, SESSION RECORDER & PALETTE
 // =========================================================================
 function saveGarage() { try { localStorage.setItem(LS_GARAGE, JSON.stringify(state.garage)); } catch(_) {} }
@@ -8961,8 +8991,20 @@ function getLatestOdometerKm() {
 }
 
 // --- Session Telemetry Recorder (Live Monitor) ---
+function updateMotionGuard(spdKmh) {
+  const bar = $("motionGuardBar"), txt = $("motionSpdTxt");
+  if (!bar) return;
+  if (spdKmh != null && Number.isFinite(spdKmh) && spdKmh > 2 && !state.motionDismissed) {
+    if (txt) txt.textContent = fmtSpeed(spdKmh);
+    bar.style.display = "flex";
+  } else if (spdKmh == null || !Number.isFinite(spdKmh) || spdKmh <= 1 || state.motionDismissed) {
+    bar.style.display = "none";
+  }
+}
 function resetMonSession() {
   state.mon.sess = { startTs: 0, startSoc: null, endSoc: null, peakKw: null, peakRegenKw: null, maxSpd: null, min12v: null, maxDv: null, maxTemp: null, netKwh: 0, samples: 0 };
+  state.motionDismissed = false;
+  updateMotionGuard(null);
   renderMonSession();
 }
 function updateMonSession(pKw, lv, v12, dtMs) {
@@ -8980,6 +9022,7 @@ function updateMonSession(pKw, lv, v12, dtMs) {
   }
   const spd = lv.get(128);
   if (spd != null && (s.maxSpd == null || spd > s.maxSpd)) s.maxSpd = spd;
+  updateMotionGuard(spd);
   if (v12 != null && (s.min12v == null || v12 < s.min12v)) s.min12v = v12;
   const dv = lv.get(49);
   if (dv != null && (s.maxDv == null || dv > s.maxDv)) s.maxDv = dv;
@@ -9160,7 +9203,7 @@ function buildCertSummaryText() {
   const c = buildHealthCertData();
   const name = state.vehicleNick ? `${state.vehicleNick} (${c.m.name})` : c.m.name;
   return [
-    `EV Battery Health Certificate — Punch.ev Care Pro v5.0.0`,
+    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.1.0`,
     `Vehicle: ${name}`,
     `Date: ${c.snap?.localTime || new Date().toLocaleString()} | Source: ${c.snap?.source || "No Scan"}`,
     `Overall Grade: ${c.grade} (${c.score ?? "--"}/100)`,
@@ -9169,7 +9212,7 @@ function buildCertSummaryText() {
     `Cell Spread: ${c.dv!=null?Math.round(c.dv)+" mV":"--"} | Pack Temp: ${c.tmax!=null?fmtTemp(c.tmax):"--"}`,
     `HV Insulation: ${c.iso!=null?Math.round(c.iso).toLocaleString()+" kΩ":"--"} | 12V Aux: ${c.snap?.atrv!=null?c.snap.atrv.toFixed(2)+" V":"--"}`,
     `Active Fault Codes: ${state.scannedDtcs?.length ? c.actDtcs : "Not scanned yet"}`,
-    `Note: Independent offline OBD2 snapshot for buyer/owner reference. Not an OEM warranty certificate.`
+    `Notice: Informational offline OBD2 snapshot — NOT an OEM warranty or statutory fitness certificate. Tata/Tata.ev/Punch.ev trademarks belong to their respective owners.`
   ].join("\n");
 }
 function openHealthCert() {
@@ -9180,7 +9223,7 @@ function openHealthCert() {
   body.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
       <div>
-        <div style="font-size:10.5px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Offline Diagnostic Certificate</div>
+        <div style="font-size:10.5px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Offline Diagnostic Summary (Non-OEM)</div>
         <div style="font-size:16px;font-weight:800;margin-top:2px;">${esc(name)}</div>
         <div style="font-size:11px;color:var(--dim);">${esc(c.snap?.localTime || "No scan")} · ${esc(c.snap?.source || "--")}</div>
       </div>
@@ -9198,7 +9241,7 @@ function openHealthCert() {
     </div>
     <div style="font-size:11px;color:var(--dim);line-height:1.45;border-top:1px dashed var(--border2);padding-top:8px;">
       <strong>Active DTCs:</strong> ${state.scannedDtcs?.length ? `${c.actDtcs} active / ${state.scannedDtcs.length} total scanned` : "Run DTC Scanner tab to attach fault history"}<br/>
-      Independent offline OBD2 diagnostic summary (zero cloud). Always pair with a test drive and OEM service records before a used-EV purchase.
+      Informational offline OBD2 snapshot (zero cloud) &mdash; <strong>not</strong> an OEM warranty or statutory fitness certificate. Trademarks belong to their respective owners. Always pair with a test drive and OEM service records.
     </div>`;
   $("certModal")?.classList.add("open");
 }
@@ -9249,7 +9292,7 @@ function renderCmdResults(rawQ = "") {
   const actions = [
     { label: "Try Demo Car & Scan", sub: "Action", run: () => { switchTab("tabHome"); $("btnSim")?.click(); } },
     { label: "Open Charge & Trip Calculator", sub: "Tool", run: openChargeCalc },
-    { label: "Open Warranty Health Certificate", sub: "Tool", run: openHealthCert },
+    { label: "Open Diagnostic Summary (Non-OEM)", sub: "Tool", run: openHealthCert },
     { label: "Run First-Time Setup Wizard", sub: "Setup", run: () => openOnboarding(true) },
     { label: "Manage Vehicle Garage", sub: "Garage", run: () => { renderGarage(); $("garageModal")?.classList.add("open"); } },
     { label: "Toggle Light / Dark Theme", sub: "Display", run: () => $("btnTheme")?.click() },
@@ -9299,7 +9342,7 @@ function openCmdPalette() {
 function dlFullAppBackup() {
   const payload = {
     format: "punchev_care_full_backup_v2",
-    appVersion: "5.0.0",
+    appVersion: "5.1.0",
     exportedAt: new Date().toISOString(),
     modelId: state.modelId,
     prefs: (() => { try { return JSON.parse(localStorage.getItem(LS_PREFS) || "{}"); } catch(_) { return {}; } })(),
@@ -9309,6 +9352,71 @@ function dlFullAppBackup() {
     history: state.history
   };
   downloadBlob(JSON.stringify(payload, null, 2), `TataEV_Full_Backup_${new Date().toISOString().slice(0,10)}.json`, "application/json");
+}
+
+// --- DPDP Right to Erasure: Wipe All Local Storage & In-Memory State ---
+function eraseAllLocalData() {
+  const keys = [
+    LS_HIST, LS_UNSUP, LS_SUPP, LS_CHG, LS_FAST, LS_STRIKE, LS_CHANGES,
+    LS_PREFS, LS_VEH360_FB, LS_MODEL, LS_AI_OVR, LS_AI_NEW, LS_AI_BAK,
+    LS_ONBOARD, LS_GARAGE, LS_MAINT, LS_SESSIONS
+  ];
+  for (const k of keys) { try { localStorage.removeItem(k); } catch(_) {} }
+  state.history = [];
+  state.wdCharges = [...DEFAULT_CHG_SEED];
+  state.unsupCache.clear();
+  state.suppCache.clear();
+  state.singleCache.clear();
+  state.strikes = {};
+  state.mon.changes = [];
+  state.aiOverrides = {};
+  state.aiCustomDids = [];
+  state.aiCustomReadings = {};
+  state.aiRollback = null;
+  state.aiPendingPatch = null;
+  state.aiLastPrompt = "";
+  state.veh360.feedback = {};
+  state.sessions = [];
+  state.maint = DEFAULT_MAINT_ITEMS.map(x => ({ ...x }));
+  state.modelId = "punch_ev_lr";
+  state.vehicleNick = "";
+  state.currency = "₹";
+  state.distUnit = "km";
+  state.tempUnit = "C";
+  state.tariff = 8;
+  state.dcTariff = 18;
+  state.whPerKm = 122;
+  state.auxWarnV = 12.4;
+  state.onboarded = false;
+  state.motionDismissed = false;
+  state.garage = [{ id: "g_default", nick: TATA_EV_MODELS[0].shortName, modelId: "punch_ev_lr", tariff: 8, whPerKm: 122 }];
+  state.currentSnap = null;
+  state.scannedDtcs = [];
+  state.proMode = false;
+  setExpertMode(false);
+  setAiMode(false);
+  document.body?.classList?.remove("pro-mode");
+  document.documentElement?.setAttribute?.("data-theme", "dark");
+  if ($("btnTheme")) $("btnTheme").textContent = "☀️";
+  if ($("btnSimple")) $("btnSimple").classList.add("act");
+  if ($("btnPro")) $("btnPro").classList.remove("act");
+  syncNativeTheme("dark");
+  updateMotionGuard(null);
+  resetMonSession();
+  applyModelBranding();
+  syncPrefsForm();
+  renderHistory();
+  renderChargeTrend();
+  renderChangeFeed();
+  renderMaintenance();
+  renderSessions();
+  renderGarage();
+  renderAiCustomReadings();
+  renderAiActiveList();
+  renderVeh360();
+  updateLearnPills();
+  updateUiLocks();
+  showToast("All local app data permanently erased.", 2600);
 }
 
 // --- First-Time User Configuration Wizard ---
@@ -9327,7 +9435,10 @@ function renderOnboardingStep() {
     el.classList.toggle("active", Number(el.dataset.obStep) === step);
   });
   if ($("btnObBack")) $("btnObBack").style.visibility = step === 0 ? "hidden" : "visible";
-  if ($("btnObNext")) $("btnObNext").style.display = step === total - 1 ? "none" : "inline-flex";
+  if ($("btnObNext")) {
+    $("btnObNext").style.display = step === total - 1 ? "none" : "inline-flex";
+    $("btnObNext").disabled = (step === 0 && !!$("obChkLegal") && !$("obChkLegal").checked);
+  }
   if (step === 4 && $("obSummary")) {
     const m = TATA_EV_BY_ID.get(obDraft.modelId) || TATA_EV_MODELS[0];
     const curr = $("obCurrSel")?.value || "₹";
@@ -9364,6 +9475,7 @@ function openOnboarding(forceReset = false) {
   if ($("obTariffIn")) $("obTariffIn").value = String(state.tariff ?? 8);
   if ($("obDistSel")) $("obDistSel").value = state.distUnit || "km";
   if ($("obTempSel")) $("obTempSel").value = state.tempUnit || "C";
+  if ($("obChkLegal")) $("obChkLegal").checked = false;
   if ($("obChkAudio")) $("obChkAudio").checked = !!$("monAudio")?.checked;
   if ($("obChkRoadSafe")) $("obChkRoadSafe").checked = !!$("monDefaultOnly")?.checked;
   $("obThemeDark")?.classList.toggle("sel", obDraft.theme === "dark");
@@ -9461,16 +9573,16 @@ function initV5Features() {
   $("btnOpenCert")?.addEventListener("click", openHealthCert);
   $("btnCertClose")?.addEventListener("click", () => $("certModal")?.classList.remove("open"));
   $("certModal")?.addEventListener("click", ev => { if (ev.target === $("certModal")) $("certModal").classList.remove("open"); });
-  $("btnCertCopy")?.addEventListener("click", () => { copyTextSafe(buildCertSummaryText()); showToast("Certificate summary copied!", 2000); });
+  $("btnCertCopy")?.addEventListener("click", () => { copyTextSafe(buildCertSummaryText()); showToast("Diagnostic summary copied!", 2000); });
   $("btnCertShare")?.addEventListener("click", () => {
     const txt = buildCertSummaryText();
-    if (isAndroidBridge() && typeof window.AndroidBridge.shareText === "function") window.AndroidBridge.shareText("EV Battery Health Certificate", txt);
-    else if (navigator.share) navigator.share({ title: "EV Battery Health Certificate", text: txt }).catch(() => {});
+    if (isAndroidBridge() && typeof window.AndroidBridge.shareText === "function") window.AndroidBridge.shareText("EV Diagnostic Summary (Non-OEM)", txt);
+    else if (navigator.share) navigator.share({ title: "EV Diagnostic Summary (Non-OEM)", text: txt }).catch(() => {});
     else { copyTextSafe(txt); showToast("Summary copied to clipboard!", 2200); }
   });
   $("btnCertPrint")?.addEventListener("click", () => {
     $("certModal")?.classList.remove("open");
-    if (isAndroidBridge() && typeof window.AndroidBridge.printPage === "function") window.AndroidBridge.printPage("EV_Health_Certificate");
+    if (isAndroidBridge() && typeof window.AndroidBridge.printPage === "function") window.AndroidBridge.printPage("EV_Diagnostic_Summary");
     else window.print();
   });
 
@@ -9506,6 +9618,15 @@ function initV5Features() {
     state.onboarded = false;
     openOnboarding(true);
   });
+  $("btnMotionDismiss")?.addEventListener("click", () => {
+    state.motionDismissed = true;
+    updateMotionGuard(null);
+    showToast("Passenger View enabled for this session.", 2000);
+  });
+  $("btnEraseAllData")?.addEventListener("click", () => {
+    if (!confirm("Permanently erase ALL local app data (reports, garage profiles, maintenance logs, saved sessions, DTC caches, AI overrides & preferences)? This cannot be undone.")) return;
+    eraseAllLocalData();
+  });
 
   // First-Time Setup Wizard Controls
   $("btnQuickSetup")?.addEventListener("click", () => openOnboarding(true));
@@ -9517,7 +9638,15 @@ function initV5Features() {
     $("onboardModal")?.classList.remove("open");
   });
   $("btnObBack")?.addEventListener("click", () => { obDraft.step--; renderOnboardingStep(); });
-  $("btnObNext")?.addEventListener("click", () => { obDraft.step++; renderOnboardingStep(); });
+  $("obChkLegal")?.addEventListener("change", renderOnboardingStep);
+  $("btnObNext")?.addEventListener("click", () => {
+    if (obDraft.step === 0 && $("obChkLegal") && !$("obChkLegal").checked) {
+      showToast("Please accept the safety & legal acknowledgment to continue.", 2400);
+      return;
+    }
+    obDraft.step++;
+    renderOnboardingStep();
+  });
   $("btnObFinishDash")?.addEventListener("click", () => finishOnboarding(false));
   $("btnObFinishDemo")?.addEventListener("click", () => finishOnboarding(true));
   document.querySelectorAll("[data-ob-adapter]").forEach(btn => btn.addEventListener("click", () => {
