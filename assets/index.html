@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v5.4.1 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup) with hardened Aux Guard, native BT keep-alive, studio 360° Empowered+ LR view, and Android Auto Coolwalk Car Cockpit." />
+<meta name="description" content="Punch.ev Care Pro v5.4.2 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup) with hardened Aux Guard, native BT keep-alive, studio 360° Empowered+ LR view, and Android Auto Coolwalk Car Cockpit." />
 <meta name="theme-color" content="#070b14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v5.4.1 — Independent EV Diagnostics (Offline)</title>
+<title>Punch.ev Care Pro v5.4.2 — Independent EV Diagnostics (Offline)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.4.1%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.4.2%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
 <style>
 :root{
   color-scheme:dark;
@@ -1922,7 +1922,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
 
     <div class="card" id="legalCard">
       <div class="chead">
-        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.4.1)</h2>
+        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.4.2)</h2>
         <span class="pill ok">Zero INTERNET · No Cloud Backup</span>
       </div>
       <div style="font-size:11.8px;color:var(--dim);line-height:1.5;display:flex;flex-direction:column;gap:8px;">
@@ -4223,7 +4223,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.4.1)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.4.2)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -5544,7 +5544,7 @@ window.dlJson = function(snap = state.currentSnap) {
   if (!snap) return;
   const ts = String(snap.isoTime || new Date().toISOString()).replace(/[:.]/g, "-").slice(0, 19);
   const m = getActiveModel();
-  const enriched = { ...snap, appVersion: "5.4.1", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
+  const enriched = { ...snap, appVersion: "5.4.2", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
   downloadBlob(JSON.stringify(enriched, null, 2), `PunchEV_Health_${snap.mode}_${ts}.json`, "application/json");
 };
 
@@ -8674,7 +8674,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "5.4.1",
+    appVersion: "5.4.2",
     vehicleId: getActiveModel().id,
     vehicleName: getActiveModel().name,
     platform: getActiveModel().platform,
@@ -9759,7 +9759,7 @@ function buildVeh360FeedbackBundle() {
   const stMap = getVeh360StateMap();
   return {
     format: "punchev_visual_feedback_v1",
-    appVersion: "5.4.1",
+    appVersion: "5.4.2",
     vehicleId: getActiveModel().id,
     vehicle: getActiveModel().name + " (RHD India)",
     platform: getActiveModel().platform,
@@ -10374,7 +10374,7 @@ function buildCertSummaryText() {
   const c = buildHealthCertData();
   const name = state.vehicleNick ? `${state.vehicleNick} (${c.m.name})` : c.m.name;
   return [
-    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.4.1`,
+    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.4.2`,
     `Vehicle: ${name}`,
     `Date: ${c.snap?.localTime || new Date().toLocaleString()} | Source: ${c.snap?.source || "No Scan"}`,
     `Overall Grade: ${c.grade} (${c.score ?? "--"}/100)`,
@@ -10513,7 +10513,7 @@ function openCmdPalette() {
 function dlFullAppBackup() {
   const payload = {
     format: "punchev_care_full_backup_v2",
-    appVersion: "5.4.1",
+    appVersion: "5.4.2",
     exportedAt: new Date().toISOString(),
     modelId: state.modelId,
     prefs: (() => { try { return JSON.parse(localStorage.getItem(LS_PREFS) || "{}"); } catch(_) { return {}; } })(),
@@ -11145,7 +11145,7 @@ function buildDtcGuidance(rec) {
     `FTB 0x${ftb}: ${rec.ftbText || fg.cause}`,
     liveCrossCheck.length ? `Live Check: ${liveCrossCheck.join(" | ")}` : "",
     `Next Steps: ${nextSteps.slice(0, 3).join(" → ")}`,
-    `Generated by Punch.ev Care Pro v5.4.1 (independent diagnostic reference)`
+    `Generated by Punch.ev Care Pro v5.4.2 (independent diagnostic reference)`
   ].filter(Boolean).join("\n");
 
   return { severity, sevCls, ftbDetail: `${fg.cause} Check: ${fg.check}`, liveCrossCheck, causes, nextSteps, sensorsToCheck, remedies, caseNote };
@@ -11278,7 +11278,7 @@ function buildDevFeedbackPayload() {
     .map(([id, v]) => ({ id, ecu: v.ecu, did: v.did, bit: v.bit, obdState: v.obdState, actual: v.actual, note: v.note, obdHex: v.obdHex }));
   const raw = {
     schema: "punchev_antigravity_feedback_v1",
-    appVersion: "5.4.1",
+    appVersion: "5.4.2",
     type: fbType,
     generatedAt: new Date().toISOString(),
     vehicle: { id: m.id, name: m.name, platform: m.platform, capKwh: m.capKwh },

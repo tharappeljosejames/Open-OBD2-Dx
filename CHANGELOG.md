@@ -2,6 +2,10 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v5.4.2 — Restored Original Keystore Signature for Seamless In-Place Upgrades (2026-12-24)
+### Fixed
+- **APK Signing Key Alignment (`versionCode 542`):** Rebuilt all **`v5.4.1`** upgrades (Auto-Pilot diagnostics, rich `BigTextStyle` notification with working **Disconnect**, live Cockpit/Android Auto sync, manual fix guides, and `cad9d52` audit hardening) using the repository's original signing certificate (`f79ff7b8…`, matching `v5.2.0` / `v5.3.0` / `v5.4.0` / `v5.5.0-auto` / `v5.5.1-auto`) so existing installs upgrade cleanly **in place** with **zero `INTERNET`** and **`allowBackup="false"`**.
+
 ## v5.4.1 — Auto-Pilot Diagnostics, Live Cockpit Sync, Rich Disconnect Notification & Manual Fix Guides (2026-12-24)
 ### Added
 - **Auto-Start Persistent Notification with Rich EV Info & Working Disconnect (`ObdKeepAliveService.java`, `MainActivity.java`, `ObdBridge.java`):** Automatically starts on Bluetooth connect (Classic BT, BLE, Web BT/Serial, and auto-reconnect) and stops cleanly on disconnect. Uses `BigTextStyle` + `updateLiveNotificationRich()` to show **SoC%**, **12V Aux V**, **kW / Speed**, **Est. Range**, **Max Pack Temp**, **Cell Spread ΔV**, **Active Issue Count**, and **Date + Time** (`dd MMM yyyy · HH:mm:ss`), with **Disconnect** (`ACTION_DISCONNECT` → actually closes Bluetooth socket and notifies JS) and **Cockpit** (`extra_open_cockpit = true`) actions.

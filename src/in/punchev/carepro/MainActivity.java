@@ -46,7 +46,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * Full-screen offline WebView shell for Punch.ev Care Pro v5.4.1.
+ * Full-screen offline WebView shell for Punch.ev Care Pro v5.4.2.
  * Zero INTERNET permission & allowBackup=false; only local assets are loaded.
  * Shares non-PII live telemetry with Android Auto via VehicleTelemetryState
  * and supports opt-in foreground logging, charge alerts, TTS, and Quick Tile.
@@ -512,7 +512,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "5.4.1";
+            return "5.4.2";
         }
 
         @JavascriptInterface
