@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v5.2.0 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup) with hardened Aux Guard, native BT keep-alive, studio 360° Empowered+ LR view, and Android Auto Coolwalk Car Cockpit." />
+<meta name="description" content="Punch.ev Care Pro v5.3.0 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup) with hardened Aux Guard, native BT keep-alive, studio 360° Empowered+ LR view, and Android Auto Coolwalk Car Cockpit." />
 <meta name="theme-color" content="#070b14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v5.2.0 — Independent EV Diagnostics (Offline)</title>
+<title>Punch.ev Care Pro v5.3.0 — Independent EV Diagnostics (Offline)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.2.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
 <style>
@@ -511,6 +511,23 @@ tr.tappable-row:hover{background:var(--info-bg);}
 .aa-btn:disabled{opacity:.45;cursor:not-allowed;}
 .aa-driving-lock{position:absolute;top:10px;right:10px;background:rgba(245,158,11,.92);color:#0f172a;font-weight:800;font-size:10.5px;padding:4px 9px;border-radius:999px;letter-spacing:.3px;display:none;}
 .aa-driving-lock.show{display:inline-flex;}
+/* v5.3.0: STUDIO FLIP, SENSOR VALUE EDITOR, DEV FEEDBACK & DTC GUIDANCE */
+.v360-studio-img.flip,.aa-media-box>img.flip{transform:scaleX(-1);}
+.insp-edit-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+.insp-edit-box summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--accent);user-select:none;}
+.vmap-list{display:flex;flex-direction:column;gap:5px;margin:6px 0;}
+.vmap-row{display:flex;gap:5px;align-items:center;}
+.vmap-row input.vm-k{width:72px;font-family:var(--mono);font-size:11.5px;}
+.vmap-row input.vm-v{flex:1;font-size:11.5px;}
+.dtc-guide{margin-top:6px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:11.4px;line-height:1.45;}
+.dtc-guide summary{cursor:pointer;font-weight:700;color:var(--accent);user-select:none;font-size:11.5px;}
+.dtc-guide h5{margin:7px 0 3px;font-size:10.5px;text-transform:uppercase;letter-spacing:.35px;color:var(--dim);}
+.dtc-guide ul{margin:2px 0 0 16px;padding:0;}
+.dtc-guide li{margin-bottom:2px;}
+.dtc-sev-crit{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.45);}
+.dtc-sev-warn{background:rgba(245,158,11,.18);color:#fde68a;border:1px solid rgba(245,158,11,.45);}
+.dtc-sev-info{background:rgba(56,189,248,.16);color:#bae6fd;border:1px solid rgba(56,189,248,.4);}
+.dev-fb-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;font-size:11.2px;}
 </style>
 </head>
 <body>
@@ -523,7 +540,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
           <svg class="ico-svg lg" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z" fill="currentColor" stroke="none"/></svg>
         </div>
         <div class="brand-txt">
-          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.2</span></h1>
+          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.3</span></h1>
           <div id="brandSub" class="b-sub" title="Tap to switch vehicle or run setup">Punch.ev LR · 35 kWh LFP · acti.ev · Verified</div>
         </div>
       </div>
@@ -1366,13 +1383,13 @@ tr.tappable-row:hover{background:var(--info-bg);}
         <span id="dtcDictCountPill" class="pill info">100% Offline</span>
       </div>
       <div class="btn-row" style="margin-bottom:8px;">
-        <input id="dtcLookupInput" type="text" placeholder="Search code or keyword (e.g. P1201, U1329, B224A, coolant, cell)..." style="flex:1;min-width:190px;" />
+        <input id="dtcLookupInput" type="text" placeholder="Search code, FTB sub-code, or keyword (e.g. P1201, P0AA6, U0100, FTB 13, isolation, coolant)..." style="flex:1;min-width:190px;" />
         <select id="dtcLookupEcu" aria-label="Filter DTC dictionary by ECU">
           <option value="ALL">All 26 ECUs</option>
           <option value="BMS">BMS (124)</option><option value="DCDC">DCDC (15)</option><option value="MCU">MCU (107)</option><option value="OBC">OBC (16)</option><option value="VECU">VECU (226)</option><option value="3IN1">3IN1 (3)</option><option value="ESP / ABS">ESP / ABS (473)</option><option value="ADAS / FCM / SRR">ADAS / FCM / SRR (116)</option><option value="SRS / Airbag">SRS / Airbag (211)</option><option value="AVAS">AVAS (10)</option><option value="BCM">BCM (456)</option><option value="PID / Display">PID / Display (13)</option><option value="EPAS">EPAS (50)</option><option value="ESCL">ESCL (19)</option><option value="FATC / HVAC">FATC / HVAC (27)</option><option value="HU / IPC / IVI">HU / IPC / IVI (130)</option><option value="HUD">HUD (20)</option><option value="LAMP_MOD">LAMP_MOD (9)</option><option value="PACM / APA / SVS">PACM / APA / SVS (141)</option><option value="PEPS / IMMO">PEPS / IMMO (27)</option><option value="MSS / Shifter">MSS / Shifter (8)</option><option value="E-Park Actuator">E-Park Actuator (9)</option><option value="SASS / UWB / NFC">SASS / UWB / NFC (109)</option><option value="TCU / Telematics">TCU / Telematics (130)</option><option value="TPMS">TPMS (21)</option><option value="WCM (Wireless Chg)">WCM (Wireless Chg) (8)</option>
         </select>
       </div>
-      <div id="dtcLookupOut" class="dtc-list"><div style="color:var(--dim);font-size:12px;">Type at least 2 characters to search 2,478 Tata Punch.ev OEM fault codes, 195 generic SAE J2012 codes, and 109 ISO 15031-6 failure type bytes offline.</div></div>
+      <div id="dtcLookupOut" class="dtc-list"><div style="color:var(--dim);font-size:12px;">Type 2+ chars to search 2,478 Tata EV OEM codes (26 ECUs), EV SAE J2012 codes, and 109 ISO 14229/15031-6 FTB sub-codes with live cross-check &amp; remedies.</div></div>
     </div>
 
     <div class="card">
@@ -1443,7 +1460,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
 
     <div class="card" id="legalCard">
       <div class="chead">
-        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.2.0)</h2>
+        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.3.0)</h2>
         <span class="pill ok">Zero INTERNET · No Cloud Backup</span>
       </div>
       <div style="font-size:11.8px;color:var(--dim);line-height:1.5;display:flex;flex-direction:column;gap:8px;">
@@ -1456,6 +1473,38 @@ tr.tappable-row:hover{background:var(--info-bg);}
       <div class="btn-row" style="margin-top:10px;justify-content:space-between;align-items:center;">
         <span style="font-size:11px;color:var(--dim);">DPDP Right to Erasure / Access: export via <strong>Full App Backup</strong> above, or wipe all local app data.</span>
         <button id="btnEraseAllData" type="button" class="btn xs err">Erase All Local Data</button>
+      </div>
+    </div>
+
+    <div class="card" id="devFeedbackCard">
+      <div class="chead">
+        <h2 class="ctitle">📬 Developer Feedback, Sensor Edits &amp; Bug Report</h2>
+        <span id="devFbCountPill" class="pill info">0 queued</span>
+      </div>
+      <div style="font-size:11.8px;color:var(--dim);margin-bottom:8px;">
+        All sensor value-label edits (e.g. Auto-Hold <code>0/2</code>), formula overrides, 360° mismatches, and error logs are <strong>privacy-scrubbed</strong> (no VINs, GPS, MACs, or keys) into a structured <strong>Antigravity JSON bundle</strong> you can submit via GitHub Issue or Email.
+      </div>
+      <div class="field-grid" style="margin-bottom:8px;">
+        <label class="field-lbl">Developer Email (saved locally)
+          <input id="devEmailIn" type="email" placeholder="your-email@example.com" autocomplete="email" />
+        </label>
+        <label class="field-lbl">Feedback Type
+          <select id="devFbTypeSel">
+            <option value="sensor_edit">Sensor Value / Formula Edit</option>
+            <option value="bug">App Error / Bug Report</option>
+            <option value="dtc">DTC / Sub-Code Request</option>
+            <option value="feature">Feature Idea</option>
+          </select>
+        </label>
+      </div>
+      <textarea id="devFbMsg" rows="2" placeholder="Describe what happened, expected vs actual value, or app error (auto-scrubbed before leaving device)..." style="width:100%;margin-bottom:8px;"></textarea>
+      <div id="devFbList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;max-height:170px;overflow-y:auto;"></div>
+      <div class="btn-row">
+        <button id="btnDevFbGithub" type="button" class="btn sm primary">GitHub Issue ↗</button>
+        <button id="btnDevFbEmail" type="button" class="btn sm ok">Email Dev ↗</button>
+        <button id="btnDevFbShare" type="button" class="btn sm">Share / Copy for Antigravity</button>
+        <button id="btnDevFbExport" type="button" class="btn xs">⬇ Export JSON</button>
+        <button id="btnDevFbClear" type="button" class="btn xs">Clear Queue</button>
       </div>
     </div>
 
@@ -1896,6 +1945,40 @@ tr.tappable-row:hover{background:var(--info-bg);}
 
     <div id="inspGuide" class="insp-sec"></div>
 
+    <details id="inspEditWrap" class="insp-edit-box">
+      <summary>✎ Edit Output / Value Labels &amp; Send Feedback</summary>
+      <div style="font-size:11.2px;color:var(--dim);margin:6px 0 8px;">
+        Fix integer states (e.g. Auto-Hold <code>0 = Inactive</code>, <code>2 = Active</code>) or scaling/units locally. Changes apply immediately everywhere and queue into <strong>Tech → Developer Feedback</strong>.
+      </div>
+      <div style="font-size:11px;font-weight:700;margin-bottom:3px;">Discrete Value Labels (State Map)</div>
+      <div id="inspVmapList" class="vmap-list"></div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button id="btnInspVmapAdd" type="button" class="btn xs">+ Add Observed State</button>
+      </div>
+      <div class="field-grid" style="margin-bottom:6px;">
+        <label class="field-lbl">Custom Equation (optional)
+          <input id="inspEditEq" type="text" class="mono" placeholder="Leave blank for built-in" autocomplete="off" />
+        </label>
+        <label class="field-lbl">Custom Unit (optional)
+          <input id="inspEditUnit" type="text" maxlength="16" placeholder="e.g. state, km/h, V" autocomplete="off" />
+        </label>
+      </div>
+      <div class="field-grid" style="margin-bottom:6px;">
+        <label class="field-lbl">Observed Real-World Value
+          <input id="inspEditActual" type="text" maxlength="48" placeholder="e.g. Auto-Hold ON / 32.4°C" autocomplete="off" />
+        </label>
+        <label class="field-lbl">Feedback Note
+          <input id="inspEditNote" type="text" maxlength="160" placeholder="What happened when it changed?" autocomplete="off" />
+        </label>
+      </div>
+      <div id="inspEditPrev" style="font-size:11px;color:var(--dim);margin-bottom:6px;"></div>
+      <div class="btn-row">
+        <button id="btnInspEditSave" type="button" class="btn sm ok">Save &amp; Apply</button>
+        <button id="btnInspEditReset" type="button" class="btn xs">Reset Built-In</button>
+        <button id="btnInspEditReport" type="button" class="btn xs primary">Report to Dev ↗</button>
+      </div>
+    </details>
+
     <details id="inspTech" class="insp-sec insp-tech">
       <summary>Technical &amp; ISO 14229 (UDS) Details</summary>
       <div id="inspTechGrid" class="insp-tech-grid"></div>
@@ -2100,6 +2183,9 @@ const LS_ONBOARD   = "punchev_care_v5_onboarded";
 const LS_GARAGE    = "punchev_care_v5_garage";
 const LS_MAINT     = "punchev_care_v5_maint";
 const LS_SESSIONS  = "punchev_care_v5_sessions";
+const LS_USER_OVR  = "punchev_user_overrides_v1";
+const LS_DEV_FB    = "punchev_dev_feedback_v1";
+const LS_DEV_EMAIL = "punchev_dev_email_v1";
 
 // Multi-Model Tata.ev Lineup (India RHD) — real verified dims/capacities; DIDs explicitly marked verified vs inherited
 const TATA_EV_MODELS = [
@@ -2264,6 +2350,10 @@ const state = {
   aiCustomDids: [],
   aiCustomReadings: {},
   aiRollback: null,
+  userOverrides: {},
+  devFeedback: [],
+  devEmail: "",
+  errLog: [],
   aiLastPrompt: "",
   aiPendingPatch: null,
   mode: "everyday",
@@ -2300,7 +2390,7 @@ const state = {
     live: false, liveTimer: null, liveStart: 0, liveBusy: false,
     highlight: null, openFbId: null, demoScene: 0,
     readings: {}, feedback: {},
-    mode: "studio", studioAngle: "front34", paint: "oxide", dualTone: true
+    mode: "studio", studioAngle: "front34", studioSpinIdx: 0, paint: "oxide", dualTone: true
   },
   unsupCache: new Set(),
   suppCache: new Set(),
@@ -2576,6 +2666,9 @@ function loadStorage() {
     const bk = JSON.parse(localStorage.getItem(LS_AI_BAK) || "null");
     if (bk && typeof bk === "object") state.aiRollback = bk;
   } catch(_) {}
+  try { const uo = JSON.parse(localStorage.getItem(LS_USER_OVR) || "null"); if (uo && typeof uo === "object") state.userOverrides = uo; } catch(_) {}
+  try { const df = JSON.parse(localStorage.getItem(LS_DEV_FB) || "null"); if (Array.isArray(df)) state.devFeedback = df; } catch(_) {}
+  try { state.devEmail = localStorage.getItem(LS_DEV_EMAIL) || ""; } catch(_) {}
   try {
     const mid = localStorage.getItem(LS_MODEL);
     if (mid && TATA_EV_BY_ID.has(mid)) state.modelId = mid;
@@ -2965,10 +3058,26 @@ function hexToBytes(hex) {
 // =========================================================================
 // PLAIN-ENGLISH VALUE FORMATTER & ENHANCED HEALTH CLASSIFIER
 // =========================================================================
+function getUserOverride(sensor) {
+  if (!sensor || !state.userOverrides) return null;
+  return state.userOverrides[String(sensor[0])] || state.userOverrides[sensor[4] + ":" + sensor[5]] || null;
+}
+
 function formatHumanValue(sensor, val) {
-  const [id, fullName, plainTitle, cat, ecu, did, eq, vmin, vmax, unit] = sensor;
-  const emap = ENUM_MAP[String(id)];
+  const [id, fullName, plainTitle, cat, ecu, did, eq, vmin, vmax, rawUnit] = sensor;
+  const uo = getUserOverride(sensor);
+  const unit = (uo && uo.unit) ? uo.unit : rawUnit;
   const iv = Math.round(val) || 0;
+  const exactKey = String(Number.isFinite(val) && Math.abs(val - iv) < 1e-4 ? iv : val);
+  if (uo && uo.valueMap) {
+    if (uo.valueMap[exactKey] !== undefined && uo.valueMap[exactKey] !== "") {
+      return { text: uo.valueMap[exactKey], isText: true };
+    }
+    if (uo.valueMap[String(iv)] !== undefined && uo.valueMap[String(iv)] !== "") {
+      return { text: uo.valueMap[String(iv)], isText: true };
+    }
+  }
+  const emap = ENUM_MAP[String(id)];
   if (emap && emap[iv] !== undefined) {
     return { text: emap[iv], isText: true };
   }
@@ -3615,7 +3724,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.2.0)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.3.0)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -4936,7 +5045,7 @@ window.dlJson = function(snap = state.currentSnap) {
   if (!snap) return;
   const ts = String(snap.isoTime || new Date().toISOString()).replace(/[:.]/g, "-").slice(0, 19);
   const m = getActiveModel();
-  const enriched = { ...snap, appVersion: "5.2.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
+  const enriched = { ...snap, appVersion: "5.3.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
   downloadBlob(JSON.stringify(enriched, null, 2), `PunchEV_Health_${snap.mode}_${ts}.json`, "application/json");
 };
 
@@ -6907,11 +7016,13 @@ function renderInspectorView() {
     `<span class="pill" style="padding:2px 7px;font-size:10px;">${esc(p.rateLabel)}</span>`
   ];
   if (p.isWatchlist) badges.push(`<span class="p-badge WL">WL · Unconfirmed</span>`);
+  if (getUserOverride(s)) badges.push(`<span class="pill ok" style="padding:2px 7px;font-size:10px;">✎ User Edited</span>`);
   if (state.mon.running) badges.push(`<span class="pill ${insp.boosted ? "ok" : "info"}" style="padding:2px 7px;font-size:10px;">${insp.boosted ? "Boosted to P0" : "Monitor Feed"}</span>`);
   else if (insp.live && !insp.paused) badges.push(`<span class="pill ok" style="padding:2px 7px;font-size:10px;">● Live · ${state.activeSess ? "10" + state.activeSess : "DEMO"}</span>`);
   else if (insp.paused) badges.push(`<span class="pill warn" style="padding:2px 7px;font-size:10px;">Paused</span>`);
   else if (!transport) badges.push(`<span class="pill" style="padding:2px 7px;font-size:10px;">Snapshot Only</span>`);
   if ($("inspBadges")) $("inspBadges").innerHTML = badges.join("");
+  if (typeof populateInspectorEditor === "function") populateInspectorEditor(s, insp.lastVal);
 
   const banner = $("inspBanner");
   if (banner) {
@@ -6954,7 +7065,7 @@ function renderInspectorView() {
   const sparkClr = asmt.cls === "err" ? "var(--err)" : asmt.cls === "warn" ? "var(--warn)" : "var(--accent)";
   if ($("inspSpark")) $("inspSpark").innerHTML = buildSparkSvg(insp.samples, sparkClr, { minSpan: Math.max(0.5, getDeadband(s) * 2) });
 
-  const isDiscrete = unit === "bool" || !!ENUM_MAP[String(id)];
+  const isDiscrete = unit === "bool" || !!ENUM_MAP[String(id)] || !!(getUserOverride(s)?.valueMap && Object.keys(getUserOverride(s).valueMap).length);
   if ($("inspDelta")) {
     if (insp.baseVal != null && insp.lastVal != null && !isDiscrete) {
       const d = insp.lastVal - insp.baseVal;
@@ -7373,15 +7484,19 @@ function renderDtcs() {
     const act = (d.st & 1) !== 0;
     const card = document.createElement("div");
     card.className = "dtc-card " + (act ? "active-fault" : (d.st & 8) ? "hist-fault" : "");
+    const g = buildDtcGuidance(d);
     card.innerHTML =
       `<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center;">` +
-      `<div><span class="pill info" style="margin-right:5px;padding:2px 7px;">${esc(d.ecu)}</span><span class="dtc-code">${esc(d.base)}(${esc(d.ftb)})</span> <span class="mono" style="font-size:10px;color:var(--muted);">${esc(d.src)}</span></div>` +
+      `<div><span class="pill info" style="margin-right:5px;padding:2px 7px;">${esc(d.ecu)}</span><span class="dtc-code">${esc(d.base)}(${esc(d.ftb)})</span> <span class="pill ${esc(g.sevCls)}" style="padding:1px 6px;font-size:9.5px;margin-left:3px;">${esc(g.severity)}</span> <span class="mono" style="font-size:10px;color:var(--muted);">${esc(d.src)}</span></div>` +
       `<span class="pill ${act ? "err" : (d.st & 8) ? "warn" : ""}" style="font-size:10px;">0x${d.st.toString(16).toUpperCase().padStart(2, "0")} · ${esc(d.flags.slice(0, 3).join(", ") || "None")}</span></div>` +
       `<div style="font-size:12.5px;">${esc(d.desc)}</div>` +
       `<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center;">` +
-      `<span style="font-size:11px;color:var(--dim);">FTB: ${esc(d.ftbText)}</span>` +
-      `<button class="btn xs primary ff-btn" type="button">Freeze Frame (19 04)</button></div>`;
+      `<span style="font-size:11px;color:var(--dim);">FTB 0x${esc(d.ftb)}: ${esc(d.ftbText)}</span>` +
+      `<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="btn xs case-btn" type="button">Copy Case</button><button class="btn xs primary ff-btn" type="button">Freeze Frame (19 04)</button></div></div>` +
+      renderDtcGuideHtml(g, act);
     card.querySelector(".ff-btn").addEventListener("click", () => readDtcFreezeFrame(d.ecu, `1904${d.raw6}01`, `${d.base}(${d.ftb})`));
+    card.querySelector(".case-btn").addEventListener("click", () => copyText(g.caseNote, "Service case note copied"));
+    card.querySelectorAll("[data-jump-sensor]").forEach(b => b.addEventListener("click", () => openSensorInspectorByKey(b.dataset.jumpSensor)));
     box.appendChild(card);
   }
 }
@@ -7468,7 +7583,7 @@ function runOfflineDtcLookup() {
   const ecuF = $("dtcLookupEcu")?.value || "ALL";
   const out = $("dtcLookupOut"); if (!out) return;
   if (q.length < 2) {
-    out.innerHTML = `<div style="color:var(--dim);font-size:12px;">Type at least 2 characters to search 2,478 Tata Punch.ev OEM fault codes, 195 generic SAE J2012 codes, and 109 ISO 15031-6 failure type bytes offline.</div>`;
+    out.innerHTML = `<div style="color:var(--dim);font-size:12px;">Type 2+ chars to search 2,478 Tata EV OEM codes (26 ECUs), EV SAE J2012 codes, and 109 ISO 14229/15031-6 FTB sub-codes with live cross-check &amp; remedies.</div>`;
     return;
   }
   const hits = [];
@@ -7490,10 +7605,35 @@ function runOfflineDtcLookup() {
       }
     }
   }
+  const ftbQuery = q.replace(/^FTB\s*(0X)?/, "");
+  if (hits.length < 45 && /^[0-9A-F]{2}$/.test(ftbQuery) && FTB_MAP[ftbQuery]) {
+    const fg = FTB_GUIDE[ftbQuery] || null;
+    hits.unshift({ ecu: "ISO FTB", code: `FTB 0x${ftbQuery}`, desc: `${FTB_MAP[ftbQuery]}${fg ? " — " + fg.cause : ""}`, isFtb: true, ftb: ftbQuery });
+  }
+  if (!hits.length) {
+    const mBase = q.match(/^([PCBU][0-3][0-9A-F]{3})([0-9A-F]{2})?$/);
+    if (mBase) {
+      const ftb2 = mBase[2] || "00";
+      const hit = lookupDtcText(ecuF === "ALL" ? "VECU" : ecuF, mBase[1] + ftb2, mBase[1], ftb2);
+      hits.push({ ecu: ecuF === "ALL" ? "Decoded" : ecuF, code: mBase[1] + ftb2, desc: hit.desc });
+    }
+  }
   if (!hits.length) { out.innerHTML = `<div style="color:var(--dim);font-size:12px;">No matches found in offline DTC reference.</div>`; return; }
-  out.innerHTML = hits.map(h =>
-    `<div class="dtc-card"><div style="display:flex;gap:6px;align-items:center;"><span class="pill info" style="padding:2px 7px;font-size:10px;">${esc(h.ecu)}</span><span class="dtc-code">${esc(h.code)}</span></div><div style="font-size:12.5px;">${esc(h.desc)}</div></div>`
-  ).join("");
+  out.innerHTML = hits.map((h, i) => {
+    const base5 = h.isFtb ? "" : h.code.slice(0, 5);
+    const ftb2 = h.isFtb ? h.ftb : (h.code.length >= 7 ? h.code.slice(5, 7) : "00");
+    const g = buildDtcGuidance({ ecu: h.ecu, base: base5 || "FTB", ftb: ftb2, desc: h.desc, st: 0, ftbText: FTB_MAP[ftb2] || ("FTB 0x" + ftb2) });
+    return `<div class="dtc-card"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center;"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><span class="pill info" style="padding:2px 7px;font-size:10px;">${esc(h.ecu)}</span><span class="dtc-code">${esc(h.code)}</span><span class="pill ${esc(g.sevCls)}" style="padding:1px 6px;font-size:9.5px;">${esc(g.severity)}</span></div><button type="button" class="btn xs dtc-case-lk" data-lk-idx="${i}">Copy Case</button></div><div style="font-size:12.5px;">${esc(h.desc)}</div>${renderDtcGuideHtml(g, false)}</div>`;
+  }).join("");
+  out.querySelectorAll(".dtc-case-lk").forEach(btn => {
+    const h = hits[Number(btn.dataset.lkIdx)];
+    if (!h) return;
+    const base5 = h.isFtb ? "FTB" : h.code.slice(0, 5);
+    const ftb2 = h.isFtb ? h.ftb : (h.code.length >= 7 ? h.code.slice(5, 7) : "00");
+    const g = buildDtcGuidance({ ecu: h.ecu, base: base5, ftb: ftb2, desc: h.desc, st: 0, ftbText: FTB_MAP[ftb2] || ("FTB 0x" + ftb2) });
+    btn.addEventListener("click", () => copyText(g.caseNote, "Case note copied"));
+  });
+  out.querySelectorAll("[data-jump-sensor]").forEach(b => b.addEventListener("click", () => openSensorInspectorByKey(b.dataset.jumpSensor)));
 }
 
 function exportDtcs(fmt) {
@@ -8008,7 +8148,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "5.2.0",
+    appVersion: "5.3.0",
     vehicleId: getActiveModel().id,
     vehicleName: getActiveModel().name,
     platform: getActiveModel().platform,
@@ -8755,7 +8895,8 @@ const STUDIO_ANGLES = {
   front:   { src:"car360/front.webp",   label:"Front · Studio",     yaw:0,  pitch:12 },
   side_r:  { src:"car360/side_r.webp",  label:"Driver Side · Studio", yaw:90, pitch:12 },
   top:     { src:"car360/top.webp",     label:"Top 360° · Studio",  yaw:0,  pitch:82 },
-  rear34:  { src:"car360/rear34.webp",  label:"Rear 3/4 · Studio",  yaw:148, pitch:20 }
+  rear34:  { src:"car360/rear34.webp",  label:"Rear 3/4 · Studio",  yaw:148, pitch:20 },
+  side_l:  { src:"car360/side_r.webp",  label:"Pass Side (L) · Studio", yaw:270, pitch:12, flip:true }
 };
 
 function getActivePaint() {
@@ -8767,9 +8908,9 @@ function nearestStudioAngle(deg, pitch) {
   const a = ((deg % 360) + 360) % 360;
   if (a < 20 || a >= 340) return "front";
   if (a < 68) return "front34";
-  if (a < 120) return "side_r";
-  if (a < 240) return "rear34";
-  if (a < 295) return "side_r";
+  if (a < 125) return "side_r";
+  if (a < 225) return "rear34";
+  if (a < 295) return "side_l";
   return "front34";
 }
 
@@ -8816,6 +8957,13 @@ function buildStudioOverlaySvg(angleKey, stMap) {
     if (dFr) parts.push(callout(286, 246, "DRIVER DOOR"));
     if (dRr) parts.push(callout(198, 224, "REAR R OPEN"));
     if (epb) parts.push(`<circle cx="175" cy="350" r="24" fill="none" stroke="#ef4444" stroke-width="4" opacity="0.92"/>`);
+  } else if (angleKey === "side_l") {
+    if (dFl) parts.push(callout(494, 276, "PASS DOOR OPEN"));
+    if (dRl) parts.push(callout(676, 266, "REAR L DOOR OPEN"));
+    if (bon) parts.push(callout(204, 266, "BONNET OPEN"));
+    if (boot) parts.push(callout(842, 256, "TAILGATE OPEN"));
+    if (tl) parts.push(`<circle cx="358" cy="238" r="9" fill="#f59e0b" class="v360-blink" filter="url(#stGlow)"/>`);
+    if (epb) parts.push(`<circle cx="732" cy="396" r="28" fill="none" stroke="#ef4444" stroke-width="4.5" opacity="0.92"/>`);
   } else if (angleKey === "side_r") {
     if (dFr) parts.push(callout(466, 276, "DRIVER DOOR OPEN"));
     if (dRr) parts.push(callout(284, 266, "REAR R DOOR OPEN"));
@@ -8862,7 +9010,10 @@ function renderVeh360Studio(stMap) {
   if (!isStudio) return;
   const key = state.veh360.studioAngle || nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
   const spec = STUDIO_ANGLES[key] || STUDIO_ANGLES.front34;
-  if (img && img.getAttribute("src") !== spec.src) img.setAttribute("src", spec.src);
+  if (img) {
+    if (img.getAttribute("src") !== spec.src) img.setAttribute("src", spec.src);
+    img.classList.toggle("flip", !!spec.flip);
+  }
   if (ov) ov.innerHTML = buildStudioOverlaySvg(key, stMap);
   if ($("veh360AngleBadge")) $("veh360AngleBadge").textContent = spec.label;
 }
@@ -8948,7 +9099,10 @@ function renderAaCockpit() {
   if (isStudio) {
     const key = state.veh360.studioAngle || nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
     const spec = STUDIO_ANGLES[key] || STUDIO_ANGLES.front34;
-    if (aaImg && aaImg.getAttribute("src") !== spec.src) aaImg.setAttribute("src", spec.src);
+    if (aaImg) {
+      if (aaImg.getAttribute("src") !== spec.src) aaImg.setAttribute("src", spec.src);
+      aaImg.classList.toggle("flip", !!spec.flip);
+    }
     if (aaOv) aaOv.innerHTML = buildStudioOverlaySvg(key, stMap);
   } else if (aaSvg && $("veh360Svg")) {
     aaSvg.innerHTML = $("veh360Svg").innerHTML;
@@ -9078,7 +9232,7 @@ function buildVeh360FeedbackBundle() {
   const stMap = getVeh360StateMap();
   return {
     format: "punchev_visual_feedback_v1",
-    appVersion: "5.2.0",
+    appVersion: "5.3.0",
     vehicleId: getActiveModel().id,
     vehicle: getActiveModel().name + " (RHD India)",
     platform: getActiveModel().platform,
@@ -9119,6 +9273,8 @@ const AI_AGENTS = {
 };
 
 function getEffectiveEquation(s) {
+  const uo = getUserOverride(s);
+  if (uo && typeof uo.newEq === "string" && uo.newEq.trim()) return uo.newEq;
   const ov = state.aiOverrides?.[String(s[0])] || state.aiOverrides?.[s[4] + ":" + s[5]];
   return (ov && typeof ov.newEq === "string" && ov.newEq.trim()) ? ov.newEq : s[6];
 }
@@ -9691,7 +9847,7 @@ function buildCertSummaryText() {
   const c = buildHealthCertData();
   const name = state.vehicleNick ? `${state.vehicleNick} (${c.m.name})` : c.m.name;
   return [
-    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.2.0`,
+    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.3.0`,
     `Vehicle: ${name}`,
     `Date: ${c.snap?.localTime || new Date().toLocaleString()} | Source: ${c.snap?.source || "No Scan"}`,
     `Overall Grade: ${c.grade} (${c.score ?? "--"}/100)`,
@@ -9830,7 +9986,7 @@ function openCmdPalette() {
 function dlFullAppBackup() {
   const payload = {
     format: "punchev_care_full_backup_v2",
-    appVersion: "5.2.0",
+    appVersion: "5.3.0",
     exportedAt: new Date().toISOString(),
     modelId: state.modelId,
     prefs: (() => { try { return JSON.parse(localStorage.getItem(LS_PREFS) || "{}"); } catch(_) { return {}; } })(),
@@ -9847,7 +10003,7 @@ function eraseAllLocalData() {
   const keys = [
     LS_HIST, LS_UNSUP, LS_SUPP, LS_CHG, LS_FAST, LS_STRIKE, LS_CHANGES,
     LS_PREFS, LS_VEH360_FB, LS_MODEL, LS_AI_OVR, LS_AI_NEW, LS_AI_BAK,
-    LS_ONBOARD, LS_GARAGE, LS_MAINT, LS_SESSIONS
+    LS_ONBOARD, LS_GARAGE, LS_MAINT, LS_SESSIONS, LS_USER_OVR, LS_DEV_FB, LS_DEV_EMAIL
   ];
   for (const k of keys) { try { localStorage.removeItem(k); } catch(_) {} }
   state.history = [];
@@ -9860,7 +10016,7 @@ function eraseAllLocalData() {
   state.aiOverrides = {};
   state.aiCustomDids = [];
   state.aiCustomReadings = {};
-  state.aiRollback = null;
+  state.aiRollback = null; state.userOverrides = {}; state.devFeedback = []; state.devEmail = ""; state.errLog = [];
   state.aiPendingPatch = null;
   state.aiLastPrompt = "";
   state.veh360.feedback = {};
@@ -10175,15 +10331,16 @@ function initV5Features() {
     }
   }
   $("chkVeh360DualTone")?.addEventListener("change", () => { state.veh360.dualTone = !!$("chkVeh360DualTone").checked; renderVeh360(); });
-  $("btnVeh360ModeStudio")?.addEventListener("click", () => { state.veh360.mode = "studio"; renderVeh360(); });
-  $("btnVeh360Mode3d")?.addEventListener("click", () => { state.veh360.mode = "3d"; renderVeh360(); });
-  $("btnVeh360F34")?.addEventListener("click", () => { state.veh360.studioAngle = "front34"; state.veh360.angle = 32; state.veh360.pitch = 20; renderVeh360(); });
-  $("btnVeh360Front")?.addEventListener("click", () => { state.veh360.studioAngle = "front"; renderVeh360(); });
-  $("btnVeh360Right")?.addEventListener("click", () => { state.veh360.studioAngle = "side_r"; renderVeh360(); });
-  $("btnVeh360Rear")?.addEventListener("click", () => { state.veh360.studioAngle = "rear34"; renderVeh360(); });
-  $("btnVeh360Left")?.addEventListener("click", () => { state.veh360.studioAngle = "side_r"; renderVeh360(); });
-  $("btnVeh360Top")?.addEventListener("click", () => { state.veh360.studioAngle = "top"; renderVeh360(); });
-  $("veh360Slider")?.addEventListener("input", () => { state.veh360.studioAngle = nearestStudioAngle(Number($("veh360Slider").value), state.veh360.pitch); renderVeh360(); });
+  $("btnVeh360ModeStudio")?.addEventListener("click", () => {
+    state.veh360.mode = "studio";
+    if (state.veh360.spinning) startVeh360Spin();
+    renderVeh360();
+  });
+  $("btnVeh360Mode3d")?.addEventListener("click", () => {
+    state.veh360.mode = "3d";
+    if (state.veh360.spinning) startVeh360Spin();
+    renderVeh360();
+  });
   const openCockpit = () => { $("aaCockpitModal")?.classList.add("open"); renderAaCockpit(); };
   $("btnOpenCockpit")?.addEventListener("click", openCockpit);
   $("btnVeh360Cockpit")?.addEventListener("click", openCockpit);
@@ -10200,11 +10357,487 @@ function initV5Features() {
   $("btnAaReconnect")?.addEventListener("click", reconnectLastAdapter);
   $("btnHdrReconnect")?.addEventListener("click", reconnectLastAdapter);
 
+  initV530Features();
+
   // Auto-open First-Time Setup Wizard ONLY in real browsers/WebViews on first launch (never blocks headless Node CI)
   const isRealBrowser = typeof navigator !== "undefined" && typeof navigator.userAgent === "string" && navigator.userAgent.length > 0;
   if (!state.onboarded && isRealBrowser) {
     setTimeout(() => openOnboarding(false), 180);
   }
+}
+
+
+// =========================================================================
+// v5.3.0: DUAL-MODE 360° SPIN, SENSOR VALUE EDITOR, DEV FEEDBACK &
+// ENRICHED TATA EV DTC + ISO FTB SUB-CODE + NEXT-STEPS GUIDANCE ENGINE
+// =========================================================================
+const STUDIO_SPIN_SEQ = ["front", "front34", "side_r", "rear34", "side_l", "top"];
+const STUDIO_SPIN_YAWS = { front:0, front34:32, side_r:90, rear34:180, side_l:270, top:0 };
+
+function startVeh360Spin() {
+  if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; }
+  state.veh360.spinning = true;
+  if ($("btnVeh360Spin")) $("btnVeh360Spin").textContent = "■ Stop";
+  if (state.veh360.mode === "studio") {
+    const curIdx = STUDIO_SPIN_SEQ.indexOf(state.veh360.studioAngle);
+    state.veh360.studioSpinIdx = curIdx >= 0 ? curIdx : 0;
+    state.veh360.spinTimer = setInterval(() => {
+      state.veh360.studioSpinIdx = (state.veh360.studioSpinIdx + 1) % STUDIO_SPIN_SEQ.length;
+      const k = STUDIO_SPIN_SEQ[state.veh360.studioSpinIdx];
+      state.veh360.studioAngle = k;
+      state.veh360.angle = STUDIO_SPIN_YAWS[k] ?? 0;
+      state.veh360.pitch = k === "top" ? 82 : 18;
+      renderVeh360();
+    }, 1100);
+  } else {
+    state.veh360.pitch = 22;
+    state.veh360.spinTimer = setInterval(() => {
+      state.veh360.angle = (state.veh360.angle + 2.5) % 360;
+      state.veh360.studioAngle = nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
+      renderVeh360();
+    }, 40);
+  }
+}
+
+function recordRuntimeError(kind, msg) {
+  try {
+    state.errLog = state.errLog || [];
+    state.errLog.unshift({ ts: new Date().toISOString(), kind, msg: String(msg || "").slice(0, 260) });
+    if (state.errLog.length > 30) state.errLog.length = 30;
+  } catch(_) {}
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("error", e => recordRuntimeError("error", `${e.message || "Error"} @ ${e.lineno || 0}`));
+  window.addEventListener("unhandledrejection", e => recordRuntimeError("rejection", String(e.reason?.message || e.reason || "Promise rejected")));
+}
+
+const EXTRA_EV_SAE_DTCS = {
+  "P0562":"System Voltage Low (12V Aux Battery / DC-DC Output Low)",
+  "P0563":"System Voltage High (DC-DC Over-Voltage)",
+  "P0606":"ECU Processor / Internal Control Module Fault",
+  "P0607":"Control Module Performance Fault",
+  "P0A08":"DC/DC Converter Status Circuit Malfunction",
+  "P0A09":"DC/DC Converter Status Circuit Low",
+  "P0A0A":"High Voltage System Interlock Circuit (HVIL) Open",
+  "P0A0B":"High Voltage System Interlock Circuit Performance",
+  "P0A0D":"High Voltage System Interlock Circuit High",
+  "P0A0F":"EV Propulsion System Failed to Start / Enter READY",
+  "P0A1F":"Battery Energy Control Module (BMS) Internal Fault",
+  "P0A2B":"Drive Motor A Temperature Sensor Circuit Range/Performance",
+  "P0A2C":"Drive Motor A Temperature Sensor Circuit Low",
+  "P0A2D":"Drive Motor A Temperature Sensor Circuit High",
+  "P0A3F":"Drive Motor A Position / Resolver Sensor Circuit",
+  "P0A7A":"Motor Inverter / Generator Thermal Warning",
+  "P0A7D":"Hybrid/EV Battery Pack State of Charge Low",
+  "P0A7F":"Hybrid/EV Battery Pack Deterioration (Low SoH)",
+  "P0A80":"Replace Hybrid/EV Battery Pack (Severe Cell Imbalance / Degradation)",
+  "P0A8D":"14V Power Module / 12V System Voltage Low",
+  "P0A93":"Inverter Cooling System Performance (Pump / Fan / Coolant)",
+  "P0A94":"DC/DC Converter Performance Fault",
+  "P0A95":"High Voltage Fuse Open / Blown",
+  "P0AA1":"HV Battery Contactor Positive Stuck Closed",
+  "P0AA2":"HV Battery Contactor Positive Stuck Open",
+  "P0AA4":"HV Battery Contactor Negative Stuck Closed",
+  "P0AA5":"HV Battery Contactor Negative Stuck Open",
+  "P0AA6":"Hybrid/EV Battery Voltage System Isolation Fault (HV Leakage)",
+  "P0AA7":"HV Battery Isolation Sensor Circuit Fault",
+  "P0AC4":"Hybrid/EV Powertrain Control Module Requested Warning Light",
+  "P0AFA":"Hybrid/EV Battery System Voltage Low",
+  "P0AFB":"Hybrid/EV Battery System Voltage High",
+  "P0B10":"EV Battery Pack Current Sensor Circuit",
+  "P0B23":"EV Battery Pack Voltage A Unstable / Out of Range",
+  "P0B3B":"EV Battery Pack A Voltage Range / Performance",
+  "P0C01":"Drive Motor A Phase U/V/W Current Sensor Fault",
+  "P0C73":"Motor Electronics Coolant Pump Control Circuit",
+  "P0CF3":"Battery Charger / OBC Pilot Control Circuit",
+  "P0D22":"Battery Charger / OBC AC Input Voltage Low",
+  "P0D23":"Battery Charger / OBC AC Input Voltage High",
+  "P0D3E":"EV Charge Port Lock Actuator Control Fault",
+  "P0D57":"EV Charge Port Door / Lid Switch Fault",
+  "P0D67":"EV Battery Charger Communication Error",
+  "U0100":"Lost Communication with VCU / Main Powertrain Controller",
+  "U0101":"Lost Communication with Transmission / E-Drive Controller",
+  "U0111":"Lost Communication with Battery Energy Control Module (BMS)",
+  "U0121":"Lost Communication with ABS / ESP Brake Module",
+  "U0131":"Lost Communication with Power Steering (EPAS) Module",
+  "U0140":"Lost Communication with Body Control Module (BCM)",
+  "U0151":"Lost Communication with Restraints / Airbag (SRS) Module",
+  "U0155":"Lost Communication with Instrument Cluster (IPC)",
+  "U0164":"Lost Communication with HVAC / Climate Module",
+  "U0198":"Lost Communication with Telematics Control Unit (TCU)",
+  "U0293":"Lost Communication with Hybrid/EV Powertrain Control Module",
+  "U0298":"Lost Communication with DC/DC Converter Control Module",
+  "U0401":"Invalid Data Received from VCU / Powertrain Controller",
+  "U0415":"Invalid Data Received from ABS / ESP Module",
+  "C0031":"Left Front Wheel Speed Sensor Circuit",
+  "C0034":"Right Front Wheel Speed Sensor Circuit",
+  "C0037":"Left Rear Wheel Speed Sensor Circuit",
+  "C003A":"Right Rear Wheel Speed Sensor Circuit",
+  "C0051":"Steering Wheel Position Sensor Fault",
+  "B1000":"ECU Internal Hardware / Memory Fault"
+};
+for (const [k, v] of Object.entries(EXTRA_EV_SAE_DTCS)) {
+  if (!GEN_DTCS[k]) GEN_DTCS[k] = v;
+}
+
+const FTB_GUIDE = {
+  "00":{ cause:"ECU flagged fault without specific electrical sub-mode.", check:"Check live sensor readings and Freeze Frame (19 04) first." },
+  "01":{ cause:"General electrical fault in circuit, fuse, or load.", check:"Inspect fuse, connector latch, and harness continuity." },
+  "09":{ cause:"Component hardware or internal feedback fault.", check:"Check power/ground feeds before suspecting module replacement." },
+  "11":{ cause:"Circuit Short to Ground (chafed insulation or water ingress).", check:"Unplug sensor; check harness resistance to chassis ground." },
+  "12":{ cause:"Circuit Short to Battery (+12V/+5V bridge or wet connector).", check:"Check connector pins for corrosion, moisture, or pinched wires." },
+  "13":{ cause:"Open Circuit (disconnected plug, broken wire, or blown fuse).", check:"Inspect connector seating, tug-test crimp terminals, check fuse." },
+  "14":{ cause:"Short to Ground or Open Circuit.", check:"Check both continuity to ECU pin and isolation to chassis." },
+  "15":{ cause:"Short to Battery or Open Circuit.", check:"Verify reference supply voltage and connector lock." },
+  "16":{ cause:"Circuit Voltage Below Threshold (often weak 12V aux battery!).", check:"Measure 12V resting & load voltage; check DC-DC charge voltage." },
+  "17":{ cause:"Circuit Voltage Above Threshold (spike or bad ground).", check:"Check DC-DC output voltage (<14.9V) and chassis ground strap." },
+  "1C":{ cause:"Circuit Voltage Out of Range.", check:"Compare sensor signal against expected range while parked." },
+  "21":{ cause:"Signal Amplitude Below Minimum.", check:"Check sensor alignment, fouling, or low 5V reference supply." },
+  "22":{ cause:"Signal Amplitude Above Maximum.", check:"Check for signal-to-power cross or faulty sensor output." },
+  "29":{ cause:"Signal Invalid / Implausible value received.", check:"Cross-check companion sensors and check for software/firmware updates." },
+  "4B":{ cause:"Over-Temperature condition reported.", check:"Check coolant level, radiator fan, pump operation, and blocked fins." },
+  "4C":{ cause:"High Temperature / Thermal Derating.", check:"Allow cool-down; verify BCS/TCS coolant pump & fan spin." },
+  "62":{ cause:"Signal Compare Failure (mismatch between redundant sensors).", check:"Compare paired sensor values live (e.g. pedal/wheel/cell sensors)." },
+  "64":{ cause:"Signal Plausibility Failure.", check:"Verify reading against real-world state and check 12V stability." },
+  "68":{ cause:"Event Information (informational trigger / soft warning).", check:"Check if paired with an active critical fault; monitor recurrence." },
+  "81":{ cause:"Invalid Serial Data Received over CAN/LIN.", check:"Check companion U-codes, 12V stability, and pending ECU software update." },
+  "82":{ cause:"Alive / Rolling Counter Error on CAN message.", check:"Check CAN wiring twists, termination, and intermittent 12V drops." },
+  "86":{ cause:"Signal Invalid on CAN bus.", check:"Identify transmitting ECU from code description and scan it for faults." },
+  "87":{ cause:"Missing CAN Message (timeout from peer ECU).", check:"Check peer ECU power/fuse, wake-up signal, and CAN bus integrity." },
+  "88":{ cause:"CAN Bus Off (severe communication fault).", check:"Check 12V aux health, flooded connector, or aftermarket tap on OBD/CAN." },
+  "92":{ cause:"Component Performance / Incorrect Operation.", check:"Inspect actuator/sensor mechanical travel and re-test after cycle." },
+  "94":{ cause:"Unexpected Operation (actuator/relay state mismatch).", check:"Check stuck relay, switch, or connector feedback pin." },
+  "96":{ cause:"Component Internal Failure.", check:"Save Freeze Frame + snapshot; usually requires dealer inspection/warranty." },
+  "98":{ cause:"Component or System Over-Temperature.", check:"Stop demanding high load/DCFC; inspect cooling loop." },
+  "FD":{ cause:"System-specific sub-type (check OEM ECU description).", check:"Capture Freeze Frame & full snapshot before clearing." },
+  "FF":{ cause:"All / unspecified sub-type.", check:"Read live parameters for the reporting ECU." }
+};
+
+function buildDtcGuidance(rec) {
+  const ecu = String(rec.ecu || "ECU");
+  const base = String(rec.base || "").toUpperCase();
+  const ftb = String(rec.ftb || "00").toUpperCase();
+  const desc = String(rec.desc || "");
+  const dUp = desc.toUpperCase();
+  const st = Number(rec.st) || 0;
+  const isAct = (st & 0x05) !== 0;
+  const isHist = !isAct && (st & 0x28) !== 0;
+
+  let severity = isHist ? "Historical" : "Advisory";
+  let sevCls = "dtc-sev-info";
+  if (/ISOLAT|HVIL|INTERLOCK|THERMAL RUN|FIRE|P0AA6|P0AA1|P0AA2|P0AA4|P0AA5|P0A95|P0A80|CONTACTOR|SHORT.*HV/.test(dUp + " " + base)) {
+    severity = isHist ? "Hist · HV Crit" : "Critical — Stop/Tow";
+    sevCls = "dtc-sev-crit";
+  } else if (/P0A|P0B|P0C|P0D|CELL|BMS|INVERT|MOTOR|DCDC|OBC|CHARG|BUS OFF|U0100|U0111|U0121/.test(dUp + " " + base) || isAct) {
+    severity = isHist ? "Hist · Caution" : "Caution — Diagnose";
+    sevCls = "dtc-sev-warn";
+  }
+
+  const fg = FTB_GUIDE[ftb] || FTB_GUIDE[ftb[0] + "0"] || {
+    cause: rec.ftbText || `ISO FTB 0x${ftb} failure mode.`,
+    check: "Compare live sensor values against normal parked range and capture Freeze Frame (19 04)."
+  };
+
+  const liveCrossCheck = [];
+  const sensorsToCheck = [];
+  const causes = [fg.cause];
+  const nextSteps = ["Capture Freeze Frame (19 04) BEFORE clearing any fault.", fg.check];
+  const remedies = [];
+
+  if (state.atrv != null) {
+    if (state.atrv < 12.5) liveCrossCheck.push(`12V Aux is LOW (${state.atrv.toFixed(2)} V) — weak 12V batteries frequently trigger phantom Tata EV alerts!`);
+    else liveCrossCheck.push(`12V Aux looks healthy (${state.atrv.toFixed(2)} V).`);
+  }
+  const findK = (re) => {
+    for (const s of SENSORS) { if (re.test(s[1]) || re.test(s[2])) return s[4] + ":" + s[5]; }
+    return null;
+  };
+  const isoK = findK(/insulation/i), cellSpK = findK(/cell.*delta|cell.*spread|max.*min/i), tMaxK = findK(/max.*temp|cell.*temp.*max/i), socK = findK(/display.*soc|state of charge/i);
+
+  if (state.currentSnap?.cellSpreadMv != null) {
+    const dv = state.currentSnap.cellSpreadMv;
+    liveCrossCheck.push(dv > 35 ? `Cell spread ΔV is elevated (${Math.round(dv)} mV > 35 mV) — balance/module check advised.` : `Cell spread ΔV normal (${Math.round(dv)} mV).`);
+  }
+  if (state.currentSnap?.maxTempC != null) {
+    const tc = state.currentSnap.maxTempC;
+    liveCrossCheck.push(tc > 45 ? `Max pack temp is HOT (${tc.toFixed(1)} °C).` : `Max pack temp normal (${tc.toFixed(1)} °C).`);
+  }
+
+  if (/ISOLAT|LEAK|P0AA6|P0AA7/.test(dUp + " " + base)) {
+    causes.push("Moisture ingress in HVAC PTC heater (common community pattern: choked AC drain soaking PTC in humid/rainy climates), damaged HV cable shield, or wet charging inlet.");
+    nextSteps.push("Do NOT touch orange HV cables or attempt DIY HV repair.", "Visually check passenger footwell dampness / AC drain flow outside if safe.", "Request insulation resistance (kΩ/MΩ) test & PTC heater/AC drain inspection under warranty at Tata EV SC.");
+    remedies.push("Clear choked AC drain + dry/replace PTC heater under warranty (preferred if newer-spec unit available), or repair leaking HV harness/component.");
+    if (isoK) sensorsToCheck.push({ key: isoK, label: "Insulation Resistance" });
+  } else if (/CHARG|OBC|GUN|LOCK|P0D|P0CF/.test(dUp + " " + base)) {
+    causes.push("Charge gun lock actuator misaligned/sticky, tether cord catching nose lid, or DC fast charger handshake soft-fuse trip.");
+    nextSteps.push("Inspect nose/fender charge socket for dust, moisture, or pinched tether.", "Try a different AC slow charger (3.3/7.2 kW) to verify if fault is charger-specific.", "Verify charge gun latch clicks cleanly without forcing the lid.");
+    remedies.push("Clean socket with dry air, check actuator harness/manual release cable, or get SC software reset/latch replacement.");
+  } else if (/12V|AUX|VOLT.*LOW|P0562|P0A8D|DCDC|P0A08|P0A94/.test(dUp + " " + base)) {
+    causes.push("Weak 12V auxiliary battery, loose 10 mm negative terminal bolt, parasitic dashcam drain, or DC-DC converter drop.");
+    nextSteps.push("Disconnect aftermarket dashcam/OBD splitters temporarily.", "Check 12V negative terminal tightness and measure resting voltage (>12.5 V) vs READY mode (~13.8–14.4 V).", "Leave car in READY mode (Park) for 30–40 min to recharge 12V via DC-DC.");
+    remedies.push("Tighten 12V clamp bolt, load-test/replace weak 12V battery, or inspect DC-DC converter under warranty.");
+  } else if (/CELL|SOC|P0A7F|P0A80|P0B/.test(dUp + " " + base)) {
+    causes.push("LFP pack cell imbalance (frequent partial charging without hitting 100%) or a genuinely weak cell module causing sudden SoC drop near <15%.");
+    nextSteps.push("Record min/max cell voltages & spread ΔV at both 100% SoC and <20% SoC.", "Perform 2–3 uninterrupted slow AC 100% balance charges (15A/7.2kW).");
+    remedies.push("If ΔV spikes rapidly under load or SoC cliffs again after balancing, escalate with exported cell logs & Freeze Frame for BMS calibration or warranty pack evaluation.");
+    if (cellSpK) sensorsToCheck.push({ key: cellSpK, label: "Cell Balance ΔV" });
+    if (socK) sensorsToCheck.push({ key: socK, label: "Pack SoC" });
+  } else if (/COOL|TEMP|THERM|FAN|PUMP|P0A93|P0C73/.test(dUp + " " + base)) {
+    causes.push("Low BCS/TCS coolant level, radiator fin blockage, stuck coolant pump, or noisy/failed cooling fan.");
+    nextSteps.push("Visually check battery & motor coolant reservoir levels (when cold, parked).", "Compare BMS vs Motor/Inverter coolant loop temps in DTCs → Thermal Comparison.");
+    remedies.push("Clear debris from radiator fins, top up approved coolant (SC), or replace faulty pump/fan/thermostat.");
+    if (tMaxK) sensorsToCheck.push({ key: tMaxK, label: "Max Pack Temp" });
+  } else if (base.startsWith("U") || /COMM|LOST|CAN|TIMEOUT|MISSING/.test(dUp)) {
+    causes.push("Temporary 12V voltage sag during wake-up, loose ECU connector/fuse, or CAN bus noise from aftermarket tap.");
+    nextSteps.push("Check whether the fault is Historical (stored) vs Active (present now).", "Verify if the peer ECU listed in the code responds during Scan All 7 ECUs.");
+    remedies.push("If 12V is healthy & fault is historical only, monitor after clearing. If Active/recurring, check peer ECU fuse & CAN harness.");
+  } else if (/BRAKE|HOLD|EPB|ESP|ABS|C00/.test(dUp + " " + base)) {
+    causes.push("Wheel speed sensor fouling/damage, brake fluid low, EPB caliper wiring, or 12V glitch.");
+    nextSteps.push("Check tyre pressures, brake fluid level, and inspect wheel speed sensor cables for damage.");
+    remedies.push("Clean/replace wheel speed sensor or escalate persistent ESP/EPB faults to Tata SC immediately.");
+  } else {
+    nextSteps.push("Re-scan after a clean power cycle (OFF → lock 5 min → READY) to separate transient glitches from repeatable faults.");
+    remedies.push("If fault stays Active or returns within 1–2 drives, share the Case Note below with an EV-certified Tata Service Center.");
+  }
+
+  const m = getActiveModel();
+  const caseNote = [
+    `[Non-OEM Case Summary — ${m.name}]`,
+    `ECU: ${ecu} | Code: ${base}(${ftb}) | Severity: ${severity}`,
+    `Status: 0x${st.toString(16).toUpperCase().padStart(2, "0")} (${(rec.flags || []).join(", ") || "Lookup"})`,
+    `Fault: ${desc}`,
+    `FTB 0x${ftb}: ${rec.ftbText || fg.cause}`,
+    liveCrossCheck.length ? `Live Check: ${liveCrossCheck.join(" | ")}` : "",
+    `Next Steps: ${nextSteps.slice(0, 3).join(" → ")}`,
+    `Generated by Punch.ev Care Pro v5.3.0 (independent diagnostic reference)`
+  ].filter(Boolean).join("\n");
+
+  return { severity, sevCls, ftbDetail: `${fg.cause} Check: ${fg.check}`, liveCrossCheck, causes, nextSteps, sensorsToCheck, remedies, caseNote };
+}
+
+function renderDtcGuideHtml(g, autoOpen) {
+  const mkList = (arr) => arr.map(x => `<li>${esc(x)}</li>`).join("");
+  const sBtns = g.sensorsToCheck.length
+    ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">${g.sensorsToCheck.map(s => `<button type="button" class="btn xs info" data-jump-sensor="${esc(s.key)}">Inspect ${esc(s.label)} ↗</button>`).join("")}</div>`
+    : "";
+  return `<details class="dtc-guide"${autoOpen ? " open" : ""}>` +
+    `<summary>Next Steps, Sub-Code Detail &amp; Remedies</summary>` +
+    `<div style="margin-top:5px;"><strong>Sub-Code / FTB:</strong> ${esc(g.ftbDetail)}</div>` +
+    (g.liveCrossCheck.length ? `<h5>Live App Cross-Check</h5><ul>${mkList(g.liveCrossCheck)}</ul>` : "") +
+    `<h5>Likely Causes (Non-OEM / Community Pattern)</h5><ul>${mkList(g.causes)}</ul>` +
+    `<h5>What To Do Next</h5><ul>${mkList(g.nextSteps)}</ul>${sBtns}` +
+    (g.remedies.length ? `<h5>Typical Remedies &amp; Follow-Up</h5><ul>${mkList(g.remedies)}</ul>` : "") +
+    `</details>`;
+}
+
+function saveUserOverrides() {
+  try { localStorage.setItem(LS_USER_OVR, JSON.stringify(state.userOverrides)); } catch(_) {}
+}
+function saveDevFeedback() {
+  try { localStorage.setItem(LS_DEV_FB, JSON.stringify(state.devFeedback)); } catch(_) {}
+  renderDevFeedbackCard();
+}
+
+function addVmapRow(k = "", v = "") {
+  const list = $("inspVmapList"); if (!list) return;
+  const row = document.createElement("div");
+  row.className = "vmap-row";
+  row.innerHTML = `<input class="vm-k" type="text" placeholder="e.g. 0 or 2" value="${esc(k)}" /><span style="color:var(--dim);">→</span><input class="vm-v" type="text" placeholder="e.g. Inactive / Active" value="${esc(v)}" /><button type="button" class="icon-btn" style="width:26px;height:26px;font-size:12px;" aria-label="Remove">✕</button>`;
+  row.querySelector("button").addEventListener("click", () => row.remove());
+  list.appendChild(row);
+}
+
+function populateInspectorEditor(s, lastVal) {
+  const list = $("inspVmapList"); if (!list || !s) return;
+  const uo = getUserOverride(s) || {};
+  list.innerHTML = "";
+  const vmap = uo.valueMap || {};
+  const keys = Object.keys(vmap);
+  if (keys.length) keys.forEach(k => addVmapRow(k, vmap[k]));
+  else if (lastVal != null && Number.isFinite(lastVal)) addVmapRow(String(Math.round(lastVal) === lastVal ? Math.round(lastVal) : Number(lastVal.toFixed(2))), "");
+  if ($("inspEditEq")) $("inspEditEq").value = uo.newEq || "";
+  if ($("inspEditUnit")) $("inspEditUnit").value = uo.unit || "";
+  if ($("inspEditActual")) $("inspEditActual").value = uo.actual || "";
+  if ($("inspEditNote")) $("inspEditNote").value = uo.note || "";
+  if ($("inspEditPrev")) {
+    const rawHex = state.insp.lastHex || "";
+    $("inspEditPrev").textContent = rawHex ? `Latest raw hex: ${rawHex} · Active eq: ${getEffectiveEquation(s)}` : `Active eq: ${getEffectiveEquation(s)}`;
+  }
+}
+
+function saveInspectorEditorChanges() {
+  const s = sensorMapEntry(state.insp.sensorId);
+  if (!s) return;
+  const [id, fullName, plainTitle, cat, ecu, did, builtInEq] = s;
+  const eqIn = ($("inspEditEq")?.value || "").trim();
+  const unitIn = ($("inspEditUnit")?.value || "").trim();
+  const actualIn = ($("inspEditActual")?.value || "").trim();
+  const noteIn = ($("inspEditNote")?.value || "").trim();
+
+  if (eqIn) {
+    const rawBytes = state.insp.lastHex ? hexToBytes(state.insp.lastHex) : [0, 0, 0, 0];
+    try {
+      const test = evalEquationSafe(eqIn, rawBytes);
+      if (typeof test !== "number" || !Number.isFinite(test)) throw new Error("Must return a finite number");
+    } catch (err) {
+      showToast(`Invalid equation: ${err.message}`, 3200);
+      return;
+    }
+  }
+
+  const valueMap = {};
+  document.querySelectorAll("#inspVmapList .vmap-row").forEach(row => {
+    const k = row.querySelector(".vm-k")?.value?.trim();
+    const v = row.querySelector(".vm-v")?.value?.trim();
+    if (k !== "" && k !== undefined && v) valueMap[k] = v;
+  });
+
+  if (!Object.keys(valueMap).length && !eqIn && !unitIn && !actualIn && !noteIn) {
+    showToast("Add at least one state label, equation, unit, or note.", 2400);
+    return;
+  }
+
+  const ov = {
+    sensorId: id, ecu, did, name: plainTitle, fullName,
+    oldEq: builtInEq, newEq: eqIn || "", unit: unitIn,
+    valueMap, actual: actualIn, note: noteIn,
+    sampleHex: state.insp.lastHex || "",
+    lastVal: state.insp.lastVal,
+    updatedAt: new Date().toISOString()
+  };
+  state.userOverrides[String(id)] = ov;
+  saveUserOverrides();
+
+  state.devFeedback = (state.devFeedback || []).filter(x => x.kind !== "sensor_edit" || x.sensorId !== id);
+  state.devFeedback.unshift({ kind: "sensor_edit", ...ov });
+  saveDevFeedback();
+
+  if (eqIn && state.insp.lastHex) {
+    try { state.insp.lastVal = evalEquation(eqIn, hexToBytes(state.insp.lastHex), getLatestValMap()); } catch(_) {}
+  }
+  if (state.currentSnap) { try { renderAll(state.currentSnap); } catch(_) {} }
+  renderInspectorView();
+  showToast(`Saved "${plainTitle}" — applied & queued for dev feedback`, 2600);
+}
+
+function resetInspectorOverride() {
+  const s = sensorMapEntry(state.insp.sensorId); if (!s) return;
+  delete state.userOverrides[String(s[0])];
+  delete state.userOverrides[s[4] + ":" + s[5]];
+  saveUserOverrides();
+  if (state.insp.lastHex) {
+    try { state.insp.lastVal = evalEquation(getEffectiveEquation(s), hexToBytes(state.insp.lastHex), getLatestValMap()); } catch(_) {}
+  }
+  if (state.currentSnap) { try { renderAll(state.currentSnap); } catch(_) {} }
+  renderInspectorView();
+  showToast(`Reset "${s[2]}" to built-in definition`, 2000);
+}
+
+function buildDevFeedbackPayload() {
+  const m = getActiveModel();
+  const note = ($("devFbMsg")?.value || "").trim();
+  const fbType = $("devFbTypeSel")?.value || "sensor_edit";
+  const veh360Mismatches = Object.entries(state.veh360?.feedback || {})
+    .filter(([, v]) => v && v.verdict === "mismatch")
+    .map(([id, v]) => ({ id, ecu: v.ecu, did: v.did, bit: v.bit, obdState: v.obdState, actual: v.actual, note: v.note, obdHex: v.obdHex }));
+  const raw = {
+    schema: "punchev_antigravity_feedback_v1",
+    appVersion: "5.3.0",
+    type: fbType,
+    generatedAt: new Date().toISOString(),
+    vehicle: { id: m.id, name: m.name, platform: m.platform, capKwh: m.capKwh },
+    userMessage: note,
+    sensorOverrides: state.devFeedback || [],
+    veh360Mismatches,
+    recentErrors: (state.errLog || []).slice(0, 10),
+    antigravityHint: "Apply verified valueMap entries to ENUM_MAP and validated equations to SENSORS in assets/index.html after confirming ECU:DID and rawHex."
+  };
+  const scrub = scrubForAi(JSON.stringify(raw, null, 2));
+  return { text: scrub.text, redactions: scrub.count, count: (state.devFeedback?.length || 0) + veh360Mismatches.length + (state.errLog?.length || 0) };
+}
+
+function renderDevFeedbackCard() {
+  const list = $("devFbList"), pill = $("devFbCountPill");
+  const edits = state.devFeedback || [];
+  const v360m = Object.values(state.veh360?.feedback || {}).filter(v => v?.verdict === "mismatch").length;
+  const errs = state.errLog?.length || 0;
+  if (pill) pill.textContent = `${edits.length + v360m} edit(s)${errs ? ` · ${errs} err` : ""}`;
+  if ($("devEmailIn") && $("devEmailIn").value !== (state.devEmail || "")) $("devEmailIn").value = state.devEmail || "";
+  if (!list) return;
+  if (!edits.length && !v360m && !errs) {
+    list.innerHTML = `<div style="font-size:11.2px;color:var(--dim);">No edits queued yet. Tap any sensor → <strong>Edit Output / Value Labels</strong> to fix values like Auto-Hold <code>0/2</code>.</div>`;
+    return;
+  }
+  const rows = edits.slice(0, 12).map(e => {
+    const vmStr = e.valueMap && Object.keys(e.valueMap).length ? Object.entries(e.valueMap).map(([k, v]) => `${k}→${v}`).join(", ") : "";
+    return `<div class="dev-fb-item"><span><strong>${esc(e.name)}</strong> <span class="mono" style="color:var(--muted);">${esc(e.ecu)}:${esc(e.did)}</span> ${esc(vmStr || e.newEq || e.note || "")}</span><button type="button" class="btn xs" data-rm-fb="${esc(e.sensorId)}">✕</button></div>`;
+  });
+  if (v360m) rows.push(`<div class="dev-fb-item"><span>360° naked-eye mismatches queued: <strong>${v360m}</strong></span></div>`);
+  if (errs) rows.push(`<div class="dev-fb-item"><span>Runtime errors captured: <strong>${errs}</strong></span></div>`);
+  list.innerHTML = rows.join("");
+  list.querySelectorAll("[data-rm-fb]").forEach(b => b.addEventListener("click", () => {
+    state.devFeedback = state.devFeedback.filter(x => String(x.sensorId) !== String(b.dataset.rmFb));
+    saveDevFeedback();
+  }));
+}
+
+function openExternalSafe(url) {
+  if (isAndroidBridge() && typeof window.AndroidBridge.openExternalUrl === "function") {
+    return window.AndroidBridge.openExternalUrl(url);
+  }
+  try { window.open(url, "_blank", "noopener,noreferrer"); return true; } catch(_) { return false; }
+}
+
+function initV530Features() {
+  renderDevFeedbackCard();
+  $("btnInspVmapAdd")?.addEventListener("click", () => addVmapRow("", ""));
+  $("btnInspEditSave")?.addEventListener("click", saveInspectorEditorChanges);
+  $("btnInspEditReset")?.addEventListener("click", resetInspectorOverride);
+  $("btnInspEditReport")?.addEventListener("click", () => {
+    $("sensorInspModal")?.classList.remove("open");
+    switchTab("tabTech");
+    setTimeout(() => $("devFeedbackCard")?.scrollIntoView?.({ behavior: "smooth", block: "center" }), 120);
+  });
+  $("devEmailIn")?.addEventListener("change", () => {
+    state.devEmail = $("devEmailIn").value.trim();
+    try { localStorage.setItem(LS_DEV_EMAIL, state.devEmail); } catch(_) {}
+  });
+  $("btnDevFbGithub")?.addEventListener("click", () => {
+    const p = buildDevFeedbackPayload();
+    const t = encodeURIComponent(`[Feedback] ${$("devFbTypeSel")?.value || "sensor_edit"} (${getActiveModel().shortName})`);
+    const body = encodeURIComponent("```json\n" + p.text.slice(0, 5500) + "\n```");
+    openExternalSafe(`https://github.com/tharappeljosejames/punchev-care-pro/issues/new?title=${t}&body=${body}`);
+    showToast("Opening pre-filled GitHub Issue (scrubbed)", 2600);
+  });
+  $("btnDevFbEmail")?.addEventListener("click", () => {
+    const to = ($("devEmailIn")?.value || state.devEmail || "").trim();
+    if (!to) { showToast("Enter your developer email address first.", 2800); $("devEmailIn")?.focus(); return; }
+    state.devEmail = to;
+    try { localStorage.setItem(LS_DEV_EMAIL, to); } catch(_) {}
+    const p = buildDevFeedbackPayload();
+    const subj = encodeURIComponent(`Punch.ev Care Pro Feedback (${getActiveModel().shortName})`);
+    const body = encodeURIComponent(p.text.slice(0, 6000));
+    openExternalSafe(`mailto:${encodeURIComponent(to)}?subject=${subj}&body=${body}`);
+    showToast("Opening email composer with scrubbed JSON", 2600);
+  });
+  $("btnDevFbShare")?.addEventListener("click", () => {
+    const p = buildDevFeedbackPayload();
+    if (isAndroidBridge() && typeof window.AndroidBridge.shareText === "function") {
+      window.AndroidBridge.shareText("Punch.ev Care Pro — Antigravity Feedback Bundle", p.text);
+    } else {
+      copyText(p.text, `Copied scrubbed Antigravity JSON (${p.redactions} redacted)`);
+    }
+  });
+  $("btnDevFbExport")?.addEventListener("click", () => {
+    const p = buildDevFeedbackPayload();
+    const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    downloadBlob(p.text, `PunchEV_Antigravity_Feedback_${ts}.json`, "application/json");
+  });
+  $("btnDevFbClear")?.addEventListener("click", () => {
+    state.devFeedback = []; state.errLog = [];
+    saveDevFeedback();
+    showToast("Feedback queue cleared", 1800);
+  });
 }
 
 function init() {
@@ -10331,43 +10964,43 @@ function init() {
 
   // 360° Tata.ev exterior view controls
   renderVeh360();
-  const snapVehAngle = (ang, pitch = 22) => {
-    if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; state.veh360.spinning = false; if ($("btnVeh360Spin")) $("btnVeh360Spin").textContent = "↻ Spin"; }
-    state.veh360.angle = ang; state.veh360.pitch = pitch;
-    renderPunch360Svg(getVeh360StateMap());
+  const stopVeh360Spin = () => {
+    if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; }
+    state.veh360.spinning = false;
+    if ($("btnVeh360Spin")) $("btnVeh360Spin").textContent = "↻ Spin";
   };
-  $("btnVeh360Front")?.addEventListener("click", () => snapVehAngle(0, 18));
-  $("btnVeh360Right")?.addEventListener("click", () => snapVehAngle(90, 18));
-  $("btnVeh360Rear")?.addEventListener("click", () => snapVehAngle(180, 18));
-  $("btnVeh360Left")?.addEventListener("click", () => snapVehAngle(270, 18));
-  $("btnVeh360Top")?.addEventListener("click", () => snapVehAngle(state.veh360.angle, 82));
+  const snapVehAngle = (ang, pitch = 20, sKey = null) => {
+    stopVeh360Spin();
+    state.veh360.angle = ((ang % 360) + 360) % 360;
+    state.veh360.pitch = pitch;
+    state.veh360.studioAngle = sKey || nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
+    renderVeh360();
+  };
+  $("btnVeh360F34")?.addEventListener("click", () => snapVehAngle(32, 20, "front34"));
+  $("btnVeh360Front")?.addEventListener("click", () => snapVehAngle(0, 14, "front"));
+  $("btnVeh360Right")?.addEventListener("click", () => snapVehAngle(90, 14, "side_r"));
+  $("btnVeh360Rear")?.addEventListener("click", () => snapVehAngle(180, 18, "rear34"));
+  $("btnVeh360Left")?.addEventListener("click", () => snapVehAngle(270, 14, "side_l"));
+  $("btnVeh360Top")?.addEventListener("click", () => snapVehAngle(state.veh360.angle, 82, "top"));
   $("btnVeh360Spin")?.addEventListener("click", () => {
-    if (state.veh360.spinning) {
-      clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; state.veh360.spinning = false;
-      if ($("btnVeh360Spin")) $("btnVeh360Spin").textContent = "↻ Spin";
-    } else {
-      state.veh360.spinning = true; state.veh360.pitch = 22;
-      if ($("btnVeh360Spin")) $("btnVeh360Spin").textContent = "■ Stop";
-      state.veh360.spinTimer = setInterval(() => {
-        state.veh360.angle = (state.veh360.angle + 2) % 360;
-        renderPunch360Svg(getVeh360StateMap());
-      }, 45);
-    }
+    if (state.veh360.spinning) stopVeh360Spin();
+    else startVeh360Spin();
   });
   $("veh360Slider")?.addEventListener("input", (ev) => {
     const v = Number(ev.target.value) || 0;
-    snapVehAngle(v, state.veh360.pitch >= 68 ? 22 : state.veh360.pitch);
+    snapVehAngle(v, state.veh360.pitch >= 68 ? 20 : state.veh360.pitch);
   });
   const stageEl = $("veh360Stage");
   if (stageEl) {
     let dragging = false, lx = 0, ly = 0;
-    const onDown = (x, y) => { dragging = true; lx = x; ly = y; if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; state.veh360.spinning = false; if ($("btnVeh360Spin")) $("btnVeh360Spin").textContent = "↻ Spin"; } };
+    const onDown = (x, y) => { dragging = true; lx = x; ly = y; stopVeh360Spin(); };
     const onMove = (x, y) => {
       if (!dragging) return;
       const dx = x - lx, dy = y - ly; lx = x; ly = y;
       state.veh360.angle = ((state.veh360.angle - dx * 0.75) % 360 + 360) % 360;
       state.veh360.pitch = Math.max(12, Math.min(82, state.veh360.pitch + dy * 0.35));
-      renderPunch360Svg(getVeh360StateMap());
+      state.veh360.studioAngle = nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
+      renderVeh360();
     };
     const onUp = () => { dragging = false; };
     stageEl.addEventListener("pointerdown", e => { onDown(e.clientX, e.clientY); stageEl.setPointerCapture?.(e.pointerId); });

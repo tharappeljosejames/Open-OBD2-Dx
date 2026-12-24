@@ -358,7 +358,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "5.2.0";
+            return "5.3.0";
         }
 
         @JavascriptInterface
@@ -383,6 +383,26 @@ public final class MainActivity extends Activity {
                 Intent chooser = Intent.createChooser(send, (title == null || title.trim().isEmpty()) ? "Share to AI App" : title.trim());
                 runOnUiThread(() -> {
                     try { startActivity(chooser); } catch (Throwable ignored) {}
+                });
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean openExternalUrl(String url) {
+            try {
+                if (url == null) return false;
+                String u = url.trim();
+                boolean ok = u.startsWith("mailto:")
+                        || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro/")
+                        || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro-ai/");
+                if (!ok) return false;
+                Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                runOnUiThread(() -> {
+                    try { startActivity(view); } catch (Throwable ignored) {}
                 });
                 return true;
             } catch (Throwable t) {
