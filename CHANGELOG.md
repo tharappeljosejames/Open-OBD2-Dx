@@ -2,6 +2,25 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v5.0.0 — Modern Commercial UI, First-Time Setup Wizard & EV Ownership Suite (2026-12-23)
+### Added
+- **Modern Commercial UI Design System:** Obsidian Dark Cockpit (`#070b14`) & Crisp Light Daylight (`#f4f6fa`) themes, `color-scheme` sync, compact 2-zone sticky header, monoline SVG bottom navigation (and vertical left rail on desktop `≥ 960px`), mobile bottom-sheet modals, `focus-visible` outlines, and `prefers-reduced-motion` support.
+- **Native Android Theme Bar Sync (`MainActivity.setTheme` & `getAppVersion`):** Dynamically syncs Android status bar and navigation bar colors/icons across API 26–35 with zero `javac` deprecation warnings.
+- **5-Step First-Time User Configuration Wizard (`#onboardModal`):** Auto-launches on first run (and re-openable anytime from **Tech → Run Setup Wizard** or **Quick Search**). Configures Tata.ev model, nickname, home tariff & currency (`₹`/`$`/`€`/`£`), driving efficiency, units (`km/°C` vs `mi/°F`), OBD2 adapter type + Android BT permission prompt, theme, Simple/Pro mode, alert chime, and Road-Safe (`10 01`) session preference.
+- **Multi-Vehicle Garage Manager (`#garageModal`):** Save, switch, and delete local EV profiles with independent nicknames, models, tariffs, and efficiency baselines.
+- **Smart Charge Time, LFP Taper & Trip Cost Calculator (`#chargeCalcModal`):** Estimates real-world AC/DC charging duration (including LFP 80–100% taper and vehicle max kW caps), wall energy loss, session cost, and City/Balanced/Highway/90% buffer range.
+- **Commercial Used-EV & Warranty Health Certificate (`#certModal`):** Printable/shareable offline diagnostic summary with `A+`–`D` grade, 70% Tata warranty headroom visual bar, cell balance, thermal uniformity, insulation resistance, 12V aux, and DTC count.
+- **EV Service & Maintenance Reminder Tracker (`History` tab):** Tracks monthly 100% LFP balance charges, tyre rotation, cabin A/C filter, brake/coolant inspection, 12V load test, and gearbox oil using scanned odometer with friendly baseline logging.
+- **Live Session Telemetry Recorder (`Monitor` tab) & Saved Sessions (`History` tab):** Tracks peak power, peak regen, max speed, min 12V, max cell spread, and net kWh per session with one-tap save.
+- **Quick Search & Command Palette (`Ctrl+K` / header search):** Jump across tabs, 879 sensors, DTC codes, 12 EV models, and commercial tools.
+- **Full Offline App Backup & Restore (`punchev_care_full_backup_v2`):** Exports/imports history, garage profiles, maintenance logs, saved sessions, model, and preferences while keeping Expert Mode and AI Assist permanently locked on restore.
+
+### Fixed
+- **Live Monitor & Sensor Inspector AI Override Bugs:** Updated `runMonitorLoop()` and `readInspectorOnce()` to use `getEffectiveEquation(s)` and `getModelEquation(s, vm)` instead of raw `s[6]`.
+- **Custom AI Read-Only DIDs Polling:** `buildPlan()` now includes sandbox-validated `state.aiCustomDids` in Deep/Lab modes (re-checked via read-only `assertSafeCommand`), decoded safely in `doSnapshot()` and displayed in `#aiCustomReadingsCard` without mutating `SENSORS`.
+- **Android Hardware Back Button:** Updated `window.__onNativeBack` to close `aiModal` and all v5.0.0 modals cleanly.
+- **Calibration Diff Table & Branding:** Added `.tbl` / `.tbl-wrap` styling on `#calDiffWrap`, replaced remaining hardcoded `Punch.ev` / `330V` references with active model values, raised tariff cap from `40` to `150`, and attached active model metadata inside `dlJson()`.
+
 ## v4.9.0 — Gated AI Assist Mode & Safe Patch Importer (2026-12-23)
 ### Added
 - **Gated AI Assist Mode (`Tech` tab `#aiAssistCard`, locked by default):** Mirrors Expert Mode — always starts **`🔒 AI Locked`**, never persists across restarts, and unlocks only after privacy acknowledgment + typing `AI`.

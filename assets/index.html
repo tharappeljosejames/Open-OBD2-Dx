@@ -3,128 +3,175 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v4.9.0 — Multi-model Tata.ev diagnostics, 360° view, sensor search & gated AI Assist, multi-ECU DTC scanner, live sensor inspector, calibration bundle recorder, and gated Expert Mode for Tata Punch.ev Empowered+ LR." />
-<meta name="theme-color" content="#0a0f1c" />
+<meta name="description" content="Punch.ev Care Pro v5.0.0 — Commercial-grade offline Tata.ev diagnostics, first-time setup wizard, garage profiles, smart charge calculator, warranty health certificate, maintenance tracker, 360° view, DTC scanner & gated AI Assist." />
+<meta name="theme-color" content="#070b14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v4.9.0 — Multi-Model Tata.ev Diagnostics & AI Assist</title>
+<title>Punch.ev Care Pro v5.0.0 — Tata.ev Diagnostics &amp; EV Health Suite</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v4.9.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1c%22%2C%22theme_color%22%3A%22%230a0f1c%22%7D" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.0.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
 <style>
 :root{
-  --bg:#0a0f1c; --bg2:#0f172a; --card:#111c30; --card2:#16243d; --border:#233452;
-  --text:#f8fafc; --dim:#94a3b8; --muted:#64748b;
-  --accent:#38bdf8; --accent2:#2563eb; --ok:#10b981; --ok-bg:rgba(16,185,129,.14);
-  --warn:#f59e0b; --warn-bg:rgba(245,158,11,.15);
-  --err:#ef4444; --err-bg:rgba(239,68,68,.16);
-  --info:#38bdf8; --info-bg:rgba(56,189,248,.14);
-  --teal:#2dd4bf; --teal-bg:rgba(45,212,191,.14);
-  --shadow:0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+  --bg:#070b14; --bg2:#0b1120; --card:#0e1627; --card2:#141f35; --card3:#1a2742;
+  --border:rgba(148,163,184,.14); --border2:rgba(148,163,184,.24);
+  --text:#f1f5f9; --dim:#94a3b8; --muted:#64748b;
+  --accent:#38bdf8; --accent2:#0284c7; --accent-bg:rgba(56,189,248,.12); --accent-ring:rgba(56,189,248,.34);
+  --ok:#10b981; --ok-bg:rgba(16,185,129,.12); --ok-bd:rgba(16,185,129,.34);
+  --warn:#f59e0b; --warn-bg:rgba(245,158,11,.13); --warn-bd:rgba(245,158,11,.38);
+  --err:#ef4444; --err-bg:rgba(239,68,68,.13); --err-bd:rgba(239,68,68,.40);
+  --info:#38bdf8; --info-bg:rgba(56,189,248,.12); --info-bd:rgba(56,189,248,.36);
+  --teal:#2dd4bf; --teal-bg:rgba(45,212,191,.12); --teal-bd:rgba(45,212,191,.36);
+  --glass:rgba(7,11,20,.88);
+  --shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.04);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.22);
+  --r-sm:9px; --r-md:13px; --r-lg:18px;
+  --rail-w:0px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
 }
 [data-theme="light"]{
-  --bg:#f1f5f9; --bg2:#e2e8f0; --card:#ffffff; --card2:#f8fafc; --border:#cbd5e1;
+  color-scheme:light;
+  --bg:#f4f6fa; --bg2:#e9eef5; --card:#ffffff; --card2:#f3f6fb; --card3:#e8eef6;
+  --border:rgba(15,23,42,.10); --border2:rgba(15,23,42,.18);
   --text:#0f172a; --dim:#475569; --muted:#64748b;
-  --accent:#0284c7; --accent2:#1d4ed8; --ok:#059669; --ok-bg:rgba(5,150,105,.12);
-  --warn:#d97706; --warn-bg:rgba(217,119,6,.13);
-  --err:#dc2626; --err-bg:rgba(220,38,38,.12);
-  --info:#0284c7; --info-bg:rgba(2,132,199,.12);
-  --teal:#0d9488; --teal-bg:rgba(13,148,136,.12);
-  --shadow:0 4px 16px rgba(15,23,42,.08);
+  --accent:#0284c7; --accent2:#0369a1; --accent-bg:rgba(2,132,199,.10); --accent-ring:rgba(2,132,199,.28);
+  --ok:#059669; --ok-bg:rgba(5,150,105,.10); --ok-bd:rgba(5,150,105,.32);
+  --warn:#d97706; --warn-bg:rgba(217,119,6,.10); --warn-bd:rgba(217,119,6,.36);
+  --err:#dc2626; --err-bg:rgba(220,38,38,.10); --err-bd:rgba(220,38,38,.34);
+  --info:#0284c7; --info-bg:rgba(2,132,199,.10); --info-bd:rgba(2,132,199,.32);
+  --teal:#0d9488; --teal-bg:rgba(13,148,136,.10); --teal-bd:rgba(13,148,136,.32);
+  --glass:rgba(244,246,250,.90);
+  --shadow:0 4px 20px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  --shadow-sm:0 1px 4px rgba(15,23,42,.05);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45;}
-body{padding-bottom:84px;}
-code{font-family:var(--mono);font-size:.92em;background:var(--card2);padding:1px 5px;border-radius:5px;border:1px solid var(--border);}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+body{padding-bottom:84px;min-height:100vh;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+code{font-family:var(--mono);font-size:.88em;background:var(--card2);padding:1px 5px;border-radius:5px;border:1px solid var(--border);}
+svg.ico-svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+svg.ico-svg.sm{width:15px;height:15px;}
+svg.ico-svg.lg{width:20px;height:20px;}
 
-/* TOP BAR */
-.hdr{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.18);}
-.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;max-width:1080px;margin:0 auto;}
-.brand{display:flex;align-items:center;gap:10px;}
-.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0284c7,#10b981);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 12px rgba(16,185,129,.3);}
-.b-title{margin:0;font-weight:800;font-size:15.5px;letter-spacing:-.25px;line-height:1.2;}
-.b-sub{font-size:11px;color:var(--dim);}
-.hdr-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+/* TOP BAR — COMPACT 2-ZONE AUTOMOTIVE HEADER */
+.hdr{position:sticky;top:0;z-index:50;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:8px 14px 6px;}
+.hdr-inner{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:6px;}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1;}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#0284c7,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(2,132,199,.32);}
+.brand-txt{min-width:0;}
+.b-title{margin:0;font-weight:800;font-size:15px;letter-spacing:-.3px;line-height:1.15;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.b-ver{font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-bg);border:1px solid var(--info-bd);border-radius:999px;padding:1px 6px;letter-spacing:.2px;}
+.b-sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;cursor:pointer;}
+.b-sub:hover{color:var(--accent);}
+.hdr-top-btns{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.hdr-strip{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;flex-wrap:nowrap;}
+.hdr-strip::-webkit-scrollbar{display:none;}
+.hdr-strip>*{flex:0 0 auto;}
+#connPill{max-width:142px;overflow:hidden;}
+#connTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(max-width:430px){.hdr-strip{gap:4px;}.hdr-strip .pill,.hdr-strip .seg button{font-size:9.8px;padding:3px 6px;}#connPill{max-width:96px;}}
 
-.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card2);color:var(--dim);border:1px solid var(--border);white-space:nowrap;}
-.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(16,185,129,.4);}
-.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:rgba(245,158,11,.45);}
-.pill.err{background:var(--err-bg);color:var(--err);border-color:rgba(239,68,68,.45);}
-.pill.info{background:var(--info-bg);color:var(--info);border-color:rgba(56,189,248,.45);}
-.pill.sim{background:var(--teal-bg);color:var(--teal);border-color:rgba(45,212,191,.45);}
-.pill.clickable{cursor:pointer;transition:transform .08s,border-color .15s;}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--card2);color:var(--dim);border:1px solid var(--border);white-space:nowrap;line-height:1.4;}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd);}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd);}
+.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err-bd);}
+.pill.info{background:var(--info-bg);color:var(--info);border-color:var(--info-bd);}
+.pill.sim{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-bd);}
+.pill.clickable{cursor:pointer;transition:border-color .15s,background .15s;}
 .pill.clickable:hover{border-color:var(--accent);}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);}
-.dot.ble{background:var(--ok);box-shadow:0 0 8px var(--ok);}
-.dot.sim{background:var(--teal);}
+button.pill{appearance:none;font-family:inherit;cursor:pointer;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.dot.ble{background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.22);}
+.dot.sim{background:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.22);}
 .dot.busy{background:var(--accent);animation:pulse 1s infinite;}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.32}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-.seg{display:inline-flex;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:2px;}
-.seg button{border:none;background:transparent;color:var(--dim);padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;}
-.seg button.act{background:var(--accent2);color:#fff;}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:2px;gap:1px;}
+.seg button{border:none;background:transparent;color:var(--dim);padding:4px 9px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,color .15s;}
+.seg button.act{background:var(--accent2);color:#fff;box-shadow:0 1px 4px rgba(2,132,199,.3);}
 
-/* MAIN CONTAINER */
-.wrap{max-width:1080px;margin:0 auto;padding:12px 14px;}
-.panel{display:none;} .panel.active{display:block;}
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow);}
-.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
-.ctitle{margin:0;font-size:14px;font-weight:800;letter-spacing:-.1px;display:flex;align-items:center;gap:6px;}
+/* MAIN CONTAINER & DESKTOP RAIL */
+.wrap{max-width:1120px;margin:0 auto;padding:12px 14px 20px;}
+.panel{display:none;}
+.panel.active{display:block;animation:fadeUp .18s ease;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:15px;margin-bottom:13px;box-shadow:var(--shadow);}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;flex-wrap:wrap;}
+.ctitle{margin:0;font-size:14px;font-weight:700;letter-spacing:-.15px;display:flex;align-items:center;gap:7px;}
+.ctitle-sub{font-size:11px;font-weight:500;color:var(--muted);}
+.card-badges{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
 
 /* BUTTONS & INPUTS */
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-button.btn{appearance:none;border:1px solid var(--border);background:var(--card2);color:var(--text);padding:10px 14px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s,opacity .15s,border-color .15s;}
-button.btn:hover:not(:disabled){border-color:var(--accent);}
-button.btn:active{transform:scale(.98);}
-button.btn:disabled{opacity:.42;cursor:not-allowed;}
-button.btn.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff;}
-button.btn.ok{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399;color:#fff;}
-button.btn.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--warn);}
-button.btn.err{background:var(--err-bg);border-color:var(--err);color:var(--err);}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+button.btn{appearance:none;border:1px solid var(--border2);background:var(--card2);color:var(--text);padding:9px 13px;border-radius:10px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s,background .15s,border-color .15s,color .15s;line-height:1.25;}
+button.btn:hover:not(:disabled){border-color:var(--accent);background:var(--card3);}
+button.btn:active:not(:disabled){transform:scale(.98);}
+button.btn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35);}
+button.btn.primary{background:var(--accent2);border-color:rgba(56,189,248,.45);color:#fff;box-shadow:0 2px 10px rgba(2,132,199,.25);}
+button.btn.primary:hover:not(:disabled){background:#0369a1;border-color:var(--accent);}
+button.btn.ok{background:#059669;border-color:rgba(52,211,153,.4);color:#fff;box-shadow:0 2px 10px rgba(5,150,105,.22);}
+button.btn.ok:hover:not(:disabled){background:#047857;}
+button.btn.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn);}
+button.btn.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err);}
+button.btn.ghost{background:transparent;border-color:var(--border);}
 button.btn.sm{padding:6px 11px;font-size:12px;border-radius:9px;}
-button.btn.xs{padding:4px 8px;font-size:11px;border-radius:8px;}
-button.icon-btn{border:1px solid var(--border);background:var(--card2);color:var(--text);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;}
+button.btn.xs{padding:4px 9px;font-size:11px;border-radius:8px;}
+button.icon-btn{border:1px solid var(--border);background:var(--card2);color:var(--text);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;padding:0;}
+button.icon-btn:hover{border-color:var(--accent);background:var(--card3);}
 
-input[type="text"],input[type="number"],select,textarea{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit;}
-input[type="text"]:focus,input[type="number"]:focus,select:focus,textarea:focus{border-color:var(--accent);}
+input[type="text"],input[type="number"],input[type="password"],select,textarea{background:var(--card2);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit;transition:border-color .15s,box-shadow .15s;}
+input[type="text"]:focus,input[type="number"]:focus,input[type="password"]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
 textarea.mono{font-family:var(--mono);font-size:12px;resize:vertical;}
-.search-wrap{position:relative;display:flex;align-items:center;flex:1;min-width:200px;}
+input[type="checkbox"]{accent-color:var(--accent2);width:15px;height:15px;}
+
+.search-wrap{position:relative;display:flex;align-items:center;flex:1;min-width:190px;}
 .search-wrap input[type="text"]{width:100%;padding-right:34px;}
-.search-clear{position:absolute;right:6px;width:24px;height:24px;border:none;border-radius:50%;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;}
-.search-clear:hover{background:var(--border);color:var(--text);}
+.search-clear{position:absolute;right:6px;width:24px;height:24px;border:none;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;}
+.search-clear:hover{background:var(--card3);color:var(--text);}
 .search-wrap.has-val .search-clear{display:inline-flex;}
-.ev-model-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:var(--card2);margin-bottom:10px;}
-.ev-model-bar select{flex:1;min-width:210px;font-weight:700;}
-.ev-model-note{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.35;}
+
+/* MODEL / GARAGE BAR */
+.ev-model-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--card2);margin-bottom:8px;}
+.ev-model-bar select{flex:1;min-width:195px;font-weight:600;padding:7px 9px;}
+.ev-model-note{font-size:11.2px;color:var(--dim);margin:0 0 10px;line-height:1.38;}
+.conn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+@media(max-width:460px){.conn-grid{grid-template-columns:1fr;}}
+.demo-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:8px;border:1px dashed var(--border2);border-radius:11px;background:rgba(148,163,184,.04);}
+.demo-bar select{flex:1;min-width:165px;font-size:12px;padding:6px 8px;}
+
+/* AI DIFF */
 .ai-diff-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
 .ai-diff-item{border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--card2);font-size:11.8px;}
 .ai-diff-item.ok{border-left:3px solid var(--ok);}
 .ai-diff-item.err{border-left:3px solid var(--err);background:var(--err-bg);}
-.ai-pre{max-height:170px;overflow:auto;font-family:var(--mono);font-size:11px;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:6px;}
+.ai-pre{max-height:175px;overflow:auto;font-family:var(--mono);font-size:11px;white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px;margin-top:6px;}
+
 /* 360° LIVE EXTERIOR CORRELATION VIEW */
-.v360-stage{position:relative;border:1px solid var(--border);border-radius:14px;background:radial-gradient(ellipse at 50% 62%,rgba(56,189,248,.13),rgba(15,23,42,.35) 58%,transparent 78%),var(--card2);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;margin-bottom:8px;}
+.v360-stage{position:relative;border:1px solid var(--border);border-radius:14px;background:radial-gradient(ellipse at 50% 62%,rgba(56,189,248,.12),rgba(15,23,42,.28) 58%,transparent 78%),var(--card2);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;margin-bottom:8px;}
 .v360-stage:active{cursor:grabbing;}
 .v360-svg{display:block;width:100%;max-height:290px;height:auto;}
-.v360-hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;font-size:11px;color:var(--dim);}
-.v360-badge{background:rgba(10,15,28,.72);color:#e2e8f0;border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:3px 9px;font-weight:700;backdrop-filter:blur(4px);pointer-events:none;}
+.v360-hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;font-size:11px;}
+.v360-badge{background:rgba(7,11,20,.76);color:#e2e8f0;border:1px solid rgba(148,163,184,.24);border-radius:999px;padding:3px 9px;font-weight:600;backdrop-filter:blur(6px);pointer-events:none;}
 .v360-hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted);pointer-events:none;}
 .v360-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
-.v360-slider{flex:1;min-width:130px;accent-color:var(--accent);}
-.v360-grp{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.45px;color:var(--muted);margin:10px 0 4px;}
-.v360-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:6px;}
-.v360-row{border:1px solid var(--border);border-radius:11px;padding:7px 9px;background:var(--card2);transition:border-color .15s,background .15s;cursor:pointer;}
+.v360-slider{flex:1;min-width:120px;accent-color:var(--accent);}
+.v360-grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:10px 0 4px;}
+.v360-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;}
+.v360-row{border:1px solid var(--border);border-radius:11px;padding:8px 10px;background:var(--card2);transition:border-color .15s,background .15s;cursor:pointer;}
 .v360-row:hover,.v360-row.hl{border-color:var(--accent);background:var(--info-bg);}
 .v360-row.fb-match{border-left:3px solid var(--ok);}
 .v360-row.fb-mismatch{border-left:3px solid var(--err);}
 .v360-rtop{display:flex;justify-content:space-between;align-items:center;gap:6px;}
-.v360-rname{font-size:12.5px;font-weight:750;}
+.v360-rname{font-size:12.5px;font-weight:700;}
 .v360-rsub{font-size:10.5px;color:var(--dim);margin-top:2px;font-family:var(--mono);}
-.v360-rwarn{font-size:10.5px;color:var(--warn);margin-top:2px;font-weight:700;}
+.v360-rwarn{font-size:10.5px;color:var(--warn);margin-top:2px;font-weight:600;}
 .v360-rbtns{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;align-items:center;}
-.v360-fb-btn{border:1px solid var(--border);background:var(--card);color:var(--dim);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;}
+.v360-fb-btn{border:1px solid var(--border2);background:var(--card);color:var(--dim);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer;}
 .v360-fb-btn.m.act{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);}
 .v360-fb-btn.x.act{background:var(--err-bg);border-color:var(--err);color:var(--err);}
-.v360-fb-box{margin-top:6px;padding:7px;border-radius:9px;background:var(--card);border:1px dashed var(--border);display:flex;flex-direction:column;gap:5px;}
+.v360-fb-box{margin-top:6px;padding:7px;border-radius:9px;background:var(--card);border:1px dashed var(--border2);display:flex;flex-direction:column;gap:5px;}
 .v360-blink{animation:v360Pulse .75s ease-in-out infinite;}
 @keyframes v360Pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
 @media(max-width:480px){.v360-list{grid-template-columns:1fr;}}
@@ -134,255 +181,335 @@ textarea.mono{font-family:var(--mono);font-size:12px;resize:vertical;}
 @media(max-width:560px){.hero{grid-template-columns:1fr;text-align:center;justify-items:center;}}
 .ring-wrap{position:relative;width:128px;height:128px;display:flex;align-items:center;justify-content:center;}
 .ring-svg{transform:rotate(-90deg);width:128px;height:128px;}
-.ring-bg{fill:none;stroke:var(--border);stroke-width:10;}
-.ring-fg{fill:none;stroke:var(--ok);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s ease,stroke .3s;}
+.ring-bg{fill:none;stroke:var(--border2);stroke-width:9;}
+.ring-fg{fill:none;stroke:var(--ok);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1),stroke .3s;}
 .ring-txt{position:absolute;text-align:center;}
-.ring-num{font-size:32px;font-weight:900;line-height:1;font-family:var(--mono);font-variant-numeric:tabular-nums;}
-.ring-lbl{font-size:8.5px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:3px;}
-.hero-headline{font-size:18px;font-weight:800;margin:0 0 5px;line-height:1.25;}
-.hero-desc{font-size:13px;color:var(--dim);margin:0 0 10px;}
-.hero-stats{display:flex;gap:8px;flex-wrap:wrap;}
-@media(max-width:560px){.hero-stats,.pref-inline{justify-content:center;}}
-.hstat{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;min-width:96px;}
-.hstat-l{font-size:10.5px;color:var(--dim);}
-.hstat-v{font-size:14.5px;font-weight:800;font-family:var(--mono);font-variant-numeric:tabular-nums;}
-.pref-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:11.5px;color:var(--dim);}
-.pref-inline input[type="number"]{width:66px;padding:4px 6px;font-size:11.5px;font-family:var(--mono);}
+.ring-num{font-size:32px;font-weight:800;line-height:1;font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-1px;}
+.ring-lbl{font-size:8.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.45px;margin-top:4px;}
+.hero-headline{font-size:17.5px;font-weight:800;margin:0 0 5px;line-height:1.25;letter-spacing:-.25px;}
+.hero-desc{font-size:12.8px;color:var(--dim);margin:0 0 10px;}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;width:100%;}
+.hstat{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:7px 10px;text-align:left;}
+.hstat-l{font-size:10.5px;color:var(--muted);font-weight:600;}
+.hstat-v{font-size:14.5px;font-weight:700;font-family:var(--mono);font-variant-numeric:tabular-nums;margin-top:1px;}
+.soc-meter{margin-top:10px;padding:8px 10px;border-radius:11px;background:var(--card2);border:1px solid var(--border);display:none;}
+.soc-meter-top{display:flex;justify-content:space-between;align-items:center;font-size:11.2px;color:var(--dim);margin-bottom:5px;gap:6px;flex-wrap:wrap;}
+.soc-track{position:relative;height:8px;border-radius:99px;background:var(--card3);overflow:hidden;}
+.soc-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0284c7,#10b981);transition:width .4s ease;}
+.warranty-bar{margin-top:7px;position:relative;height:6px;border-radius:99px;background:var(--card3);overflow:hidden;}
+.warranty-fill{height:100%;border-radius:99px;background:var(--ok);transition:width .4s ease;}
+.warranty-mark{position:absolute;left:70%;top:0;bottom:0;width:2px;background:var(--err);}
+.quick-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+@media(max-width:560px){.pref-inline,.quick-tools{justify-content:center;}}
+.pref-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px;font-size:11.5px;color:var(--dim);}
+.pref-inline input[type="number"]{width:64px;padding:4px 6px;font-size:11.5px;font-family:var(--mono);}
 .pref-inline select{padding:4px 6px;font-size:11.5px;}
 
-/* 102-CELL PACK BALANCE MAP */
-.cell-map-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;}
+/* CELL PACK BALANCE MAP */
+.cell-map-box{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:10px 12px;margin-top:11px;}
 .cell-map-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:6px;}
 .cell-map-svg{width:100%;height:78px;display:block;}
-.cell-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:4px;}
+.cell-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:4px;}
 
 /* MODE CARDS */
-.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0;}
-@media(max-width:660px){.mode-grid{grid-template-columns:1fr;}}
-.mcard{border:1.5px solid var(--border);background:var(--card2);border-radius:13px;padding:11px 12px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s;}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0;}
+@media(max-width:680px){.mode-grid{grid-template-columns:1fr;}}
+.mcard{border:1px solid var(--border2);background:var(--card2);border-radius:13px;padding:11px 12px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .08s;}
 .mcard:hover{border-color:var(--accent);}
-.mcard.sel{border-color:var(--accent);background:var(--info-bg);}
+.mcard:active{transform:scale(.99);}
+.mcard.sel{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--info-bd);}
 .mcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
-.mcard-t{font-weight:800;font-size:13.5px;}
-.mcard-d{font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.35;}
+.mcard-t{font-weight:700;font-size:13px;}
+.mcard-d{font-size:11.3px;color:var(--dim);margin-top:4px;line-height:1.38;}
 
 /* ECU STATUS PILLS */
 .ecu-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
-.ecupill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:9px;background:var(--card2);border:1px solid var(--border);font-size:11.5px;font-weight:700;}
-.ecupill.awake{border-color:rgba(16,185,129,.45);color:var(--ok);background:var(--ok-bg);}
-.ecupill.sleep{border-color:var(--border);color:var(--dim);opacity:.85;}
-.ecupill.partial{border-color:rgba(245,158,11,.45);color:var(--warn);background:var(--warn-bg);}
-.ecupill.backoff{border-color:rgba(245,158,11,.45);color:var(--warn);background:var(--warn-bg);}
+.ecupill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:var(--card2);border:1px solid var(--border);font-size:11px;font-weight:600;}
+.ecupill.awake{border-color:var(--ok-bd);color:var(--ok);background:var(--ok-bg);}
+.ecupill.sleep{border-color:var(--border);color:var(--muted);}
+.ecupill.partial,.ecupill.backoff{border-color:var(--warn-bd);color:var(--warn);background:var(--warn-bg);}
 
 /* PROGRESS */
 .prog-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;}
-.prog-bar-bg{height:9px;background:var(--border);border-radius:99px;overflow:hidden;margin:7px 0;}
-.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#10b981);transition:width .16s;}
-.prog-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);flex-wrap:wrap;gap:6px;}
+.prog-bar-bg{height:7px;background:var(--card3);border-radius:99px;overflow:hidden;margin:7px 0;}
+.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#10b981);border-radius:99px;transition:width .18s ease;}
+.prog-meta{display:flex;justify-content:space-between;font-size:11.3px;color:var(--dim);flex-wrap:wrap;gap:6px;}
 
 /* CATEGORY & SUBTABS */
 .cat-tabs,.subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;}
 .cat-tabs::-webkit-scrollbar,.subtabs::-webkit-scrollbar{display:none;}
-.ctab,.stab{flex:0 0 auto;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--border);color:var(--dim);cursor:pointer;transition:border-color .15s,background .15s;}
-.ctab:hover,.stab:hover{border-color:var(--accent);}
+.ctab,.stab{flex:0 0 auto;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--card2);border:1px solid var(--border);color:var(--dim);cursor:pointer;transition:border-color .15s,background .15s,color .15s;}
+.ctab:hover,.stab:hover{border-color:var(--accent);color:var(--text);}
 .ctab.act,.stab.act{background:var(--accent2);color:#fff;border-color:var(--accent2);}
-.subpanel{display:none;} .subpanel.active{display:block;}
+.subpanel{display:none;} .subpanel.active{display:block;animation:fadeUp .15s ease;}
 
-.sensor-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:10px;}
-.scard{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;border-left:4px solid var(--border);}
+.sensor-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:9px;}
+.scard{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;border-left:3px solid var(--border2);}
 .scard.ok{border-left-color:var(--ok);}
 .scard.warn{border-left-color:var(--warn);}
 .scard.err{border-left-color:var(--err);}
 .scard.info{border-left-color:var(--accent);}
 .sc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
-.sc-name{font-weight:800;font-size:13px;line-height:1.25;}
-.sc-val{font-size:18px;font-weight:900;font-family:var(--mono);letter-spacing:-.2px;font-variant-numeric:tabular-nums;}
-.sc-val.txt{font-family:var(--sans);font-size:14.5px;font-weight:800;}
-.sc-desc{font-size:11.8px;color:var(--dim);line-height:1.38;}
+.sc-name{font-weight:700;font-size:12.8px;line-height:1.25;}
+.sc-val{font-size:17.5px;font-weight:800;font-family:var(--mono);letter-spacing:-.25px;font-variant-numeric:tabular-nums;}
+.sc-val.txt{font-family:var(--sans);font-size:14px;font-weight:700;}
+.sc-desc{font-size:11.5px;color:var(--dim);line-height:1.38;}
 .sc-tech{display:none;font-size:10.5px;font-family:var(--mono);color:var(--muted);padding-top:4px;border-top:1px dashed var(--border);margin-top:2px;}
 body.pro-mode .sc-tech{display:block;}
-.rbar{width:100%;height:5px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:2px;}
+.rbar{width:100%;height:4px;background:var(--card3);border-radius:99px;overflow:hidden;margin-top:2px;}
 .rbar>div{height:100%;background:var(--ok);border-radius:99px;}
 
 /* SAFETY WATCHDOGS */
-.wd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:8px;}
-.wd{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-left:4px solid var(--ok);}
-.wd.warn{border-left-color:var(--warn);} .wd.err{border-left-color:var(--err);} .wd.info{border-left-color:var(--accent);} .wd.na{border-left-color:var(--border);}
-.wd-t{font-weight:800;font-size:13px;}
-.wd-d{font-size:11.8px;color:var(--dim);margin-top:2px;}
+.wd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:8px;}
+.wd{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-left:3px solid var(--ok);}
+.wd.warn{border-left-color:var(--warn);} .wd.err{border-left-color:var(--err);} .wd.info{border-left-color:var(--accent);} .wd.na{border-left-color:var(--border2);}
+.wd-t{font-weight:700;font-size:12.8px;}
+.wd-d{font-size:11.5px;color:var(--dim);margin-top:2px;}
 
 /* TABLES & LOGS */
 .tbl-wrap{overflow-x:auto;max-height:60vh;overflow-y:auto;border:1px solid var(--border);border-radius:12px;}
-table{width:100%;border-collapse:collapse;font-size:12px;}
-th{position:sticky;top:0;background:var(--card2);color:var(--accent);text-align:left;padding:8px;font-size:11px;border-bottom:1px solid var(--border);z-index:2;}
-td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+table,table.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+table.tbl{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+th{position:sticky;top:0;background:var(--card2);color:var(--accent);text-align:left;padding:8px 9px;font-size:11px;font-weight:700;border-bottom:1px solid var(--border2);z-index:2;white-space:nowrap;}
+td{padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;}
-.logbox{background:#060a12;color:#cbd5e1;border:1px solid var(--border);border-radius:12px;padding:10px;height:280px;overflow-y:auto;font-family:var(--mono);font-size:11px;white-space:pre-wrap;word-break:break-all;}
+.logbox{background:#050810;color:#cbd5e1;border:1px solid var(--border);border-radius:12px;padding:10px;height:280px;overflow-y:auto;font-family:var(--mono);font-size:11px;white-space:pre-wrap;word-break:break-all;}
 .l-rx{color:#34d399;} .l-err{color:#f87171;} .l-sys{color:#fbbf24;} .l-info{color:#38bdf8;}
 
-.banner{border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;border:1px solid var(--border);background:var(--info-bg);color:var(--text);}
-.banner.warn{background:var(--warn-bg);border-color:rgba(245,158,11,.45);}
-.banner.ok{background:var(--ok-bg);border-color:rgba(16,185,129,.45);}
-.banner.err{background:var(--err-bg);border-color:rgba(239,68,68,.55);}
+.banner{border-radius:12px;padding:10px 12px;font-size:12.2px;margin-bottom:12px;border:1px solid var(--info-bd);background:var(--info-bg);color:var(--text);line-height:1.42;}
+.banner.warn{background:var(--warn-bg);border-color:var(--warn-bd);}
+.banner.ok{background:var(--ok-bg);border-color:var(--ok-bd);}
+.banner.err{background:var(--err-bg);border-color:var(--err-bd);}
 
 .hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;flex-wrap:wrap;}
 .hist-note{font-size:11.5px;color:var(--accent);margin-top:2px;}
 .diff-chg{background:var(--warn-bg);}
 
 /* SPARKLINES & KPIs */
-.spark-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px;}
+.spark-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px;}
 @media(max-width:600px){.spark-grid{grid-template-columns:1fr;}}
 .spark-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:9px 11px;}
-.spark-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11.5px;color:var(--dim);margin-bottom:4px;flex-wrap:wrap;}
-.spark-head strong{font-family:var(--mono);font-size:14px;color:var(--text);}
+.spark-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11.3px;color:var(--dim);margin-bottom:4px;flex-wrap:wrap;}
+.spark-head strong{font-family:var(--mono);font-size:13.5px;color:var(--text);}
 .spark-minmax{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between;}
 .spark-svg{width:100%;height:54px;display:block;overflow:visible;}
-.kpi-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
-.kpi-chip{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:5px 9px;font-size:11.5px;display:flex;align-items:center;gap:5px;}
+.kpi-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border2);}
+.kpi-chip{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:4px 8px;font-size:11px;display:inline-flex;align-items:center;gap:4px;}
 .kpi-chip strong{font-family:var(--mono);}
-.live-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:8px;}
-.live-tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:6px 9px;}
-.live-tile span{display:block;font-size:10.5px;color:var(--dim);}
-.live-tile strong{font-family:var(--mono);font-size:14px;}
+.live-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;margin-top:8px;}
+.live-tile{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 9px;}
+.live-tile span{display:block;font-size:10.3px;color:var(--muted);}
+.live-tile strong{font-family:var(--mono);font-size:13.5px;}
 
-.p-badge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:800;font-family:var(--mono);}
+.p-badge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;font-family:var(--mono);}
 .p-badge.P0{background:var(--err-bg);color:var(--err);}
 .p-badge.P1{background:var(--warn-bg);color:var(--warn);}
 .p-badge.P2{background:var(--info-bg);color:var(--info);}
 .p-badge.P3{background:var(--card);color:var(--dim);border:1px solid var(--border);}
 .p-badge.WL{background:var(--teal-bg);color:var(--teal);}
-.p-badge.TAG{background:rgba(56,189,248,.22);color:var(--accent);border:1px solid rgba(56,189,248,.4);}
+.p-badge.TAG{background:var(--accent-bg);color:var(--accent);border:1px solid var(--info-bd);}
 
-.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;}
-.wl-card{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:8px 10px;font-size:11.5px;border-left:3px solid var(--border);}
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}
+.wl-card{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:8px 10px;font-size:11.5px;border-left:3px solid var(--border2);}
 .wl-card.moved{border-left-color:var(--ok);}
 .mon-stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
-.tag-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border2);}
 .cap-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:11px;}
 .status-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
 
 /* TESTING MODULES */
-.test-summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;}
-.test-row{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;border-left:4px solid var(--border);}
+.test-summary{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0;}
+.test-row{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;border-left:3px solid var(--border2);}
 .test-row.pass{border-left-color:var(--ok);}
 .test-row.fail{border-left-color:var(--err);background:var(--err-bg);}
 .test-row-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
 .test-name{font-weight:700;font-size:12.5px;}
 .test-meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);}
 .test-detail{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:4px;word-break:break-word;}
-.fault-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:8px;}
+.fault-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;margin-top:8px;}
 .fault-toggle{display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer;}
-.fault-toggle.active{border-color:var(--warn);background:var(--warn-bg);}
-.decode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:8px;}
+.fault-toggle.active{border-color:var(--warn-bd);background:var(--warn-bg);}
+.decode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px;margin-top:8px;}
 .decode-cell{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 9px;}
-.decode-cell span{display:block;font-size:10.5px;color:var(--dim);}
+.decode-cell span{display:block;font-size:10.5px;color:var(--muted);}
 .decode-cell strong{font-family:var(--mono);font-size:13px;}
 .bit-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
 .bit-box{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:3px 7px;text-align:center;font-family:var(--mono);font-size:10.5px;min-width:30px;}
-.bit-box.on{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:800;}
+.bit-box.on{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok);font-weight:700;}
 
-/* BOTTOM NAV (6 TABS) */
-.bnav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--bg);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(7,1fr);padding:5px 2px env(safe-area-inset-bottom,6px);}
-.bnav button{border:none;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;font-size:10px;font-weight:700;border-radius:10px;cursor:pointer;white-space:nowrap;}
-.bnav button.act{color:var(--accent);background:var(--info-bg);}
-.bnav .ico{font-size:16px;line-height:1;}
-@media(max-width:380px){.bnav button{font-size:9px;}.bnav .ico{font-size:15px;}}
+/* COMMERCIAL FEATURES: SESSION RECORDER, MAINTENANCE, GARAGE, ONBOARDING, CALC, CERT */
+.sess-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;margin:9px 0 6px;}
+.maint-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--ok);margin-bottom:7px;flex-wrap:wrap;}
+.maint-item.due{border-left-color:var(--warn);}
+.maint-item.overdue{border-left-color:var(--err);}
+.ob-progress{display:flex;gap:5px;margin-bottom:12px;}
+.ob-dot{flex:1;height:4px;border-radius:99px;background:var(--card3);transition:background .25s;}
+.ob-dot.done{background:var(--ok);}
+.ob-dot.act{background:var(--accent);}
+.ob-step{display:none;}
+.ob-step.active{display:block;animation:fadeUp .2s ease;}
+.ob-model-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:220px;overflow-y:auto;padding-right:2px;margin:8px 0;}
+@media(max-width:340px){.ob-model-grid{grid-template-columns:1fr;}}
+.ob-mcard{border:1px solid var(--border2);background:var(--card2);border-radius:11px;padding:7px 9px;text-align:left;cursor:pointer;color:var(--text);transition:border-color .15s,background .15s;}
+.ob-mcard:hover{border-color:var(--accent);}
+.ob-mcard.sel{border-color:var(--accent);background:var(--accent-bg);}
+.ob-choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:8px 0;}
+@media(max-width:340px){.ob-choice-grid{grid-template-columns:1fr;}}
+.ob-choice{border:1px solid var(--border2);background:var(--card2);border-radius:11px;padding:9px;cursor:pointer;text-align:left;color:var(--text);transition:border-color .15s,background .15s;}
+.ob-choice:hover{border-color:var(--accent);}
+.ob-choice.sel{border-color:var(--accent);background:var(--accent-bg);}
+.ob-choice strong{display:block;font-size:12.4px;}
+.ob-choice span{display:block;font-size:10.8px;color:var(--dim);margin-top:2px;}
+.field-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;}
+.field-grid>*{min-width:0;}
+@media(max-width:360px){.field-grid{grid-template-columns:1fr;}}
+.field-lbl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--dim);font-weight:600;min-width:0;}
+.field-lbl input,.field-lbl select{width:100%;min-width:0;}
+.cert-sheet{border:1px solid var(--border2);border-radius:14px;padding:12px;background:var(--card2);}
+.cert-grade{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;font-family:var(--mono);background:var(--ok-bg);color:var(--ok);border:1.5px solid var(--ok-bd);flex-shrink:0;}
+.cert-grade.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd);}
+.cert-grade.err{background:var(--err-bg);color:var(--err);border-color:var(--err-bd);}
+.cert-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:9px 0;}
+.cert-cell{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:7px 9px;}
+.cert-cell span{display:block;font-size:10px;color:var(--muted);}
+.cert-cell strong{font-family:var(--mono);font-size:13px;}
+#ccRangeGrid{grid-template-columns:repeat(2,1fr);}
+.cmd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid var(--border);background:var(--card2);border-radius:10px;color:var(--text);cursor:pointer;text-align:left;width:100%;font-family:inherit;font-size:12.5px;}
+.cmd-item:hover{border-color:var(--accent);background:var(--accent-bg);}
+.garage-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border:1px solid var(--border);background:var(--card2);border-radius:11px;}
+.garage-item.act{border-color:var(--accent);background:var(--accent-bg);}
+
+/* BOTTOM NAV (MOBILE) & LEFT RAIL (DESKTOP >= 960px) */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(7,1fr);padding:5px 4px env(safe-area-inset-bottom,6px);gap:2px;}
+.bnav button{border:none;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;font-size:9.8px;font-weight:600;font-family:inherit;border-radius:10px;cursor:pointer;white-space:nowrap;transition:color .15s,background .15s;}
+.bnav button:hover{color:var(--text);}
+.bnav button.act{color:var(--accent);background:var(--accent-bg);}
+.bnav .ico{display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+@media(max-width:380px){.bnav button{font-size:9px;padding:5px 1px;}.bnav svg.ico-svg{width:17px;height:17px;}}
+@media(min-width:960px){
+  :root{--rail-w:84px;}
+  body{padding-bottom:24px;padding-left:var(--rail-w);}
+  .bnav{top:0;bottom:0;left:0;right:auto;width:var(--rail-w);display:flex;flex-direction:column;justify-content:flex-start;padding:14px 8px;gap:6px;border-top:none;border-right:1px solid var(--border);}
+  .bnav button{padding:11px 6px;font-size:10.5px;border-radius:12px;}
+}
 
 /* PRINTABLE COMMERCIAL HEALTH CERTIFICATE */
 @media print{
   .hdr,.bnav,#connCard,#scanCard,#httpsWarn,.no-print,#tabMon,#tabDtc,#tabAll,#tabHist,#tabTests,#tabTech{display:none!important;}
-  body{background:#fff;color:#000;padding:0;}
+  body{background:#fff;color:#000;padding:0!important;}
   .panel{display:none!important;}
   #tabHome{display:block!important;}
   .card{box-shadow:none;border:1px solid #cbd5e1;break-inside:avoid;}
   .scard,.cell-map-box{break-inside:avoid;border:1px solid #cbd5e1;}
 }
-/* NATIVE ANDROID BT PICKER MODAL & TOAST */
-.modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;}
-.modal-backdrop.open{display:flex;}
-.modal-card{width:100%;max-width:440px;max-height:82vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow);}
+
+/* MODALS (BOTTOM SHEET ON MOBILE, CENTERED CARD ON DESKTOP) & TOAST */
+.modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(2,6,23,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-backdrop.open{display:flex;animation:fadeUp .16s ease;}
+.modal-card{width:100%;max-width:460px;max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);}
+.modal-card.wide{max-width:540px;}
+@media(max-width:580px){
+  .modal-backdrop{align-items:flex-end;padding:0;}
+  .modal-card,.insp-sheet{border-radius:22px 22px 0 0!important;max-height:90vh;max-width:100%!important;border-bottom:none;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
+}
 .modal-list{overflow-y:auto;margin:10px 0;display:flex;flex-direction:column;gap:7px;max-height:50vh;}
 .dev-item{border:1px solid var(--border);background:var(--card2);border-radius:11px;padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;color:var(--text);transition:border-color .15s;}
 .dev-item:hover,.dev-item:active{border-color:var(--accent);}
-.dev-item.obd{border-color:rgba(16,185,129,.5);background:var(--ok-bg);}
-.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:140;background:var(--card2);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;}
+.dev-item.obd{border-color:var(--ok-bd);background:var(--ok-bg);}
+.toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:160;background:var(--card3);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;}
 .toast.show{opacity:1;}
-/* LIVE SENSOR INSPECTOR (v4.5.2) */
+@media(min-width:960px){.toast{bottom:24px;}}
+
+/* LIVE SENSOR INSPECTOR */
 .scard.tappable{cursor:pointer;transition:transform .08s,border-color .15s,box-shadow .15s;}
-.scard.tappable:hover,.scard.tappable:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px rgba(56,189,248,.22);outline:none;}
+.scard.tappable:hover,.scard.tappable:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring);outline:none;}
 .scard.tappable:active{transform:scale(.99);}
-.tap-hint{font-size:9.5px;color:var(--accent);font-weight:700;opacity:.85;white-space:nowrap;}
+.tap-hint{font-size:9.5px;color:var(--accent);font-weight:600;opacity:.85;white-space:nowrap;}
 tr.tappable-row{cursor:pointer;transition:background .12s;}
 tr.tappable-row:hover{background:var(--info-bg);}
 .legend-btn{appearance:none;background:transparent;border:1px solid transparent;border-radius:999px;color:var(--dim);font:inherit;font-size:11px;padding:2px 7px;cursor:pointer;}
 .legend-btn:hover{border-color:var(--accent);color:var(--text);background:var(--info-bg);}
-.insp-sheet{width:100%;max-width:540px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;}
+.insp-sheet{width:100%;max-width:540px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;}
 .insp-hero{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;}
 .insp-val-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-.insp-val{font-size:30px;font-weight:900;font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1.1;}
+.insp-val{font-size:30px;font-weight:800;font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1.1;}
 .insp-val.txt{font-size:20px;font-family:var(--sans);}
 .insp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
 @media(max-width:440px){.insp-stats{grid-template-columns:repeat(2,1fr);}}
 .insp-stat{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:6px 8px;}
-.insp-stat-l{font-size:10px;color:var(--dim);}
-.insp-stat-v{font-size:12.5px;font-weight:800;font-family:var(--mono);}
+.insp-stat-l{font-size:10px;color:var(--muted);}
+.insp-stat-v{font-size:12.5px;font-weight:700;font-family:var(--mono);}
 .insp-comp{display:flex;gap:6px;flex-wrap:wrap;}
-.insp-sec{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;}
-.insp-sec h4{margin:0 0 5px;font-size:11.5px;text-transform:uppercase;letter-spacing:.35px;color:var(--accent);}
+.insp-sec{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.3px;line-height:1.5;}
+.insp-sec h4{margin:0 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--accent);}
 .insp-sec ul{margin:4px 0 0 18px;padding:0;}
 .insp-sec li{margin-bottom:3px;}
-.insp-tech summary{cursor:pointer;font-size:11.5px;font-weight:800;color:var(--dim);user-select:none;}
+.insp-tech summary{cursor:pointer;font-size:11.5px;font-weight:700;color:var(--dim);user-select:none;}
 .insp-tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px;font-size:11px;font-family:var(--mono);}
 @media(max-width:440px){.insp-tech-grid{grid-template-columns:1fr;}}
 .insp-tech-k{color:var(--muted);}
-/* v4.6.0 DTC SCANNER, THERMAL COMPARISON & READ-ONLY TERMINAL */
+
+/* DTC SCANNER, THERMAL COMPARISON & TERMINAL */
 .dtc-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
-.dtc-card{background:var(--card2);border:1px solid var(--border);border-left:4px solid var(--muted);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;}
-.dtc-card.active-fault{border-left-color:var(--err);background:rgba(239,68,68,.08);}
-.dtc-card.hist-fault{border-left-color:var(--warn);background:rgba(245,158,11,.07);}
-.dtc-code{font-family:var(--mono);font-weight:900;font-size:13.5px;}
+.dtc-card{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--muted);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;}
+.dtc-card.active-fault{border-left-color:var(--err);background:var(--err-bg);}
+.dtc-card.hist-fault{border-left-color:var(--warn);background:var(--warn-bg);}
+.dtc-code{font-family:var(--mono);font-weight:800;font-size:13.5px;}
 .thermal-bars{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;}
 @media(max-width:560px){.thermal-bars{grid-template-columns:1fr;}}
-.term-out{background:#050914;color:#cbd5e1;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:11.5px;max-height:190px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;}
-/* v4.7.0 EXPERT MODE */
+.term-out{background:#050810;color:#cbd5e1;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:11.5px;max-height:190px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;}
+
+/* EXPERT MODE */
 .act-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;}
 @media(max-width:560px){.act-grid{grid-template-columns:1fr;}}
 .act-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;}
-.act-card.held{border-color:var(--warn);background:var(--warn-bg);}
+.act-card.held{border-color:var(--warn-bd);background:var(--warn-bg);}
 .stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;}
 @media(max-width:560px){.stepper{grid-template-columns:1fr 1fr;}}
 .srow{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:6px 8px;font-size:11px;}
 .srow.active{border-color:var(--accent);background:var(--info-bg);}
-.srow.done{border-color:var(--ok);background:var(--ok-bg);}
-.srow.fail{border-color:var(--err);background:var(--err-bg);}
+.srow.done{border-color:var(--ok-bd);background:var(--ok-bg);}
+.srow.fail{border-color:var(--err-bd);background:var(--err-bg);}
 .srow .sdet{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:2px;}
-button.pill{appearance:none;font-family:inherit;cursor:pointer;}
-button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err);}
 </style>
 </head>
 <body>
 
 <header class="hdr">
-  <div class="hdr-row">
-    <div class="brand">
-      <div class="logo">⚡</div>
-      <div>
-        <h1 class="b-title">Punch.ev Care Pro <span style="font-size:11px;font-weight:700;color:var(--accent);">v4.9.0</span></h1>
-        <div id="brandSub" class="b-sub">2024 Empowered+ LR · 35 kWh LFP · Diagnostics &amp; Testing Suite</div>
+  <div class="hdr-inner">
+    <div class="hdr-row">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg class="ico-svg lg" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="brand-txt">
+          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.0</span></h1>
+          <div id="brandSub" class="b-sub" title="Tap to switch vehicle or run setup">Punch.ev LR · 35 kWh LFP · acti.ev · Verified</div>
+        </div>
+      </div>
+      <div class="hdr-top-btns">
+        <button id="btnCmdPalette" type="button" class="icon-btn" title="Quick Search & Actions (Ctrl+K)" aria-label="Open quick search">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button id="btnOpenGarage" type="button" class="icon-btn" title="Vehicle Garage & Setup" aria-label="Open vehicle garage">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1z"/></svg>
+        </button>
+        <button id="btnTheme" type="button" class="icon-btn" title="Switch Light/Dark Theme" aria-label="Switch Light or Dark Theme">☀️</button>
       </div>
     </div>
-    <div class="hdr-actions">
-      <div class="seg" title="Switch between Everyday Language and Technical DID/Hex view">
-        <button id="btnSimple" class="act">Simple</button>
-        <button id="btnPro">Pro Tech</button>
-      </div>
+    <div class="hdr-strip">
       <span id="connPill" class="pill"><span id="connDot" class="dot"></span><span id="connTxt">Not Connected</span></span>
-      <button id="btnExpertToggle" class="pill clickable ok" title="Unlock Expert Mode (0x2F, 0x14, 0x31, Raw Terminal)">🔒 Read-Only</button>
+      <div class="seg" title="Switch between Everyday Language and Technical DID/Hex view">
+        <button id="btnSimple" type="button" class="act">Simple</button>
+        <button id="btnPro" type="button">Pro</button>
+      </div>
+      <button id="btnExpertToggle" type="button" class="pill clickable ok" title="Unlock Expert Mode (0x2F, 0x14, 0x31, Raw Terminal)">🔒 Read-Only</button>
       <span id="atrvPill" class="pill">12V: --</span>
-      <button id="btnTheme" class="icon-btn" title="Switch Light/Dark Theme" aria-label="Switch Light or Dark Theme">☀️</button>
+      <button id="btnHdrSetup" type="button" class="pill clickable info" title="Open First-Time Setup Wizard" style="display:none;">Setup</button>
     </div>
   </div>
-  <div id="expertBar" class="banner err no-print" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px auto 0;max-width:1080px;padding:6px 10px;font-size:11.8px;">
+  <div id="expertBar" class="banner err no-print" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px auto 0;max-width:1120px;padding:6px 10px;font-size:11.8px;">
     <span>⚠️ <strong>EXPERT MODE ARMED</strong> — <code>0x2F</code>/<code>0x14</code>/<code>0x31</code>/Raw unlocked · <span id="heldCountTxt" class="mono">0 held</span></span>
     <button id="btnEstop" class="btn xs err">🛑 EMERGENCY RELEASE ALL (2F..00 + 1001)</button>
   </div>
@@ -399,24 +526,35 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
   <section id="tabHome" class="panel active">
     <div id="connCard" class="card">
       <div class="chead">
-        <h2 class="ctitle">1. Connect Your Car (Classic BT / BLE OBD2)</h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <span id="auxGuardPill" class="pill ok">🔋 Aux Guard: Pause &lt;12.4V · Stop ≤12.3V</span>
-          <span class="pill ok">🛡️ Read-Only Safe</span>
+        <h2 class="ctitle">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="M8 12h8M12 8v8"/></svg>
+          Connect Vehicle
+        </h2>
+        <div class="card-badges">
+          <span id="auxGuardPill" class="pill ok">Aux Guard: 12.4V / 12.3V</span>
+          <span class="pill ok">Read-Only Safe</span>
         </div>
       </div>
       <div class="ev-model-bar no-print">
-        <label for="evModelSel" style="font-size:12px;font-weight:800;white-space:nowrap;">🚗 Tata.ev Model:</label>
+        <label for="evModelSel" style="font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap;">Model:</label>
         <select id="evModelSel" aria-label="Select Tata electric vehicle model"></select>
-        <span id="evModelStatusPill" class="pill ok">✅ Real-Car Verified</span>
-        <button id="btnEvCalJump" type="button" class="btn xs">📋 Calibrate</button>
+        <span id="evModelStatusPill" class="pill ok">Verified</span>
+        <button id="btnEvCalJump" type="button" class="btn xs">Calibrate</button>
       </div>
-      <div id="evModelNote" class="ev-model-note" style="margin:-4px 0 8px;"></div>
-      <div class="btn-row">
-        <button id="btnSerial" class="btn ok">⚡ Classic BT (vLinker MC-Android)</button>
-        <button id="btnBle" class="btn primary">🔵 BLE (vLinker MC-IOS)</button>
-        <button id="btnSim" class="btn sm">🧪 Try Demo Car</button>
-        <select id="simPreset" style="font-size:12px;padding:6px 8px;" aria-label="Demo Car Preset">
+      <div id="evModelNote" class="ev-model-note"></div>
+      <div class="conn-grid">
+        <button id="btnSerial" type="button" class="btn ok">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
+          Classic BT (vLinker Android)
+        </button>
+        <button id="btnBle" type="button" class="btn primary">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M12 7v10M8.5 10.5 15.5 15M8.5 13.5 15.5 9"/></svg>
+          BLE (vLinker iOS / Generic)
+        </button>
+      </div>
+      <div class="demo-bar no-print">
+        <button id="btnSim" type="button" class="btn sm">Try Demo Car</button>
+        <select id="simPreset" aria-label="Demo Car Preset">
           <option value="ready">Demo: Healthy Ready Drive</option>
           <option value="ac100">Demo: 3.3 kW Home AC Full Charge</option>
           <option value="dcfc">Demo: 50 kW Highway DC Fast Charge</option>
@@ -424,49 +562,53 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
           <option value="lowsoc">Demo: Low Battery Reserve (11% SoC)</option>
           <option value="defect">Demo: Low 12V &amp; Cell Imbalance Warning</option>
         </select>
-        <button id="btnDisc" class="btn err sm" disabled>Disconnect</button>
+        <button id="btnDisc" type="button" class="btn err sm" disabled>Disconnect</button>
       </div>
-      <div id="connTip" style="font-size:11.8px;color:var(--dim);margin-top:8px;">
-        💡 <strong>Best speed &amp; stability:</strong> Pair <strong>vLinker MC-Android</strong> once in Android Bluetooth Settings, keep BT ON before opening Chrome (138+), and tap <strong>Classic BT</strong>. On iOS/older browsers use <strong>BLE (vLinker MC-IOS)</strong>. Keep the car in green <strong>READY</strong> mode (or charging) so the 12V battery stays above <strong>12.4 V</strong>.
+      <div id="connTip" style="font-size:11.3px;color:var(--dim);margin-top:8px;line-height:1.4;">
+        Pair <strong>vLinker MC-Android</strong> once in Android Bluetooth Settings, keep BT ON, and tap <strong>Classic BT</strong>. Keep car in green <strong>READY</strong> mode (or charging) so 12V stays above <strong>12.4 V</strong>.
       </div>
       <div id="capRow" class="cap-row"></div>
     </div>
 
     <div id="scanCard" class="card">
       <div class="chead">
-        <h2 class="ctitle">2. Take a Clean Snapshot</h2>
+        <h2 class="ctitle">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          Diagnostic Snapshot
+        </h2>
         <span id="snapPill" class="pill">Ready</span>
       </div>
 
       <div class="mode-grid">
         <div class="mcard sel" data-mode="everyday">
-          <div class="mcard-top"><span class="mcard-t">⚡ Everyday Health Check</span><span class="pill ok">Recommended</span></div>
-          <div class="mcard-d"><strong>~5–8 sec</strong> · 54 proven working sensors → 87 plain-English readings. Battery health, cell balance, cooling, 12V, doors &amp; lights with near-zero errors.</div>
+          <div class="mcard-top"><span class="mcard-t">Everyday Health</span><span class="pill ok">Fast</span></div>
+          <div class="mcard-d"><strong>~5–8 s</strong> · 54 proven sensors → 87 plain-English readings. Battery, cell balance, cooling, 12V, doors &amp; lights.</div>
         </div>
         <div class="mcard" data-mode="deep">
-          <div class="mcard-top"><span class="mcard-t">🔋 Deep EV &amp; Charging Scan</span><span class="pill info">Detailed</span></div>
-          <div class="mcard-d"><strong>~12–18 sec</strong> · 142 curated sensors → 180 readings. Adds drive/regen modes, brake vacuum, parking brake, wall-plug pin heat, fast-charge &amp; smart-pinged MCU/OBC/PEPS.</div>
+          <div class="mcard-top"><span class="mcard-t">Deep EV &amp; Charge</span><span class="pill info">Detailed</span></div>
+          <div class="mcard-d"><strong>~12–18 s</strong> · 142 curated sensors → 180 readings. Adds drive/regen, brake vacuum, plug heat &amp; MCU/OBC/PEPS.</div>
         </div>
         <div class="mcard" data-mode="lab">
-          <div class="mcard-top"><span class="mcard-t">🔬 Full Car Discovery Lab</span><span class="pill">Engineer</span></div>
-          <div class="mcard-d"><strong>Auto-Learns Car</strong> · Probes all awake ECUs (734 Punch.ev signals), skips sleeping modules cleanly, and permanently learns which sensors your trim supports.</div>
+          <div class="mcard-top"><span class="mcard-t">Full Discovery Lab</span><span class="pill">Engineer</span></div>
+          <div class="mcard-d"><strong>Auto-Learns</strong> · Probes all awake ECUs (734 signals), skips sleepers &amp; remembers trim support permanently.</div>
         </div>
       </div>
 
       <div class="btn-row" style="margin-top:8px;">
-        <button id="btnRun" class="btn ok" style="flex:1;min-width:210px;" disabled>📸 Scan Car Now</button>
-        <button id="btnStop" class="btn err" disabled>⏹ Stop</button>
-        <button id="btnPrint" class="btn sm" disabled>🖨️ Print / Save PDF</button>
-        <button id="btnCopy" class="btn sm" disabled>📋 Copy Plain Report</button>
-        <button id="btnJson" class="btn sm" disabled>⬇ JSON</button>
-        <button id="btnCsv" class="btn sm" disabled>⬇ CSV</button>
+        <button id="btnRun" type="button" class="btn ok" style="flex:1;min-width:190px;" disabled>Scan Car Now</button>
+        <button id="btnStop" type="button" class="btn err sm" disabled>Stop</button>
+        <button id="btnOpenCert" type="button" class="btn sm primary" disabled>Certificate</button>
+        <button id="btnPrint" type="button" class="btn sm" disabled>Print / PDF</button>
+        <button id="btnCopy" type="button" class="btn sm" disabled>Copy</button>
+        <button id="btnJson" type="button" class="btn sm" disabled>JSON</button>
+        <button id="btnCsv" type="button" class="btn sm" disabled>CSV</button>
       </div>
 
       <div id="ecuStatusRow" class="ecu-row" style="margin-top:10px;"></div>
 
       <div class="prog-box">
         <div class="prog-meta">
-          <strong id="progMsg">Connect your adapter (or click "Try Demo Car") to begin.</strong>
+          <strong id="progMsg">Connect your adapter (or tap "Try Demo Car") to begin.</strong>
           <span id="progEta" class="mono">ETA: --</span>
         </div>
         <div class="prog-bar-bg"><div id="progBar" class="prog-bar"></div></div>
@@ -480,7 +622,10 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
     <!-- HERO HEALTH SCORE REPORT -->
     <div class="card">
       <div class="chead">
-        <h2 class="ctitle">Vehicle Health Summary</h2>
+        <h2 class="ctitle">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Vehicle Health Summary
+        </h2>
         <span id="verdictPill" class="pill">Waiting for Scan</span>
       </div>
       <div class="hero">
@@ -495,27 +640,43 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
           </div>
         </div>
         <div style="width:100%;">
-          <h3 id="heroHead" class="hero-headline">Ready to inspect your Tata Punch.ev</h3>
-          <p id="heroDesc" class="hero-desc">Tap <strong>Connect to Car</strong> (or <strong>Try Demo Car</strong>) and hit <strong>Scan Car Now</strong>. Every reading will be translated into simple everyday language with clear explanations.</p>
+          <h3 id="heroHead" class="hero-headline">Ready to inspect your EV</h3>
+          <p id="heroDesc" class="hero-desc">Tap <strong>Classic BT</strong>, <strong>BLE</strong>, or <strong>Try Demo Car</strong> and run a scan. Every reading is translated into clear, plain-English diagnostics.</p>
           <div id="heroStats" class="hero-stats"></div>
+          <div id="socWarrantyBox" class="soc-meter">
+            <div class="soc-meter-top">
+              <strong id="socMeterLbl">Battery SoC: --</strong>
+              <span id="warrantyMeterLbl" class="mono">Warranty floor: 70%</span>
+            </div>
+            <div class="soc-track"><div id="socFill" class="soc-fill" style="width:0%;"></div></div>
+            <div class="warranty-bar" title="Battery SoH vs 70% Tata warranty floor">
+              <div id="warrantyFill" class="warranty-fill" style="width:0%;"></div>
+              <div class="warranty-mark"></div>
+            </div>
+          </div>
           <div class="pref-inline no-print">
-            <label>Efficiency:
+            <label>Eff:
               <select id="effPreset" aria-label="Efficiency preset">
-                <option value="105">City Eco (105 Wh/km)</option>
-                <option value="122" selected>Balanced (122 Wh/km)</option>
-                <option value="145">Highway A/C (145 Wh/km)</option>
+                <option value="105">City Eco (105)</option>
+                <option value="122" selected>Balanced (122)</option>
+                <option value="145">Highway A/C (145)</option>
                 <option value="custom">Custom</option>
               </select>
             </label>
             <input id="whPerKmInput" type="number" min="70" max="260" step="1" value="122" aria-label="Wh per km" /> Wh/km
-            <label>Power Tariff: ₹<input id="tariffInput" type="number" min="0" max="40" step="0.5" value="8" aria-label="Tariff per kWh" />/kWh</label>
+            <label>Tariff: <span id="currSymInline">₹</span><input id="tariffInput" type="number" min="0" max="100" step="0.5" value="8" aria-label="Tariff per kWh" />/kWh</label>
             <span id="costSummary" class="mono"></span>
+          </div>
+          <div class="quick-tools no-print">
+            <button id="btnOpenChargeCalc" type="button" class="btn xs">Charge &amp; Trip Calc</button>
+            <button id="btnQuickGarage" type="button" class="btn xs">Garage</button>
+            <button id="btnQuickSetup" type="button" class="btn xs">Setup Wizard</button>
           </div>
           <div id="kpiStrip" class="kpi-strip"></div>
         </div>
       </div>
 
-      <!-- 102-CELL VISUAL PACK BALANCE MAP -->
+      <!-- CELL VISUAL PACK BALANCE MAP -->
       <div id="cellMapBox" class="cell-map-box" style="display:none;">
         <div class="cell-map-head">
           <strong id="cellMapTitle">102-Cell LFP Pack Balance Map</strong>
@@ -524,6 +685,15 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
         <svg id="cellMapSvg" class="cell-map-svg" viewBox="0 0 600 78"></svg>
         <div class="cell-legend" id="cellMapLegend"></div>
       </div>
+    </div>
+
+    <!-- CUSTOM AI READ-ONLY READINGS (ONLY SHOWN WHEN CUSTOM DIDS EXIST) -->
+    <div class="card no-print" id="aiCustomReadingsCard" style="display:none;">
+      <div class="chead">
+        <h2 class="ctitle">Custom AI Read-Only DIDs</h2>
+        <span id="aiCustomReadingsPill" class="pill info">0 active</span>
+      </div>
+      <div id="aiCustomReadingsGrid" class="sensor-cards"></div>
     </div>
 
     <!-- 360° LIVE EXTERIOR CORRELATION VIEW (RHD INDIA) -->
@@ -658,6 +828,23 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
       <div id="monStats" class="mon-stats"></div>
       <div id="monBackoffRow" class="ecu-row" style="margin-top:6px;"></div>
       <div id="monLiveStrip" class="live-strip"></div>
+      <div id="monSessBox" class="prog-box" style="margin-top:8px;">
+        <div class="prog-meta">
+          <strong>Session Telemetry Recorder</strong>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button id="btnMonSaveSess" type="button" class="btn xs primary" disabled>Save Session</button>
+            <button id="btnMonResetSess" type="button" class="btn xs">Reset</button>
+          </div>
+        </div>
+        <div id="monSessStats" class="sess-summary">
+          <div class="live-tile"><span>Peak Power</span><strong>-- kW</strong></div>
+          <div class="live-tile"><span>Peak Regen</span><strong>-- kW</strong></div>
+          <div class="live-tile"><span>Max Speed</span><strong>--</strong></div>
+          <div class="live-tile"><span>Min 12V</span><strong>-- V</strong></div>
+          <div class="live-tile"><span>Max ΔV</span><strong>-- mV</strong></div>
+          <div class="live-tile"><span>Net Energy</span><strong>-- kWh</strong></div>
+        </div>
+      </div>
 
       <div class="prog-box" style="margin-top:8px;">
         <div class="prog-meta">
@@ -762,7 +949,7 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
         <button id="btnCalReset" class="btn sm">Reset</button>
       </div>
       <div id="calProgressMeta" style="font-size:11.5px;color:var(--dim);margin-bottom:6px;">0 steps captured. Connect Classic BT, BLE, or Demo Car to capture.</div>
-      <div id="calDiffWrap" style="display:none;overflow-x:auto;">
+      <div id="calDiffWrap" class="tbl-wrap" style="display:none;max-height:44vh;">
         <table class="tbl" style="font-size:11.5px;">
           <thead><tr><th>Register</th><th>Status</th><th>Raw Hex Across Steps</th><th>Current Decoded</th></tr></thead>
           <tbody id="calDiffTbody"></tbody>
@@ -881,12 +1068,35 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
 
     <div class="card">
       <div class="chead">
+        <h2 class="ctitle">EV Service &amp; Maintenance Reminders</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span id="maintOdoPill" class="pill">Odo: --</span>
+          <button id="btnMaintReset" type="button" class="btn xs">Reset Defaults</button>
+        </div>
+      </div>
+      <div id="maintList"></div>
+    </div>
+
+    <div class="card">
+      <div class="chead">
+        <h2 class="ctitle">Saved Drive &amp; Charge Sessions</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span id="sessCountPill" class="pill info">0 sessions</span>
+          <button id="btnClearSessions" type="button" class="btn xs err">Clear</button>
+        </div>
+      </div>
+      <div id="sessList"></div>
+    </div>
+
+    <div class="card">
+      <div class="chead">
         <h2 class="ctitle">Saved Health Reports (Up to 25)</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <input id="importFile" type="file" accept=".json,application/json" style="display:none;" />
-          <button id="btnImportJson" class="btn primary sm">📂 Import JSON / Backup</button>
-          <button id="btnExportAllHist" class="btn sm">⬇ Export All Backup</button>
-          <button id="btnClearHist" class="btn err sm">Clear All</button>
+          <button id="btnImportJson" type="button" class="btn primary sm">Import JSON / Backup</button>
+          <button id="btnExportAllHist" type="button" class="btn sm">Export Reports</button>
+          <button id="btnExportFullBackup" type="button" class="btn sm">Full App Backup</button>
+          <button id="btnClearHist" type="button" class="btn err sm">Clear All</button>
         </div>
       </div>
       <div id="histList"></div>
@@ -1118,6 +1328,52 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
   </section>
 
   <section id="tabTech" class="panel">
+    <div class="card" id="prefsSetupCard">
+      <div class="chead">
+        <h2 class="ctitle">Vehicle Garage, Units &amp; Setup</h2>
+        <div class="card-badges">
+          <button id="btnRunSetupWizard" type="button" class="btn xs primary">Run Setup Wizard</button>
+          <button id="btnTechGarage" type="button" class="btn xs">Manage Garage</button>
+        </div>
+      </div>
+      <div class="field-grid">
+        <label class="field-lbl">Vehicle Nickname (local only)
+          <input id="prefNickIn" type="text" maxlength="32" placeholder="e.g. Family Punch.ev LR" />
+        </label>
+        <label class="field-lbl">Currency Symbol
+          <select id="prefCurrSel" aria-label="Currency symbol">
+            <option value="₹">₹ INR (India)</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+          </select>
+        </label>
+        <label class="field-lbl">Distance &amp; Speed Units
+          <select id="prefDistSel" aria-label="Distance units">
+            <option value="km">Kilometers (km, km/h, Wh/km)</option>
+            <option value="mi">Miles (mi, mph)</option>
+          </select>
+        </label>
+        <label class="field-lbl">Temperature Units
+          <select id="prefTempSel" aria-label="Temperature units">
+            <option value="C">Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+          </select>
+        </label>
+        <label class="field-lbl">DC Fast Charge Rate (per kWh)
+          <input id="prefDcTariffIn" type="number" min="0" max="150" step="0.5" value="18" />
+        </label>
+        <label class="field-lbl">12V Aux Soft-Pause Warning (V)
+          <input id="prefAuxWarnIn" type="number" min="12.35" max="12.8" step="0.05" value="12.40" />
+        </label>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button id="btnPrefsSave" type="button" class="btn sm ok">Save Preferences</button>
+        <button id="btnTechFullBackup" type="button" class="btn sm">Full App Backup</button>
+        <button id="btnFactoryReset" type="button" class="btn xs err">Reset Setup &amp; Prefs</button>
+      </div>
+    </div>
+
     <div class="card" id="aiAssistCard">
       <div class="chead">
         <h2 class="ctitle">🤖 AI Assist Mode (PID/DID Tuner &amp; Debugger)</h2>
@@ -1289,14 +1545,215 @@ button.pill.err{background:var(--err-bg);color:var(--err);border-color:var(--err
 </main>
 
 <nav class="bnav" aria-label="Primary navigation">
-  <button class="act" data-tab="tabHome"><span class="ico">🩺</span>Health</button>
-  <button data-tab="tabMon"><span class="ico">📡</span>Monitor</button>
-  <button data-tab="tabDtc"><span class="ico">🚨</span>DTCs</button>
-  <button data-tab="tabAll"><span class="ico">📋</span>Sensors</button>
-  <button data-tab="tabHist"><span class="ico">🗂️</span>History</button>
-  <button data-tab="tabTests"><span class="ico">🧪</span>Tests</button>
-  <button data-tab="tabTech"><span class="ico">⚙️</span>Tech</button>
+  <button type="button" class="act" data-tab="tabHome"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>Health</button>
+  <button type="button" data-tab="tabMon"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></span>Monitor</button>
+  <button type="button" data-tab="tabDtc"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>DTCs</button>
+  <button type="button" data-tab="tabAll"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg></span>Sensors</button>
+  <button type="button" data-tab="tabHist"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>History</button>
+  <button type="button" data-tab="tabTests"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4.5 9a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 8V3"/></svg></span>Tests</button>
+  <button type="button" data-tab="tabTech"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Tech</button>
 </nav>
+
+<!-- FIRST-TIME USER CONFIGURATION WIZARD -->
+<div id="onboardModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="modal-card wide">
+    <div class="chead" style="margin-bottom:6px;">
+      <div>
+        <h3 id="obTitle" class="ctitle">Welcome to Punch.ev Care Pro</h3>
+        <div id="obStepSub" style="font-size:11.2px;color:var(--dim);">Step 1 of 5 · Quick offline setup</div>
+      </div>
+      <button id="btnObSkip" type="button" class="btn xs ghost">Skip</button>
+    </div>
+    <div class="ob-progress" id="obProgress">
+      <div class="ob-dot act"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div>
+    </div>
+
+    <div class="ob-step active" data-ob-step="0">
+      <div class="banner ok" style="margin-bottom:10px;">
+        <strong>100% Offline &amp; Read-Only Safe by Default.</strong> Zero cloud accounts, zero telemetry, zero <code>INTERNET</code> permission in the Android APK. Your vehicle data stays exclusively on this device.
+      </div>
+      <div style="font-size:12.6px;color:var(--dim);line-height:1.5;margin-bottom:12px;">
+        Configure your Tata.ev model, electricity tariff, preferred units, OBD2 adapter type, and safety alerts in under 30 seconds — or jump straight into the offline Demo Car.
+      </div>
+      <div class="cert-grid">
+        <div class="cert-cell"><span>Battery Physics</span><strong>12 Tata.ev Variants</strong></div>
+        <div class="cert-cell"><span>Fault Dictionary</span><strong>2,478+ OEM Codes</strong></div>
+        <div class="cert-cell"><span>Sensor Catalog</span><strong>879 Signals (P0–P3)</strong></div>
+        <div class="cert-cell"><span>Command Safety</span><strong>Hard-Blocked Writes</strong></div>
+      </div>
+    </div>
+
+    <div class="ob-step" data-ob-step="1">
+      <div style="font-size:12px;color:var(--dim);margin-bottom:4px;">Select your Tata.ev variant (adjusts kWh, range, cell count &amp; 360° body):</div>
+      <div id="obModelGrid" class="ob-model-grid"></div>
+      <div class="field-grid">
+        <label class="field-lbl">Vehicle Nickname (Optional)
+          <input id="obNickIn" type="text" maxlength="32" placeholder="e.g. My Punch.ev LR" />
+        </label>
+        <label class="field-lbl">Home Tariff &amp; Currency
+          <div style="display:flex;gap:5px;">
+            <select id="obCurrSel" style="width:74px;" aria-label="Setup currency">
+              <option value="₹">₹</option><option value="$">$</option><option value="€">€</option><option value="£">£</option>
+            </select>
+            <input id="obTariffIn" type="number" min="0" max="100" step="0.5" value="8" style="flex:1;" aria-label="Setup tariff" />
+          </div>
+        </label>
+        <label class="field-lbl">Driving Profile
+          <select id="obEffSel" aria-label="Setup driving efficiency">
+            <option value="105">City Eco (105 Wh/km)</option>
+            <option value="122" selected>Balanced (122 Wh/km)</option>
+            <option value="145">Highway A/C (145 Wh/km)</option>
+          </select>
+        </label>
+        <label class="field-lbl">Units
+          <div style="display:flex;gap:5px;">
+            <select id="obDistSel" style="flex:1;" aria-label="Setup distance unit"><option value="km">km / km/h</option><option value="mi">mi / mph</option></select>
+            <select id="obTempSel" style="width:72px;" aria-label="Setup temperature unit"><option value="C">°C</option><option value="F">°F</option></select>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="ob-step" data-ob-step="2">
+      <div style="font-size:12px;color:var(--dim);margin-bottom:6px;">How will you connect to your EV?</div>
+      <div class="ob-choice-grid" id="obAdapterGrid">
+        <button type="button" class="ob-choice sel" data-ob-adapter="classic"><strong>Classic BT (Recommended)</strong><span>vLinker MC-Android · fastest RFCOMM SPP polling</span></button>
+        <button type="button" class="ob-choice" data-ob-adapter="ble"><strong>Bluetooth LE (BLE)</strong><span>vLinker MC-IOS / generic FFE0/FFF0 adapters</span></button>
+        <button type="button" class="ob-choice" data-ob-adapter="elm"><strong>Generic ELM327 v1.5/v2.x</strong><span>Auto-uses safer ATST96 timing preset</span></button>
+        <button type="button" class="ob-choice" data-ob-adapter="demo"><strong>Explore Demo First</strong><span>Test every feature offline with no adapter</span></button>
+      </div>
+      <div class="banner" style="font-size:11.6px;margin-top:8px;">
+        <strong>Quick Checklist:</strong> 1) Turn phone Bluetooth ON · 2) Pair adapter once in Android Bluetooth Settings · 3) Keep car in green <strong>READY</strong> mode (or charging) · 4) Ensure 12V battery stays above <strong>12.4 V</strong>.
+      </div>
+      <button id="btnObBtPerm" type="button" class="btn sm primary" style="display:none;width:100%;">Grant Android Bluetooth Permission</button>
+      <div id="obBtPermStatus" style="font-size:11.3px;color:var(--ok);margin-top:6px;"></div>
+    </div>
+
+    <div class="ob-step" data-ob-step="3">
+      <div style="font-size:12px;color:var(--dim);margin-bottom:6px;">Choose your display style &amp; safety preferences:</div>
+      <div class="ob-choice-grid">
+        <button type="button" class="ob-choice sel" id="obThemeDark"><strong>Dark Cockpit</strong><span>High-contrast obsidian for night drives</span></button>
+        <button type="button" class="ob-choice" id="obThemeLight"><strong>Light Daylight</strong><span>Crisp high-legibility outdoor theme</span></button>
+        <button type="button" class="ob-choice sel" id="obModeSimple"><strong>Everyday Simple</strong><span>Plain-English health cards &amp; guidance</span></button>
+        <button type="button" class="ob-choice" id="obModePro"><strong>Pro Technician</strong><span>Shows DIDs, raw hex, ECUs &amp; formulas</span></button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px;background:var(--card2);border:1px solid var(--border);border-radius:11px;font-size:12px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="obChkAudio" type="checkbox" /> Enable alert chime for watchdog &amp; 12V warnings</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="obChkRoadSafe" type="checkbox" /> Prefer Road-Safe default session (<code>10 01</code>) in Monitor</label>
+        <div style="font-size:11px;color:var(--dim);">Note: Expert Mode &amp; AI Assist always start <strong>locked</strong> on every launch for safety.</div>
+      </div>
+    </div>
+
+    <div class="ob-step" data-ob-step="4">
+      <div class="banner ok" style="margin-bottom:10px;">
+        <strong>All set!</strong> Your garage profile and offline preferences are ready to save.
+      </div>
+      <div id="obSummary" class="cert-grid"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button id="btnObFinishDemo" type="button" class="btn ok" style="flex:1;">Save &amp; Try Demo Car</button>
+        <button id="btnObFinishDash" type="button" class="btn primary" style="flex:1;">Save &amp; Open App</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:space-between;margin-top:14px;" id="obNavRow">
+      <button id="btnObBack" type="button" class="btn sm">Back</button>
+      <button id="btnObNext" type="button" class="btn sm primary">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- SMART CHARGE TIME, TAPER & TRIP COST CALCULATOR -->
+<div id="chargeCalcModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="ccTitle">
+  <div class="modal-card wide">
+    <div class="chead" style="margin-bottom:6px;">
+      <h3 id="ccTitle" class="ctitle">Smart Charge &amp; Trip Calculator</h3>
+      <button id="btnCcClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div style="font-size:11.6px;color:var(--dim);margin-bottom:10px;" id="ccSub">Estimates real-world LFP charge time (with 80–100% taper), energy loss, cost, and range buffer.</div>
+    <div class="field-grid">
+      <label class="field-lbl">Current SoC: <strong id="ccStartLbl" class="mono">20%</strong>
+        <input id="ccStartSoc" type="range" min="1" max="99" value="20" />
+      </label>
+      <label class="field-lbl">Target SoC: <strong id="ccEndLbl" class="mono">100%</strong>
+        <input id="ccEndSoc" type="range" min="5" max="100" value="100" />
+      </label>
+      <label class="field-lbl">Charger Power
+        <select id="ccPowerSel">
+          <option value="3.3|ac">3.3 kW Home Wall Socket (AC)</option>
+          <option value="7.2|ac" selected>7.2 kW Home Wallbox (AC)</option>
+          <option value="11|ac">11 kW AC Destination</option>
+          <option value="25|dc">25 kW DC Charger</option>
+          <option value="50|dc">50 kW DC Fast Charger</option>
+          <option value="60|dc">60 kW DC Fast Charger</option>
+          <option value="120|dc">120 kW DC Ultra-Fast</option>
+        </select>
+      </label>
+      <label class="field-lbl">Electricity Rate (per kWh)
+        <input id="ccRateIn" type="number" min="0" max="150" step="0.5" value="8" />
+      </label>
+    </div>
+    <div id="ccResult" class="cert-grid" style="margin-top:12px;"></div>
+    <div id="ccRangeGrid" class="sess-summary"></div>
+    <div class="btn-row" style="justify-content:flex-end;margin-top:10px;">
+      <button id="btnCcDone" type="button" class="btn sm primary">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMMERCIAL USED-EV & WARRANTY HEALTH CERTIFICATE -->
+<div id="certModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="certTitle">
+  <div class="modal-card wide">
+    <div class="chead" style="margin-bottom:6px;">
+      <h3 id="certTitle" class="ctitle">EV Battery Health Certificate</h3>
+      <button id="btnCertClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="certBody" class="cert-sheet"></div>
+    <div class="btn-row" style="justify-content:flex-end;margin-top:10px;">
+      <button id="btnCertCopy" type="button" class="btn sm">Copy Summary</button>
+      <button id="btnCertShare" type="button" class="btn sm ok">Share</button>
+      <button id="btnCertPrint" type="button" class="btn sm primary">Print / PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK SEARCH & COMMAND PALETTE -->
+<div id="cmdModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
+  <div class="modal-card">
+    <div class="chead" style="margin-bottom:6px;">
+      <h3 id="cmdTitle" class="ctitle">Quick Jump &amp; Search</h3>
+      <button id="btnCmdClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <input id="cmdSearchIn" type="text" placeholder="Type tab, sensor, DTC (P1201), model, or action..." autocomplete="off" style="width:100%;margin-bottom:8px;" />
+    <div id="cmdResults" class="modal-list" style="margin:0;"></div>
+  </div>
+</div>
+
+<!-- MULTI-VEHICLE GARAGE MANAGER -->
+<div id="garageModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+  <div class="modal-card wide">
+    <div class="chead" style="margin-bottom:6px;">
+      <h3 id="garageTitle" class="ctitle">Vehicle Garage</h3>
+      <button id="btnGarageClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div style="font-size:11.6px;color:var(--dim);margin-bottom:8px;">Switch between your EVs or keep a separate profile for a used-car inspection. Stored locally only.</div>
+    <div id="garageList" class="modal-list" style="margin:0 0 10px;"></div>
+    <div style="border-top:1px solid var(--border);padding-top:10px;">
+      <div class="field-grid">
+        <label class="field-lbl">Nickname
+          <input id="gNewNick" type="text" maxlength="32" placeholder="e.g. City Nexon.ev" />
+        </label>
+        <label class="field-lbl">Model Variant
+          <select id="gNewModel"></select>
+        </label>
+      </div>
+      <div class="btn-row" style="justify-content:space-between;margin-top:10px;">
+        <button id="btnGarageRunSetup" type="button" class="btn xs">Open Setup Wizard</button>
+        <button id="btnGarageAdd" type="button" class="btn sm primary">+ Add Vehicle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="btPickerModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="btPickerTitle">
   <div class="modal-card">
     <div class="chead" style="margin-bottom:4px;">
@@ -1487,6 +1944,10 @@ const LS_MODEL     = "punchev_care_v4_model";
 const LS_AI_OVR    = "punchev_ai_overrides_v1";
 const LS_AI_NEW    = "punchev_ai_custom_dids_v1";
 const LS_AI_BAK    = "punchev_ai_rollback_v1";
+const LS_ONBOARD   = "punchev_care_v5_onboarded";
+const LS_GARAGE    = "punchev_care_v5_garage";
+const LS_MAINT     = "punchev_care_v5_maint";
+const LS_SESSIONS  = "punchev_care_v5_sessions";
 
 // Multi-Model Tata.ev Lineup (India RHD) — real verified dims/capacities; DIDs explicitly marked verified vs inherited
 const TATA_EV_MODELS = [
@@ -1532,10 +1993,11 @@ function getModelEquation(s, valMap) {
 }
 function applyModelBranding() {
   const m = getActiveModel();
-  if ($("brandSub")) $("brandSub").textContent = `${m.shortName} · ${m.capKwh} kWh LFP · ${m.platform}${m.verified ? " · Verified" : " · Verify DIDs"}`;
+  const nick = (state.vehicleNick || "").trim();
+  if ($("brandSub")) $("brandSub").textContent = `${nick ? nick + " · " : ""}${m.shortName} · ${m.capKwh} kWh LFP · ${m.verified ? "Verified" : "Verify DIDs"}`;
   if ($("evModelSel") && $("evModelSel").value !== m.id) $("evModelSel").value = m.id;
   if ($("evModelStatusPill")) {
-    $("evModelStatusPill").textContent = m.verified ? "✅ Real-Car Verified" : `⚠ ${m.platform} · Verify DIDs`;
+    $("evModelStatusPill").textContent = m.verified ? "Real-Car Verified" : `${m.platform} · Verify DIDs`;
     $("evModelStatusPill").className = "pill " + (m.verified ? "ok" : "warn");
   }
   if ($("evModelNote")) {
@@ -1543,6 +2005,7 @@ function applyModelBranding() {
       ? `Real-car verified on 2024 Punch.ev Empowered+ LR (102S LFP, 35 kWh). ${m.portNote}`
       : `Capacity (${m.capKwh} kWh), range (${m.defaultWhKm} Wh/km), AC/DC (${m.acKw}/${m.dcKw} kW) & 360° dimensions (${m.dims.L.toFixed(2)}×${m.dims.W.toFixed(2)} m) active. OBD/BCM DIDs inherited from Punch.ev LR — ${m.portNote}`;
   }
+  if ($("currSymInline")) $("currSymInline").textContent = state.currency || "₹";
   if ($("veh360Title")) $("veh360Title").textContent = `360° Live Tata ${m.shortName} View`;
   if ($("cellMapTitle")) $("cellMapTitle").textContent = m.cells ? `${m.cells}-Cell LFP Pack Balance Map` : `${m.shortName} LFP Pack Balance Map (Est. Cells)`;
 }
@@ -1628,9 +2091,20 @@ const state = {
   busy: false,
   abort: false,
   modelId: "punch_ev_lr",
+  vehicleNick: "",
+  currency: "₹",
+  distUnit: "km",
+  tempUnit: "C",
+  dcTariff: 18,
+  auxWarnV: 12.4,
+  onboarded: false,
+  garage: [],
+  maint: [],
+  sessions: [],
   aiMode: false,
   aiOverrides: {},
   aiCustomDids: [],
+  aiCustomReadings: {},
   aiRollback: null,
   aiLastPrompt: "",
   aiPendingPatch: null,
@@ -1776,15 +2250,58 @@ const buildValMapFromSnap = (snap) => {
   return vm;
 };
 
+const DEFAULT_MAINT_ITEMS = [
+  { id:"lfp_balance", title:"100% LFP Cell Balance Charge", intervalKm:2500, intervalDays:30, lastKm:0, lastTs:0, note:"Slow AC charge to 100% monthly so BMS calibrates cell voltages." },
+  { id:"tyre_rot",    title:"Tyre Rotation & Pressure Check", intervalKm:5000, intervalDays:120, lastKm:0, lastTs:0, note:"Equalize tread wear (32–34 PSI cold typical for Tata.ev)." },
+  { id:"cabin_filt",  title:"Cabin A/C Filter Cleaning/Replace", intervalKm:15000, intervalDays:365, lastKm:0, lastTs:0, note:"Keeps cabin cooling & evaporator airflow strong." },
+  { id:"brake_cool",  title:"Brake Fluid & EV Coolant Inspection", intervalKm:30000, intervalDays:730, lastKm:0, lastTs:0, note:"Verify dual-loop battery/traction coolant levels & brake dot-4 fluid." },
+  { id:"aux_12v",     title:"12V Aux Battery Load Test", intervalKm:25000, intervalDays:730, lastKm:0, lastTs:0, note:"Healthy 12V prevents sudden EV contactor or boot faults." },
+  { id:"gear_oil",    title:"Reduction Gearbox Oil Check", intervalKm:60000, intervalDays:1460, lastKm:0, lastTs:0, note:"Scheduled Tata.ev single-speed reduction gear service." }
+];
+
+function syncNativeTheme(themeStr) {
+  const isLight = themeStr === "light";
+  try {
+    if (isAndroidBridge() && typeof window.AndroidBridge.setTheme === "function") {
+      window.AndroidBridge.setTheme(isLight);
+    }
+    const meta = document.querySelector?.('meta[name="theme-color"]');
+    if (meta?.setAttribute) meta.setAttribute("content", isLight ? "#f4f6fa" : "#070b14");
+  } catch(_) {}
+}
+function fmtDist(km, digits = 0) {
+  if (km == null || Number.isNaN(km)) return "--";
+  const v = state.distUnit === "mi" ? km * 0.621371 : km;
+  const u = state.distUnit === "mi" ? "mi" : "km";
+  return `${digits ? v.toFixed(digits) : Math.round(v).toLocaleString()} ${u}`;
+}
+function fmtSpeed(kmh) {
+  if (kmh == null || Number.isNaN(kmh)) return "--";
+  const v = state.distUnit === "mi" ? kmh * 0.621371 : kmh;
+  const u = state.distUnit === "mi" ? "mph" : "km/h";
+  return `${v.toFixed(1)} ${u}`;
+}
+function fmtTemp(c, digits = 0) {
+  if (c == null || Number.isNaN(c)) return "--";
+  const v = state.tempUnit === "F" ? (c * 9 / 5 + 32) : c;
+  const u = state.tempUnit === "F" ? "°F" : "°C";
+  return `${digits ? v.toFixed(digits) : Math.round(v)} ${u}`;
+}
+function getAuxWarnV() {
+  const v = Number(state.auxWarnV);
+  return Number.isFinite(v) ? Math.max(12.35, Math.min(12.8, v)) : AUX_WARN_V;
+}
+
 function checkAuxGuard(v12, ctxLabel = "scan") {
   if (v12 == null || Number.isNaN(v12)) return { ok: true, hard: false, level: "ok", msg: "12V voltage unavailable" };
+  const warnV = getAuxWarnV();
   if (v12 <= AUX_HARD_STOP_V) {
     return { ok: false, hard: true, level: "err", msg: `12V HARD STOP (${v12.toFixed(2)} V ≤ ${AUX_HARD_STOP_V.toFixed(1)} V). ${ctxLabel} halted immediately to protect aux battery.` };
   }
-  if (v12 < AUX_WARN_V) {
-    return { ok: false, hard: false, level: "warn", msg: `12V Aux Guard PAUSED (${v12.toFixed(2)} V < ${AUX_WARN_V.toFixed(1)} V). Put car in READY or charge 12V battery before continuing ${ctxLabel}.` };
+  if (v12 < warnV) {
+    return { ok: false, hard: false, level: "warn", msg: `12V Aux Guard PAUSED (${v12.toFixed(2)} V < ${warnV.toFixed(2)} V). Put car in READY or charge 12V battery before continuing ${ctxLabel}.` };
   }
-  return { ok: true, hard: false, level: "ok", msg: `12V Aux OK (${v12.toFixed(2)} V ≥ ${AUX_WARN_V.toFixed(1)} V)` };
+  return { ok: true, hard: false, level: "ok", msg: `12V Aux OK (${v12.toFixed(2)} V ≥ ${warnV.toFixed(2)} V)` };
 }
 
 function playAlertBeep(high = false) {
@@ -1887,6 +2404,25 @@ function loadStorage() {
     const fb = JSON.parse(localStorage.getItem(LS_VEH360_FB) || "null");
     if (fb && typeof fb === "object" && !Array.isArray(fb)) state.veh360.feedback = fb;
   } catch(_) {}
+  try { state.onboarded = localStorage.getItem(LS_ONBOARD) === "1"; } catch(_) {}
+  try {
+    const g = JSON.parse(localStorage.getItem(LS_GARAGE) || "null");
+    if (Array.isArray(g) && g.length) {
+      state.garage = g.filter(x => x && typeof x === "object" && TATA_EV_BY_ID.has(x.modelId));
+    }
+  } catch(_) {}
+  if (!state.garage.length) {
+    state.garage = [{ id: "g_default", nick: state.vehicleNick || getActiveModel().shortName, modelId: state.modelId, tariff: state.tariff, whPerKm: state.whPerKm }];
+  }
+  try {
+    const mt = JSON.parse(localStorage.getItem(LS_MAINT) || "null");
+    if (Array.isArray(mt) && mt.length) state.maint = mt.filter(x => x && typeof x === "object" && x.id);
+  } catch(_) {}
+  if (!state.maint.length) state.maint = DEFAULT_MAINT_ITEMS.map(x => ({ ...x }));
+  try {
+    const ss = JSON.parse(localStorage.getItem(LS_SESSIONS) || "null");
+    if (Array.isArray(ss)) state.sessions = ss.filter(x => x && typeof x === "object").slice(0, 40);
+  } catch(_) {}
   loadPrefs();
   updateLearnPills();
 }
@@ -1902,10 +2438,10 @@ function saveLearnCaches() {
 function loadPrefs() {
   try {
     const pr = JSON.parse(localStorage.getItem(LS_PREFS) || "{}");
-    if (pr.theme === "light" || pr.theme === "dark") {
-      document.documentElement.setAttribute("data-theme", pr.theme);
-      if ($("btnTheme")) $("btnTheme").textContent = pr.theme === "dark" ? "☀️" : "🌙";
-    }
+    const theme = (pr.theme === "light" || pr.theme === "dark") ? pr.theme : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    if ($("btnTheme")) $("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+    syncNativeTheme(theme);
     if (pr.proMode) {
       state.proMode = true; document.body.classList.add("pro-mode");
       if ($("btnPro")) $("btnPro").classList.add("act");
@@ -1923,11 +2459,28 @@ function loadPrefs() {
       if ($("whPerKmInput")) $("whPerKmInput").value = pr.whPerKm;
       if ($("effPreset")) $("effPreset").value = [105,122,145].includes(pr.whPerKm) ? String(pr.whPerKm) : "custom";
     }
-    if (Number.isFinite(pr.tariff) && pr.tariff >= 0 && pr.tariff <= 40) {
+    if (Number.isFinite(pr.tariff) && pr.tariff >= 0 && pr.tariff <= 150) {
       state.tariff = pr.tariff;
       if ($("tariffInput")) $("tariffInput").value = pr.tariff;
     }
+    if (typeof pr.vehicleNick === "string") state.vehicleNick = pr.vehicleNick.slice(0, 32);
+    if (["₹","$","€","£"].includes(pr.currency)) state.currency = pr.currency;
+    if (pr.distUnit === "mi" || pr.distUnit === "km") state.distUnit = pr.distUnit;
+    if (pr.tempUnit === "F" || pr.tempUnit === "C") state.tempUnit = pr.tempUnit;
+    if (Number.isFinite(pr.dcTariff) && pr.dcTariff >= 0 && pr.dcTariff <= 150) state.dcTariff = pr.dcTariff;
+    if (Number.isFinite(pr.auxWarnV) && pr.auxWarnV >= 12.35 && pr.auxWarnV <= 12.8) state.auxWarnV = pr.auxWarnV;
+    syncPrefsForm();
   } catch(_) {}
+}
+function syncPrefsForm() {
+  if ($("prefNickIn")) $("prefNickIn").value = state.vehicleNick || "";
+  if ($("prefCurrSel")) $("prefCurrSel").value = state.currency || "₹";
+  if ($("prefDistSel")) $("prefDistSel").value = state.distUnit || "km";
+  if ($("prefTempSel")) $("prefTempSel").value = state.tempUnit || "C";
+  if ($("prefDcTariffIn")) $("prefDcTariffIn").value = String(state.dcTariff ?? 18);
+  if ($("prefAuxWarnIn")) $("prefAuxWarnIn").value = Number(getAuxWarnV()).toFixed(2);
+  if ($("currSymInline")) $("currSymInline").textContent = state.currency || "₹";
+  if ($("auxGuardPill")) $("auxGuardPill").textContent = `Aux Guard: ${getAuxWarnV().toFixed(2)}V / 12.3V`;
 }
 function savePrefs() {
   try {
@@ -1942,7 +2495,13 @@ function savePrefs() {
       monLiveWd: !!$("monLiveWd")?.checked,
       monAudio: !!$("monAudio")?.checked,
       whPerKm: state.whPerKm,
-      tariff: state.tariff
+      tariff: state.tariff,
+      vehicleNick: state.vehicleNick,
+      currency: state.currency,
+      distUnit: state.distUnit,
+      tempUnit: state.tempUnit,
+      dcTariff: state.dcTariff,
+      auxWarnV: getAuxWarnV()
     }));
   } catch(_) {}
 }
@@ -2873,7 +3432,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v4.9.0)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.0.0)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -3197,6 +3756,18 @@ function buildPlan(modeOverride, skipUnsupOverride, includeGenOverride) {
     if (skipUnsup && state.unsupCache.has(key)) continue;
     byEcu[ecu].push(did);
   }
+  if (mode !== "everyday" && Array.isArray(state.aiCustomDids) && state.aiCustomDids.length) {
+    for (const cd of state.aiCustomDids) {
+      if (!cd || !cd.ecu || !cd.did || !byEcu[cd.ecu]) continue;
+      const did = String(cd.did).toUpperCase();
+      try { assertSafeCommand("22" + did, false); } catch(_) { continue; }
+      const key = cd.ecu + ":" + did;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (skipUnsup && state.unsupCache.has(key)) continue;
+      byEcu[cd.ecu].push(did);
+    }
+  }
   return byEcu;
 }
 
@@ -3366,6 +3937,26 @@ async function doSnapshot() {
     }
   }
 
+  state.aiCustomReadings = {};
+  if (Array.isArray(state.aiCustomDids) && state.aiCustomDids.length) {
+    for (const cd of state.aiCustomDids) {
+      if (!cd || !cd.ecu || !cd.did || !cd.eq) continue;
+      const key = cd.ecu + ":" + String(cd.did).toUpperCase();
+      const r = rawResults.get(key);
+      if (!r || !r.ok) {
+        if (r) state.aiCustomReadings[key] = { name: cd.name || key, unit: cd.unit || "", eq: cd.eq, status: r.status, nrc: r.nrc, hex: r.hex || "", val: null };
+        continue;
+      }
+      try {
+        const res = evalEquationSafe(cd.eq, hexToBytes(r.hex));
+        const val = typeof res === "object" && res !== null && "val" in res ? res.val : Number(res);
+        state.aiCustomReadings[key] = { name: cd.name || key, unit: cd.unit || "", eq: cd.eq, status: Number.isFinite(val) ? "OK" : "DEC_ERR", nrc: null, hex: r.hex, val: Number.isFinite(val) ? val : null };
+      } catch(_) {
+        state.aiCustomReadings[key] = { name: cd.name || key, unit: cd.unit || "", eq: cd.eq, status: "DEC_ERR", nrc: null, hex: r.hex, val: null };
+      }
+    }
+  }
+
   const durS = +((performance.now() - tStart) / 1000).toFixed(1);
   const atrvFinal = v12End ?? v12Start;
   const wds = evaluateWatchdogs(valMap, atrvFinal);
@@ -3526,7 +4117,7 @@ function evaluateWatchdogs(valMap, atrv) {
 }
 
 function computeOverallHealth(valMap, wds, atrv) {
-  if (!wds.hasPack) return { score: null, headline: "Scan incomplete — main battery didn't answer", desc: "Make sure your Punch.ev is in green READY mode (press brake + Start) or plugged into a charger, then tap Scan Car Now.", cls: "warn" };
+  if (!wds.hasPack) return { score: null, headline: "Scan incomplete — main battery didn't answer", desc: `Make sure your ${getActiveModel().shortName} is in green READY mode (press brake + Start) or plugged into a charger, then tap Scan Car Now.`, cls: "warn" };
   let score = 100;
   const soh = gVal(valMap, "[BMS 3403]");
   if (soh != null && soh < 95) score -= Math.round((95 - soh) * 0.6);
@@ -3650,21 +4241,44 @@ function renderAllViews(valMap, wds, health, atrv) {
   const fullCost = usableFull * (state.tariff || 8);
   const perKmCost = (whKm / 1000) * (state.tariff || 8);
 
+  const curr = state.currency || "₹";
+  const distDiv = state.distUnit === "mi" ? 0.621371 : 1;
+  const distUnit = state.distUnit === "mi" ? "mi" : "km";
+  const perDistCost = (whKm / 1000) * (state.tariff || 8) / distDiv;
+
   if ($("heroStats")) {
     $("heroStats").innerHTML = [
       { l:"Charge Left", v: soc!=null ? `${soc.toFixed(1)}%` : "--" },
-      { l:`Est. Range`, v: estKm!=null ? `~${estKm} km` : "--" },
+      { l:`Est. Range`, v: estKm!=null ? `~${fmtDist(estKm)}` : "--" },
       { l:"Battery Life", v: soh!=null ? `${soh.toFixed(1)}%` : "--" },
       { l:"Cell Balance", v: dv!=null ? `${Math.round(dv)} mV` : "--" },
-      { l:"Battery Temp", v: tmax!=null ? `${Math.round(tmax)} °C` : "--" },
+      { l:"Battery Temp", v: tmax!=null ? fmtTemp(tmax) : "--" },
       { l:"12V Battery", v: atrv!=null ? `${atrv.toFixed(2)} V` : "--" },
-      { l:"Odometer", v: odo!=null ? `${Math.round(odo).toLocaleString()} km` : "--" }
+      { l:"Odometer", v: odo!=null ? fmtDist(odo) : "--" }
     ].map(x => `<div class="hstat"><div class="hstat-l">${x.l}</div><div class="hstat-v">${x.v}</div></div>`).join("");
   }
   if ($("costSummary")) {
-    $("costSummary").textContent = `0–100%: ~₹${Math.round(fullCost)} · ~₹${perKmCost.toFixed(2)}/km`;
+    $("costSummary").textContent = `0–100%: ~${curr}${Math.round(fullCost)} · ~${curr}${perDistCost.toFixed(2)}/${distUnit}`;
   }
+  if ($("socWarrantyBox")) {
+    const showBar = soc != null || soh != null;
+    $("socWarrantyBox").style.display = showBar ? "block" : "none";
+    if (showBar) {
+      const socCl = soc != null ? Math.max(0, Math.min(100, soc)) : 0;
+      const sohCl = soh != null ? Math.max(0, Math.min(100, soh)) : 0;
+      const margin = soh != null ? (soh - 70) : null;
+      if ($("socMeterLbl")) $("socMeterLbl").textContent = `SoC ${soc!=null?soc.toFixed(1)+"%":"--"} · ${rem!=null?rem.toFixed(1)+" / "+usableFull.toFixed(1)+" kWh":"--"}`;
+      if ($("socFill")) $("socFill").style.width = socCl.toFixed(1) + "%";
+      if ($("warrantyMeterLbl")) $("warrantyMeterLbl").textContent = margin != null ? `SoH ${soh.toFixed(1)}% (${margin>=0?"+":""}${margin.toFixed(1)}% vs 70% floor)` : "Warranty floor: 70%";
+      if ($("warrantyFill")) {
+        $("warrantyFill").style.width = sohCl.toFixed(1) + "%";
+        $("warrantyFill").style.background = soh != null && soh < 72 ? "var(--err)" : soh != null && soh < 80 ? "var(--warn)" : "var(--ok)";
+      }
+    }
+  }
+  if ($("btnOpenCert")) $("btnOpenCert").disabled = !state.currentSnap;
 
+  renderAiCustomReadings();
   renderCellMap(valMap);
   syncVeh360FromDecoded(state.currentDecoded);
   renderVeh360();
@@ -3675,6 +4289,23 @@ function renderAllViews(valMap, wds, health, atrv) {
   renderChargeTrend();
   renderAllTable(valMap);
   renderHistory();
+}
+
+function renderAiCustomReadings() {
+  const card = $("aiCustomReadingsCard"), grid = $("aiCustomReadingsGrid"), pill = $("aiCustomReadingsPill");
+  if (!card || !grid) return;
+  const defs = Array.isArray(state.aiCustomDids) ? state.aiCustomDids : [];
+  if (!defs.length) { card.style.display = "none"; return; }
+  card.style.display = "block";
+  if (pill) pill.textContent = `${defs.length} custom DID${defs.length===1?"":"s"}`;
+  grid.innerHTML = defs.map(cd => {
+    const key = cd.ecu + ":" + String(cd.did).toUpperCase();
+    const rec = state.aiCustomReadings?.[key];
+    const ok = rec && rec.status === "OK" && rec.val != null;
+    const cls = ok ? "info" : rec ? "warn" : "";
+    const disp = ok ? `${Number(rec.val.toFixed(2))} ${cd.unit || ""}` : rec ? (rec.nrc ? formatNrc(rec.nrc) : rec.status) : "Run Deep/Lab scan";
+    return `<div class="scard ${cls}"><div class="sc-top"><div class="sc-name">${esc(cd.name || key)}</div><span class="pill info">AI</span></div><div class="sc-val${ok?"":" txt"}">${esc(disp)}</div><div class="sc-desc">${esc(key)} · Formula: <code>${esc(cd.eq)}</code>${rec?.hex?` · Hex: <code>${esc(rec.hex)}</code>`:""}</div></div>`;
+  }).join("");
 }
 
 function renderWatchdogs(wds) {
@@ -3974,6 +4605,8 @@ function renderHistory() {
   const list = $("histList"), sA = $("diffA"), sB = $("diffB");
   if (!list || !sA || !sB) return;
   renderHistoryTrends();
+  if (typeof renderMaintenance === "function") renderMaintenance();
+  if (typeof renderSessions === "function") renderSessions();
   list.innerHTML = ""; sA.innerHTML = ""; sB.innerHTML = "";
   if (!state.history.length) {
     list.innerHTML = `<div style="color:var(--dim);font-size:12.5px;">No saved health reports yet. Take your first real car snapshot on the Health tab (demo scans are not saved here). You can also import a JSON report or backup bundle.</div>`;
@@ -4087,7 +4720,8 @@ function downloadBlob(content, filename, mime) {
 window.dlJson = function(snap = state.currentSnap) {
   if (!snap) return;
   const ts = String(snap.isoTime || new Date().toISOString()).replace(/[:.]/g, "-").slice(0, 19);
-  const enriched = { ...snap, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
+  const m = getActiveModel();
+  const enriched = { ...snap, appVersion: "5.0.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
   downloadBlob(JSON.stringify(enriched, null, 2), `PunchEV_Health_${snap.mode}_${ts}.json`, "application/json");
 };
 
@@ -4228,7 +4862,7 @@ function renderKpiStrip(valMap, atrv) {
   if (k.obcEff != null) chips.push(`<span class="kpi-chip" title="On-Board Charger AC-to-DC efficiency">🔌 OBC Eff: <strong style="color:${k.obcEff>=88?"var(--ok)":"var(--warn)"};">${k.obcEff.toFixed(1)}%</strong></span>`);
   if (k.acKw != null) chips.push(`<span class="kpi-chip" title="AC mains input power">🏠 Wall AC: <strong>${k.acKw.toFixed(2)} kW</strong></span>`);
   if (k.coulombicEff != null && k.coulombicEff <= 105) chips.push(`<span class="kpi-chip" title="Lifetime Ah discharged / Ah charged">♻️ Coulombic: <strong style="color:${k.coulombicEff>=95?"var(--ok)":"var(--warn)"};">${k.coulombicEff.toFixed(1)}%</strong></span>`);
-  if (k.throughputKwh != null) chips.push(`<span class="kpi-chip" title="Estimated lifetime energy cycled (~330V nominal)">📊 Lifetime: <strong>~${Math.round(k.throughputKwh).toLocaleString()} kWh</strong></span>`);
+  if (k.throughputKwh != null) chips.push(`<span class="kpi-chip" title="Estimated lifetime energy cycled (~${getActiveModel().packVNom}V nominal)">📊 Lifetime: <strong>~${Math.round(k.throughputKwh).toLocaleString()} kWh</strong></span>`);
   if (k.hvSyncV != null) chips.push(`<span class="kpi-chip" title="Cross-ECU HV voltage agreement">🔗 HV Sync: <strong style="color:${k.hvSyncV<=3?"var(--ok)":"var(--warn)"};">Δ${k.hvSyncV.toFixed(1)}V</strong></span>`);
   if (k.relayDv != null) chips.push(`<span class="kpi-chip" title="Main (+) relay output vs Pack Voltage">🔀 Relay ΔV: <strong style="color:${k.relayDv<=3?"var(--ok)":"var(--warn)"};">${k.relayDv.toFixed(1)}V</strong></span>`);
   if (k.iSyncA != null) chips.push(`<span class="kpi-chip" title="Cross-ECU pack current agreement">⚖ Current Sync: <strong style="color:${k.iSyncA<=2?"var(--ok)":"var(--warn)"};">Δ${k.iSyncA.toFixed(1)}A</strong></span>`);
@@ -4700,7 +5334,7 @@ async function runMonitorLoop(myRunId = state.mon.runId) {
           if (isLiveConn()) { state.suppCache.add(it.key); state.unsupCache.delete(it.key); delete state.strikes[it.key]; }
           for (const s of sensorsForKey(it.key)) {
             try {
-              const val = evalEquation(s[6], hexToBytes(p.hex), null);
+              const val = evalEquation(getEffectiveEquation(s), hexToBytes(p.hex), null);
               recordMonitorReading(s, val, p.hex, it.prio);
             } catch(_) {}
           }
@@ -4737,6 +5371,7 @@ async function runMonitorLoop(myRunId = state.mon.runId) {
     pushTrend(state.mon.trends.v12, v12);
     pushTrend(state.mon.trends.p, pKw);
     pushTrend(state.mon.trends.spd, lv.get(128));
+    if (typeof updateMonSession === "function") updateMonSession(pKw, lv, v12, cycMs + pauseMs);
 
     let alertCnt = null;
     if ($("monLiveWd")?.checked) {
@@ -4835,10 +5470,33 @@ function validateAndNormalizeSnap(obj) {
 
 function importHistoryPayloadText(jsonText) {
   const parsed = JSON.parse(String(jsonText || ""));
+  if (parsed && parsed.format === "punchev_care_full_backup_v2") {
+    if (Array.isArray(parsed.garage) && parsed.garage.length) {
+      state.garage = parsed.garage.filter(x => x && typeof x === "object" && TATA_EV_BY_ID.has(x.modelId));
+      try { localStorage.setItem(LS_GARAGE, JSON.stringify(state.garage)); } catch(_) {}
+    }
+    if (Array.isArray(parsed.maint) && parsed.maint.length) {
+      state.maint = parsed.maint.filter(x => x && typeof x === "object" && x.id);
+      try { localStorage.setItem(LS_MAINT, JSON.stringify(state.maint)); } catch(_) {}
+    }
+    if (Array.isArray(parsed.sessions)) {
+      state.sessions = parsed.sessions.filter(x => x && typeof x === "object").slice(0, 40);
+      try { localStorage.setItem(LS_SESSIONS, JSON.stringify(state.sessions)); } catch(_) {}
+    }
+    if (parsed.modelId && TATA_EV_BY_ID.has(parsed.modelId)) {
+      state.modelId = parsed.modelId;
+      try { localStorage.setItem(LS_MODEL, state.modelId); } catch(_) {}
+    }
+    if (parsed.prefs && typeof parsed.prefs === "object") {
+      try { localStorage.setItem(LS_PREFS, JSON.stringify(parsed.prefs)); loadPrefs(); } catch(_) {}
+    }
+    applyModelBranding();
+  }
   const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.history) ? parsed.history : [parsed]);
   let added = 0;
   let lastId = null;
   for (const item of list) {
+    if (parsed?.format === "punchev_care_full_backup_v2" && !item?.values) continue;
     const clean = validateAndNormalizeSnap(item);
     lastId = clean.id;
     if (!state.history.some(h => h.id === clean.id)) {
@@ -6140,12 +6798,12 @@ async function readInspectorOnce(s, cfg, myRunId) {
       const p = await readDidSmart("BMS", cd, cfg, false);
       if (p.ok) {
         for (const cs of sensorsForKey("BMS:" + cd)) {
-          try { vm.set(cs[1], evalEquation(cs[6], hexToBytes(p.hex), null)); } catch(_) {}
+          try { vm.set(cs[1], evalEquation(getEffectiveEquation(cs), hexToBytes(p.hex), null)); } catch(_) {}
         }
       }
     }
     try {
-      const val = evalEquation(eq, new Uint8Array(), vm);
+      const val = evalEquation(getModelEquation(s, vm), new Uint8Array(), vm);
       pushInspectorSample(val, "CALC", "OK", null, performance.now() - t0, []);
     } catch (_) {
       pushInspectorSample(null, "", "PARSE_ERR", null, performance.now() - t0, []);
@@ -6174,7 +6832,7 @@ async function readInspectorOnce(s, cfg, myRunId) {
   }
 
   let val;
-  try { val = evalEquation(eq, hexToBytes(p.hex), getLatestValMap()); }
+  try { val = evalEquation(getEffectiveEquation(s), hexToBytes(p.hex), getLatestValMap()); }
   catch (_) { pushInspectorSample(null, p.hex, "PARSE_ERR", null, latMs, []); return; }
   if (isLiveConn()) { state.suppCache.add(ecu + ":" + did); state.unsupCache.delete(ecu + ":" + did); delete state.strikes[ecu + ":" + did]; }
 
@@ -6187,7 +6845,7 @@ async function readInspectorOnce(s, cfg, myRunId) {
       const cSens = sensorsForKey(ecu + ":" + cd)[0];
       if (cSens) {
         try {
-          const cv = evalEquation(cSens[6], hexToBytes(cp.hex), getLatestValMap());
+          const cv = evalEquation(getEffectiveEquation(cSens), hexToBytes(cp.hex), getLatestValMap());
           comps.push({ label: cSens[2].split(" ").slice(0, 2).join(" "), disp: formatHumanValue(cSens, cv).text });
           if (state.currentDecoded) state.currentDecoded[cSens[0]] = { id: cSens[0], status: "OK", val: cv, hex: cp.hex, nrc: null };
         } catch(_) {}
@@ -7109,7 +7767,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "4.9.0",
+    appVersion: "5.0.0",
     vehicleId: getActiveModel().id,
     vehicleName: getActiveModel().name,
     platform: getActiveModel().platform,
@@ -7300,8 +7958,10 @@ function openSensorInspector(sensorId) {
 
 // Android hardware Back button handler
 window.__onNativeBack = function() {
-  const expModal = $("expertModal");
-  if (expModal && expModal.classList.contains("open")) { expModal.classList.remove("open"); return true; }
+  for (const id of ["cmdModal","chargeCalcModal","certModal","garageModal","onboardModal","aiModal","expertModal"]) {
+    const el = $(id);
+    if (el && el.classList.contains("open")) { el.classList.remove("open"); return true; }
+  }
   const inspModal = $("sensorInspModal");
   if (inspModal && inspModal.classList.contains("open")) {
     closeSensorInspector();
@@ -7900,7 +8560,7 @@ function buildVeh360FeedbackBundle() {
   const stMap = getVeh360StateMap();
   return {
     format: "punchev_visual_feedback_v1",
-    appVersion: "4.9.0",
+    appVersion: "5.0.0",
     vehicleId: getActiveModel().id,
     vehicle: getActiveModel().name + " (RHD India)",
     platform: getActiveModel().platform,
@@ -8281,6 +8941,610 @@ Review the prompt preview first — API key stays in memory only.`)) return;
   }
 }
 
+// =========================================================================
+// v5.0.0 COMMERCIAL EV SUITE: ONBOARDING, GARAGE, CHARGE CALC,
+// WARRANTY CERTIFICATE, MAINTENANCE TRACKER, SESSION RECORDER & PALETTE
+// =========================================================================
+function saveGarage() { try { localStorage.setItem(LS_GARAGE, JSON.stringify(state.garage)); } catch(_) {} }
+function saveMaint() { try { localStorage.setItem(LS_MAINT, JSON.stringify(state.maint)); } catch(_) {} }
+function saveSessions() { try { localStorage.setItem(LS_SESSIONS, JSON.stringify(state.sessions.slice(0, 40))); } catch(_) {} }
+
+function getLatestOdometerKm() {
+  const vm = getLatestValMap();
+  const odo = gVal(vm, "[VECU A001]");
+  if (odo != null && Number.isFinite(odo) && odo >= 0) return odo;
+  for (const h of (state.history || [])) {
+    const hv = gVal(buildValMapFromSnap(h), "[VECU A001]");
+    if (hv != null && Number.isFinite(hv) && hv >= 0) return hv;
+  }
+  return null;
+}
+
+// --- Session Telemetry Recorder (Live Monitor) ---
+function resetMonSession() {
+  state.mon.sess = { startTs: 0, startSoc: null, endSoc: null, peakKw: null, peakRegenKw: null, maxSpd: null, min12v: null, maxDv: null, maxTemp: null, netKwh: 0, samples: 0 };
+  renderMonSession();
+}
+function updateMonSession(pKw, lv, v12, dtMs) {
+  if (!state.mon.sess) resetMonSession();
+  const s = state.mon.sess;
+  if (!s.startTs) s.startTs = Date.now();
+  s.samples++;
+  const soc = lv.get(2);
+  if (soc != null) { if (s.startSoc == null) s.startSoc = soc; s.endSoc = soc; }
+  if (pKw != null && Number.isFinite(pKw)) {
+    if (s.peakKw == null || pKw > s.peakKw) s.peakKw = pKw;
+    if (s.peakRegenKw == null || pKw < s.peakRegenKw) s.peakRegenKw = pKw;
+    const hrs = Math.max(0.05, Math.min(30, (dtMs || 1000) / 1000)) / 3600;
+    s.netKwh += pKw * hrs;
+  }
+  const spd = lv.get(128);
+  if (spd != null && (s.maxSpd == null || spd > s.maxSpd)) s.maxSpd = spd;
+  if (v12 != null && (s.min12v == null || v12 < s.min12v)) s.min12v = v12;
+  const dv = lv.get(49);
+  if (dv != null && (s.maxDv == null || dv > s.maxDv)) s.maxDv = dv;
+  const t = lv.get(9);
+  if (t != null && (s.maxTemp == null || t > s.maxTemp)) s.maxTemp = t;
+  renderMonSession();
+}
+function renderMonSession() {
+  const box = $("monSessStats"), btn = $("btnMonSaveSess");
+  if (!box) return;
+  const s = state.mon.sess || { samples: 0 };
+  if (btn) btn.disabled = !s.samples;
+  box.innerHTML = [
+    ["Peak Power", s.peakKw != null ? `${s.peakKw.toFixed(1)} kW` : "-- kW"],
+    ["Peak Regen", s.peakRegenKw != null ? `${Math.min(0, s.peakRegenKw).toFixed(1)} kW` : "-- kW"],
+    ["Max Speed", s.maxSpd != null ? fmtSpeed(s.maxSpd) : "--"],
+    ["Min 12V", s.min12v != null ? `${s.min12v.toFixed(2)} V` : "-- V"],
+    ["Max ΔV", s.maxDv != null ? `${Math.round(s.maxDv)} mV` : "-- mV"],
+    ["Net Energy", s.samples ? `${s.netKwh.toFixed(2)} kWh` : "-- kWh"]
+  ].map(([l, v]) => `<div class="live-tile"><span>${l}</span><strong>${esc(v)}</strong></div>`).join("");
+}
+function saveCurrentMonSession() {
+  const s = state.mon.sess;
+  if (!s || !s.samples) return;
+  const m = getActiveModel();
+  const durMin = Math.max(0.1, (Date.now() - (s.startTs || Date.now())) / 60000);
+  const kind = s.netKwh < -0.05 ? "Charge" : (s.maxSpd ?? 0) > 2 ? "Drive" : "Idle";
+  state.sessions.unshift({
+    id: Date.now(), iso: new Date().toISOString(), localTime: new Date().toLocaleString(),
+    model: m.shortName, nick: state.vehicleNick || "", kind,
+    durMin: +durMin.toFixed(1), startSoc: s.startSoc, endSoc: s.endSoc,
+    peakKw: s.peakKw, peakRegenKw: s.peakRegenKw, maxSpd: s.maxSpd,
+    min12v: s.min12v, maxDv: s.maxDv, maxTemp: s.maxTemp,
+    netKwh: +s.netKwh.toFixed(3), samples: s.samples
+  });
+  state.sessions = state.sessions.slice(0, 40);
+  saveSessions();
+  renderSessions();
+  showToast(`${kind} session saved to History!`, 2200);
+}
+function renderSessions() {
+  const list = $("sessList"), pill = $("sessCountPill");
+  if (!list) return;
+  if (pill) pill.textContent = `${state.sessions.length} session${state.sessions.length===1?"":"s"}`;
+  if (!state.sessions.length) {
+    list.innerHTML = `<div style="color:var(--dim);font-size:12px;">No recorded sessions yet. Start the <strong>Live Monitor</strong> and tap <strong>Save Session</strong> to log peak power, regen, energy &amp; cell spread.</div>`;
+    return;
+  }
+  list.innerHTML = state.sessions.map((ss, idx) => {
+    const socTxt = (ss.startSoc != null && ss.endSoc != null) ? `${ss.startSoc.toFixed(0)}% → ${ss.endSoc.toFixed(0)}%` : "--";
+    const cost = ss.netKwh < 0 ? ` · ~${state.currency || "₹"}${Math.round(Math.abs(ss.netKwh) * (state.tariff || 8))}` : "";
+    return `<div class="hist-item"><div>
+      <div style="font-weight:700;font-size:12.8px;">${esc(ss.kind)} · ${esc(ss.nick || ss.model)} <span class="pill ${ss.kind==="Charge"?"ok":"info"}" style="margin-left:4px;">${esc(socTxt)}</span></div>
+      <div style="font-size:11.2px;color:var(--dim);">${esc(ss.localTime)} · ${ss.durMin} min · Net ${Number(ss.netKwh || 0).toFixed(2)} kWh${esc(cost)} · Max ΔV ${ss.maxDv!=null?Math.round(ss.maxDv)+" mV":"--"} · Min 12V ${ss.min12v!=null?ss.min12v.toFixed(2)+" V":"--"}</div>
+    </div><button type="button" class="btn xs err" data-del-sess="${idx}">Remove</button></div>`;
+  }).join("");
+  list.querySelectorAll("[data-del-sess]").forEach(btn => btn.addEventListener("click", () => {
+    state.sessions.splice(Number(btn.dataset.delSess), 1);
+    saveSessions(); renderSessions();
+  }));
+}
+
+// --- EV Service & Maintenance Reminder Tracker ---
+function renderMaintenance() {
+  const list = $("maintList"), pill = $("maintOdoPill");
+  if (!list) return;
+  const odo = getLatestOdometerKm();
+  if (pill) pill.textContent = odo != null ? `Odo: ${fmtDist(odo)}` : "Odo: Scan to track";
+  const now = Date.now();
+  list.innerHTML = state.maint.map((it, idx) => {
+    const hasBaseline = (Number(it.lastKm) > 0) || (Number(it.lastTs) > 0);
+    const dueKm = (Number(it.lastKm) || 0) + (Number(it.intervalKm) || 5000);
+    const remKm = (hasBaseline && odo != null) ? Math.round(dueKm - odo) : null;
+    const daysSince = it.lastTs ? Math.floor((now - it.lastTs) / 86400000) : null;
+    const remDays = it.lastTs ? ((Number(it.intervalDays) || 365) - daysSince) : null;
+    const overdue = hasBaseline && ((remKm != null && remKm <= 0) || (remDays != null && remDays <= 0));
+    const dueSoon = hasBaseline && !overdue && ((remKm != null && remKm <= 500) || (remDays != null && remDays <= 14));
+    const cls = overdue ? "overdue" : dueSoon ? "due" : "";
+    const statusPill = !hasBaseline ? `<span class="pill">Set Baseline</span>` : overdue ? `<span class="pill err">Due Now</span>` : dueSoon ? `<span class="pill warn">Due Soon</span>` : `<span class="pill ok">OK</span>`;
+    const meta = !hasBaseline
+      ? `Every ${fmtDist(it.intervalKm)} / ${it.intervalDays} d · Tap Mark Done after last service`
+      : remKm != null
+        ? `${remKm > 0 ? `${fmtDist(remKm)} left` : `${fmtDist(Math.abs(remKm))} overdue`} · Interval ${fmtDist(it.intervalKm)}`
+        : `Interval ${fmtDist(it.intervalKm)} / ${it.intervalDays} d${remDays != null ? ` · ${remDays > 0 ? remDays+" d left" : "overdue"}` : ""}`;
+    return `<div class="maint-item ${cls}">
+      <div style="flex:1;min-width:190px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:12.8px;">${esc(it.title)}</strong>${statusPill}</div>
+        <div style="font-size:11.2px;color:var(--dim);margin-top:2px;">${esc(meta)} · ${esc(it.note || "")}</div>
+      </div>
+      <button type="button" class="btn xs" data-maint-done="${idx}">${hasBaseline ? "Mark Done" : "Log Done"}</button>
+    </div>`;
+  }).join("");
+  list.querySelectorAll("[data-maint-done]").forEach(btn => btn.addEventListener("click", () => {
+    const it = state.maint[Number(btn.dataset.maintDone)];
+    if (!it) return;
+    it.lastKm = odo != null ? Math.round(odo) : (it.lastKm || 0);
+    it.lastTs = Date.now();
+    saveMaint(); renderMaintenance();
+    showToast(`Marked "${it.title}" done!`, 2000);
+  }));
+}
+
+// --- Smart Charge Time, LFP Taper & Trip Cost Calculator ---
+function renderChargeCalc() {
+  const m = getActiveModel();
+  const sEl = $("ccStartSoc"), eEl = $("ccEndSoc"), pEl = $("ccPowerSel"), rEl = $("ccRateIn");
+  if (!sEl || !eEl || !pEl || !rEl) return;
+  const start = Math.max(1, Math.min(99, Number(sEl.value) || 20));
+  let end = Math.max(5, Math.min(100, Number(eEl.value) || 100));
+  if (end <= start) { end = Math.min(100, start + 1); eEl.value = String(end); }
+  if ($("ccStartLbl")) $("ccStartLbl").textContent = `${start}%`;
+  if ($("ccEndLbl")) $("ccEndLbl").textContent = `${end}%`;
+  const [rawKwStr, mode] = String(pEl.value || "7.2|ac").split("|");
+  const reqKw = Math.max(1, Number(rawKwStr) || 7.2);
+  const effKw = mode === "ac" ? Math.min(reqKw, m.acKw || 7.2) : Math.min(reqKw, m.dcKw || 50);
+  const chargeEff = mode === "ac" ? 0.90 : 0.94;
+  const soh = gVal(getLatestValMap(), "[BMS 3403]") ?? 100;
+  const usablePack = m.capKwh * (Math.max(50, Math.min(105, soh)) / 100);
+  const addKwh = usablePack * ((end - start) / 100);
+  const wallKwh = addKwh / chargeEff;
+  // Realistic LFP taper: 0-80% full capped power, 80-95% ~65%, 95-100% ~32% (DC tapers harder)
+  const seg = (lo, hi) => Math.max(0, Math.min(end, hi) - Math.max(start, lo)) / 100 * usablePack;
+  const kwLow = effKw * 0.96;
+  const kwMid = mode === "dc" ? effKw * 0.52 : effKw * 0.85;
+  const kwTop = mode === "dc" ? Math.min(effKw * 0.25, 12) : Math.min(effKw * 0.55, 3.6);
+  const hrs = (seg(0, 80) / Math.max(0.5, kwLow)) + (seg(80, 95) / Math.max(0.5, kwMid)) + (seg(95, 100) / Math.max(0.5, kwTop));
+  const minsTotal = Math.round(hrs * 60);
+  const hPart = Math.floor(minsTotal / 60), mPart = minsTotal % 60;
+  const timeTxt = hPart > 0 ? `${hPart}h ${mPart}m` : `${mPart} min`;
+  const rate = Math.max(0, Number(rEl.value) || 0);
+  const cost = wallKwh * rate;
+  const curr = state.currency || "₹";
+  if ($("ccSub")) $("ccSub").textContent = `${m.shortName} (${usablePack.toFixed(1)} kWh usable · max ${m.acKw} kW AC / ${m.dcKw} kW DC)${reqKw > effKw ? ` · capped at vehicle limit ${effKw} kW` : ""}`;
+  if ($("ccResult")) {
+    $("ccResult").innerHTML = [
+      ["Estimated Time", timeTxt],
+      ["Energy Added", `+${addKwh.toFixed(1)} kWh (net)`],
+      ["Wall / Meter Draw", `${wallKwh.toFixed(1)} kWh (${Math.round(chargeEff*100)}% eff.)`],
+      ["Session Cost", `${curr}${cost.toFixed(0)} @ ${curr}${rate}/kWh`]
+    ].map(([l, v]) => `<div class="cert-cell"><span>${l}</span><strong>${esc(v)}</strong></div>`).join("");
+  }
+  if ($("ccRangeGrid")) {
+    const targetKwh = usablePack * (end / 100);
+    $("ccRangeGrid").innerHTML = [
+      ["City Eco (105 Wh/km)", `~${fmtDist(targetKwh * 1000 / 105)}`],
+      ["Balanced (122 Wh/km)", `~${fmtDist(targetKwh * 1000 / 122)}`],
+      ["Highway A/C (145 Wh/km)", `~${fmtDist(targetKwh * 1000 / 145)}`],
+      ["90% Safe Buffer", `~${fmtDist(targetKwh * 900 / Math.max(70, state.whPerKm || 122))}`]
+    ].map(([l, v]) => `<div class="live-tile"><span>${l}</span><strong>${esc(v)}</strong></div>`).join("");
+  }
+}
+function openChargeCalc() {
+  const vm = getLatestValMap();
+  const soc = gVal(vm, "[BMS 3402]");
+  if (soc != null && $("ccStartSoc")) $("ccStartSoc").value = String(Math.max(1, Math.min(99, Math.round(soc))));
+  const isDc = String($("ccPowerSel")?.value || "").endsWith("|dc");
+  if ($("ccRateIn")) $("ccRateIn").value = String(isDc ? (state.dcTariff ?? 18) : (state.tariff ?? 8));
+  renderChargeCalc();
+  $("chargeCalcModal")?.classList.add("open");
+}
+
+// --- Commercial Used-EV & Warranty Health Certificate ---
+function buildHealthCertData() {
+  const snap = state.currentSnap;
+  const m = getActiveModel();
+  const vm = snap ? buildValMapFromSnap(snap) : new Map();
+  const soh = gVal(vm, "[BMS 3403]"), soc = gVal(vm, "[BMS 3402]"), dv = gVal(vm, "[BMS 34D5]");
+  const iso = gVal(vm, "[BMS 3413]"), tmax = gVal(vm, "[BMS 3409]"), tmin = gVal(vm, "[BMS 340B]");
+  const odo = gVal(vm, "[VECU A001]");
+  const score = snap?.health?.score ?? null;
+  const grade = score == null ? "--" : score >= 95 ? "A+" : score >= 88 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : "D";
+  const gradeCls = score == null ? "warn" : score >= 88 ? "" : score >= 75 ? "warn" : "err";
+  const margin = soh != null ? soh - 70 : null;
+  const actDtcs = (state.scannedDtcs || []).filter(d => d.isActive).length;
+  return { snap, m, soh, soc, dv, iso, tmax, tmin, odo, score, grade, gradeCls, margin, actDtcs };
+}
+function buildCertSummaryText() {
+  const c = buildHealthCertData();
+  const name = state.vehicleNick ? `${state.vehicleNick} (${c.m.name})` : c.m.name;
+  return [
+    `EV Battery Health Certificate — Punch.ev Care Pro v5.0.0`,
+    `Vehicle: ${name}`,
+    `Date: ${c.snap?.localTime || new Date().toLocaleString()} | Source: ${c.snap?.source || "No Scan"}`,
+    `Overall Grade: ${c.grade} (${c.score ?? "--"}/100)`,
+    `Battery SoH: ${c.soh!=null?c.soh.toFixed(1)+"%":"--"} (${c.margin!=null?(c.margin>=0?"+":"")+c.margin.toFixed(1)+"% vs 70% Tata warranty floor":"--"})`,
+    `Odometer: ${c.odo!=null?fmtDist(c.odo):"--"} | SoC: ${c.soc!=null?c.soc.toFixed(1)+"%":"--"}`,
+    `Cell Spread: ${c.dv!=null?Math.round(c.dv)+" mV":"--"} | Pack Temp: ${c.tmax!=null?fmtTemp(c.tmax):"--"}`,
+    `HV Insulation: ${c.iso!=null?Math.round(c.iso).toLocaleString()+" kΩ":"--"} | 12V Aux: ${c.snap?.atrv!=null?c.snap.atrv.toFixed(2)+" V":"--"}`,
+    `Active Fault Codes: ${state.scannedDtcs?.length ? c.actDtcs : "Not scanned yet"}`,
+    `Note: Independent offline OBD2 snapshot for buyer/owner reference. Not an OEM warranty certificate.`
+  ].join("\n");
+}
+function openHealthCert() {
+  const body = $("certBody"); if (!body) return;
+  const c = buildHealthCertData();
+  const name = state.vehicleNick ? `${state.vehicleNick} · ${c.m.shortName}` : c.m.name;
+  const tDiff = (c.tmax != null && c.tmin != null) ? (c.tmax - c.tmin) : null;
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-size:10.5px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Offline Diagnostic Certificate</div>
+        <div style="font-size:16px;font-weight:800;margin-top:2px;">${esc(name)}</div>
+        <div style="font-size:11px;color:var(--dim);">${esc(c.snap?.localTime || "No scan")} · ${esc(c.snap?.source || "--")}</div>
+      </div>
+      <div class="cert-grade ${c.gradeCls}">${esc(c.grade)}</div>
+    </div>
+    <div class="cert-grid">
+      <div class="cert-cell"><span>Health Score</span><strong>${c.score ?? "--"}/100</strong></div>
+      <div class="cert-cell"><span>Battery Health (SoH)</span><strong>${c.soh!=null?c.soh.toFixed(1)+"%":"--"}</strong></div>
+      <div class="cert-cell"><span>70% Warranty Headroom</span><strong style="color:${c.margin!=null&&c.margin<5?"var(--err)":"var(--ok)"};">${c.margin!=null?(c.margin>=0?"+":"")+c.margin.toFixed(1)+"%":"--"}</strong></div>
+      <div class="cert-cell"><span>Odometer</span><strong>${c.odo!=null?fmtDist(c.odo):"--"}</strong></div>
+      <div class="cert-cell"><span>Cell Balance Spread</span><strong>${c.dv!=null?Math.round(c.dv)+" mV":"--"}</strong></div>
+      <div class="cert-cell"><span>Thermal Uniformity</span><strong>${c.tmax!=null?fmtTemp(c.tmax):"--"}${tDiff!=null?` (Δ${Math.round(tDiff)}°C)`:""}</strong></div>
+      <div class="cert-cell"><span>HV Insulation</span><strong>${c.iso!=null?Math.round(c.iso).toLocaleString()+" kΩ":"--"}</strong></div>
+      <div class="cert-cell"><span>12V Aux Battery</span><strong>${c.snap?.atrv!=null?c.snap.atrv.toFixed(2)+" V":"--"}</strong></div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.45;border-top:1px dashed var(--border2);padding-top:8px;">
+      <strong>Active DTCs:</strong> ${state.scannedDtcs?.length ? `${c.actDtcs} active / ${state.scannedDtcs.length} total scanned` : "Run DTC Scanner tab to attach fault history"}<br/>
+      Independent offline OBD2 diagnostic summary (zero cloud). Always pair with a test drive and OEM service records before a used-EV purchase.
+    </div>`;
+  $("certModal")?.classList.add("open");
+}
+
+// --- Multi-Vehicle Garage Manager ---
+function renderGarage() {
+  const list = $("garageList"), sel = $("gNewModel");
+  if (sel && !sel.options.length) {
+    for (const m of TATA_EV_MODELS) sel.add(new Option(`${m.family} — ${m.shortName} (${m.capKwh} kWh)`, m.id));
+  }
+  if (!list) return;
+  list.innerHTML = state.garage.map((g, idx) => {
+    const m = TATA_EV_BY_ID.get(g.modelId) || TATA_EV_MODELS[0];
+    const isAct = g.modelId === state.modelId && (g.nick || m.shortName) === (state.vehicleNick || getActiveModel().shortName);
+    return `<div class="garage-item ${isAct?"act":""}">
+      <div>
+        <div style="font-weight:700;font-size:13px;">${esc(g.nick || m.shortName)} ${isAct?'<span class="pill ok" style="margin-left:4px;">Active</span>':""}</div>
+        <div style="font-size:11px;color:var(--dim);">${esc(m.name)} · ${m.capKwh} kWh · ${g.whPerKm || m.defaultWhKm} Wh/km</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button type="button" class="btn xs primary" data-g-use="${idx}">Use</button>
+        ${state.garage.length > 1 ? `<button type="button" class="btn xs err" data-g-del="${idx}">Delete</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+  list.querySelectorAll("[data-g-use]").forEach(btn => btn.addEventListener("click", () => {
+    const g = state.garage[Number(btn.dataset.gUse)]; if (!g) return;
+    state.vehicleNick = g.nick || "";
+    if (Number.isFinite(g.tariff)) state.tariff = g.tariff;
+    if (Number.isFinite(g.whPerKm)) state.whPerKm = g.whPerKm;
+    if ($("tariffInput")) $("tariffInput").value = String(state.tariff);
+    if ($("whPerKmInput")) $("whPerKmInput").value = String(state.whPerKm);
+    selectEvModel(g.modelId, false);
+    savePrefs(); syncPrefsForm(); renderGarage();
+    $("garageModal")?.classList.remove("open");
+    showToast(`Active vehicle: ${state.vehicleNick || getActiveModel().shortName}`, 2000);
+  }));
+  list.querySelectorAll("[data-g-del]").forEach(btn => btn.addEventListener("click", () => {
+    state.garage.splice(Number(btn.dataset.gDel), 1);
+    saveGarage(); renderGarage();
+  }));
+}
+
+// --- Quick Search & Command Palette ---
+function renderCmdResults(rawQ = "") {
+  const box = $("cmdResults"); if (!box) return;
+  const q = String(rawQ || "").trim().toLowerCase();
+  const actions = [
+    { label: "Try Demo Car & Scan", sub: "Action", run: () => { switchTab("tabHome"); $("btnSim")?.click(); } },
+    { label: "Open Charge & Trip Calculator", sub: "Tool", run: openChargeCalc },
+    { label: "Open Warranty Health Certificate", sub: "Tool", run: openHealthCert },
+    { label: "Run First-Time Setup Wizard", sub: "Setup", run: () => openOnboarding(true) },
+    { label: "Manage Vehicle Garage", sub: "Garage", run: () => { renderGarage(); $("garageModal")?.classList.add("open"); } },
+    { label: "Toggle Light / Dark Theme", sub: "Display", run: () => $("btnTheme")?.click() },
+    { label: "Switch to Monitor Tab", sub: "Tab", run: () => switchTab("tabMon") },
+    { label: "Switch to DTC Scanner Tab", sub: "Tab", run: () => switchTab("tabDtc") },
+    { label: "Switch to 879 Sensors Tab", sub: "Tab", run: () => switchTab("tabAll") },
+    { label: "Switch to History & Maintenance Tab", sub: "Tab", run: () => switchTab("tabHist") },
+    { label: "Switch to Testing Suite Tab", sub: "Tab", run: () => switchTab("tabTests") },
+    { label: "Switch to Tech & AI Assist Tab", sub: "Tab", run: () => switchTab("tabTech") }
+  ];
+  let items = actions.filter(a => !q || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
+  if (q.length >= 2) {
+    for (const m of TATA_EV_MODELS) {
+      if (m.name.toLowerCase().includes(q) || m.family.toLowerCase().includes(q)) {
+        items.push({ label: `Switch Model → ${m.shortName}`, sub: `${m.capKwh} kWh`, run: () => { selectEvModel(m.id, true); showToast(`Switched to ${m.shortName}`); } });
+      }
+    }
+    let sHits = 0;
+    for (const s of SENSORS) {
+      if (matchesSensorQuery(s, q)) {
+        items.push({ label: s[2], sub: `${s[4]} 22${s[5]}`, run: () => jumpToCatalogSearch(s[4] + ":" + s[5]) });
+        if (++sHits >= 6) break;
+      }
+    }
+    if (/^[pbcu][0-9a-f]{3,}/i.test(q)) {
+      items.push({ label: `Lookup DTC "${q.toUpperCase()}"`, sub: "Offline Dict", run: () => { switchTab("tabDtc"); if ($("dtcLookupInput")) { $("dtcLookupInput").value = q.toUpperCase(); runOfflineDtcLookup(); } } });
+    }
+  }
+  if (!items.length) {
+    box.innerHTML = `<div style="color:var(--dim);font-size:12px;padding:10px;text-align:center;">No matches for “${esc(rawQ)}”.</div>`;
+    return;
+  }
+  box.innerHTML = items.slice(0, 14).map((it, i) => `<button type="button" class="cmd-item" data-cmd-idx="${i}"><span>${esc(it.label)}</span><span class="pill">${esc(it.sub)}</span></button>`).join("");
+  box.querySelectorAll("[data-cmd-idx]").forEach(btn => btn.addEventListener("click", () => {
+    $("cmdModal")?.classList.remove("open");
+    items[Number(btn.dataset.cmdIdx)]?.run();
+  }));
+}
+function openCmdPalette() {
+  if ($("cmdSearchIn")) $("cmdSearchIn").value = "";
+  renderCmdResults("");
+  $("cmdModal")?.classList.add("open");
+  setTimeout(() => $("cmdSearchIn")?.focus?.(), 60);
+}
+
+// --- Full Offline App Backup (v2) ---
+function dlFullAppBackup() {
+  const payload = {
+    format: "punchev_care_full_backup_v2",
+    appVersion: "5.0.0",
+    exportedAt: new Date().toISOString(),
+    modelId: state.modelId,
+    prefs: (() => { try { return JSON.parse(localStorage.getItem(LS_PREFS) || "{}"); } catch(_) { return {}; } })(),
+    garage: state.garage,
+    maint: state.maint,
+    sessions: state.sessions,
+    history: state.history
+  };
+  downloadBlob(JSON.stringify(payload, null, 2), `TataEV_Full_Backup_${new Date().toISOString().slice(0,10)}.json`, "application/json");
+}
+
+// --- First-Time User Configuration Wizard ---
+const obDraft = { step: 0, modelId: "punch_ev_lr", adapter: "classic", theme: "dark", proMode: false };
+function renderOnboardingStep() {
+  const total = 5;
+  const step = Math.max(0, Math.min(total - 1, obDraft.step));
+  obDraft.step = step;
+  const subLabels = ["Welcome & privacy", "Vehicle & tariff", "Adapter setup", "Display & safety", "Ready to launch"];
+  if ($("obStepSub")) $("obStepSub").textContent = `Step ${step + 1} of ${total} · ${subLabels[step]}`;
+  document.querySelectorAll("#obProgress .ob-dot").forEach((d, i) => {
+    d.classList.toggle("done", i < step);
+    d.classList.toggle("act", i === step);
+  });
+  document.querySelectorAll(".ob-step").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.obStep) === step);
+  });
+  if ($("btnObBack")) $("btnObBack").style.visibility = step === 0 ? "hidden" : "visible";
+  if ($("btnObNext")) $("btnObNext").style.display = step === total - 1 ? "none" : "inline-flex";
+  if (step === 4 && $("obSummary")) {
+    const m = TATA_EV_BY_ID.get(obDraft.modelId) || TATA_EV_MODELS[0];
+    const curr = $("obCurrSel")?.value || "₹";
+    const tariff = $("obTariffIn")?.value || "8";
+    const dist = $("obDistSel")?.value || "km";
+    const temp = $("obTempSel")?.value || "C";
+    $("obSummary").innerHTML = [
+      ["Vehicle", ($("obNickIn")?.value.trim() || m.shortName)],
+      ["Model Pack", `${m.capKwh} kWh · ${m.platform}`],
+      ["Rate & Units", `${curr}${tariff}/kWh · ${dist} / °${temp}`],
+      ["Adapter / Look", `${obDraft.adapter.toUpperCase()} · ${obDraft.theme} · ${obDraft.proMode?"Pro":"Simple"}`]
+    ].map(([l, v]) => `<div class="cert-cell"><span>${l}</span><strong>${esc(v)}</strong></div>`).join("");
+  }
+}
+function openOnboarding(forceReset = false) {
+  obDraft.step = 0;
+  obDraft.modelId = state.modelId || "punch_ev_lr";
+  obDraft.theme = document.documentElement.getAttribute("data-theme") || "dark";
+  obDraft.proMode = !!state.proMode;
+  const mg = $("obModelGrid");
+  if (mg) {
+    mg.innerHTML = TATA_EV_MODELS.map(m =>
+      `<button type="button" class="ob-mcard ${m.id===obDraft.modelId?"sel":""}" data-ob-mid="${m.id}"><div style="font-weight:700;font-size:12.4px;">${esc(m.shortName)} ${m.verified?'<span class="pill ok" style="font-size:9px;padding:1px 5px;">Verified</span>':""}</div><div style="font-size:10.8px;color:var(--dim);margin-top:2px;">${m.capKwh} kWh · ${m.acKw}/${m.dcKw} kW · ${m.platform}</div></button>`
+    ).join("");
+    mg.querySelectorAll("[data-ob-mid]").forEach(btn => btn.addEventListener("click", () => {
+      obDraft.modelId = btn.dataset.obMid;
+      mg.querySelectorAll("[data-ob-mid]").forEach(x => x.classList.toggle("sel", x === btn));
+      const m = TATA_EV_BY_ID.get(obDraft.modelId);
+      if (m && $("obEffSel")) $("obEffSel").value = [105,122,145].includes(m.defaultWhKm) ? String(m.defaultWhKm) : "122";
+    }));
+  }
+  if ($("obNickIn")) $("obNickIn").value = forceReset ? (state.vehicleNick || "") : "";
+  if ($("obCurrSel")) $("obCurrSel").value = state.currency || "₹";
+  if ($("obTariffIn")) $("obTariffIn").value = String(state.tariff ?? 8);
+  if ($("obDistSel")) $("obDistSel").value = state.distUnit || "km";
+  if ($("obTempSel")) $("obTempSel").value = state.tempUnit || "C";
+  if ($("obChkAudio")) $("obChkAudio").checked = !!$("monAudio")?.checked;
+  if ($("obChkRoadSafe")) $("obChkRoadSafe").checked = !!$("monDefaultOnly")?.checked;
+  $("obThemeDark")?.classList.toggle("sel", obDraft.theme === "dark");
+  $("obThemeLight")?.classList.toggle("sel", obDraft.theme === "light");
+  $("obModeSimple")?.classList.toggle("sel", !obDraft.proMode);
+  $("obModePro")?.classList.toggle("sel", obDraft.proMode);
+  if ($("btnObBtPerm")) $("btnObBtPerm").style.display = isAndroidNative() ? "inline-flex" : "none";
+  renderOnboardingStep();
+  $("onboardModal")?.classList.add("open");
+}
+function finishOnboarding(launchDemo = false) {
+  const m = TATA_EV_BY_ID.get(obDraft.modelId) || TATA_EV_MODELS[0];
+  state.vehicleNick = ($("obNickIn")?.value || "").trim().slice(0, 32);
+  state.currency = $("obCurrSel")?.value || "₹";
+  state.tariff = Math.max(0, Math.min(150, parseFloat($("obTariffIn")?.value) || 8));
+  state.distUnit = $("obDistSel")?.value === "mi" ? "mi" : "km";
+  state.tempUnit = $("obTempSel")?.value === "F" ? "F" : "C";
+  state.whPerKm = Math.max(70, Math.min(260, parseFloat($("obEffSel")?.value) || m.defaultWhKm));
+  if ($("tariffInput")) $("tariffInput").value = String(state.tariff);
+  if ($("whPerKmInput")) $("whPerKmInput").value = String(state.whPerKm);
+  if ($("effPreset")) $("effPreset").value = [105,122,145].includes(state.whPerKm) ? String(state.whPerKm) : "custom";
+  if ($("monAudio")) $("monAudio").checked = !!$("obChkAudio")?.checked;
+  if ($("monDefaultOnly")) $("monDefaultOnly").checked = !!$("obChkRoadSafe")?.checked;
+  if (obDraft.adapter === "elm" && $("speedSel")) $("speedSel").value = "safe";
+  state.proMode = !!obDraft.proMode;
+  document.body.classList.toggle("pro-mode", state.proMode);
+  $("btnPro")?.classList.toggle("act", state.proMode);
+  $("btnSimple")?.classList.toggle("act", !state.proMode);
+  document.documentElement.setAttribute("data-theme", obDraft.theme);
+  if ($("btnTheme")) $("btnTheme").textContent = obDraft.theme === "dark" ? "☀️" : "🌙";
+  syncNativeTheme(obDraft.theme);
+  state.onboarded = true;
+  try { localStorage.setItem(LS_ONBOARD, "1"); } catch(_) {}
+  const gIdx = state.garage.findIndex(x => x.id === "g_default");
+  const entry = { id: "g_default", nick: state.vehicleNick || m.shortName, modelId: m.id, tariff: state.tariff, whPerKm: state.whPerKm };
+  if (gIdx >= 0) state.garage[gIdx] = entry; else state.garage.unshift(entry);
+  saveGarage();
+  selectEvModel(m.id, false);
+  savePrefs();
+  syncPrefsForm();
+  renderMaintenance();
+  $("onboardModal")?.classList.remove("open");
+  showToast("Setup saved offline!", 2000);
+  if (launchDemo || obDraft.adapter === "demo") {
+    switchTab("tabHome");
+    if (!transport && !state.busy) $("btnSim")?.click();
+  }
+}
+
+function initV5Features() {
+  // Header & quick launchers
+  $("btnCmdPalette")?.addEventListener("click", openCmdPalette);
+  $("btnCmdClose")?.addEventListener("click", () => $("cmdModal")?.classList.remove("open"));
+  $("cmdModal")?.addEventListener("click", ev => { if (ev.target === $("cmdModal")) $("cmdModal").classList.remove("open"); });
+  $("cmdSearchIn")?.addEventListener("input", e => renderCmdResults(e.target.value));
+  document.addEventListener("keydown", ev => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); openCmdPalette(); }
+  });
+
+  $("btnOpenGarage")?.addEventListener("click", () => { renderGarage(); $("garageModal")?.classList.add("open"); });
+  $("btnQuickGarage")?.addEventListener("click", () => { renderGarage(); $("garageModal")?.classList.add("open"); });
+  $("btnTechGarage")?.addEventListener("click", () => { renderGarage(); $("garageModal")?.classList.add("open"); });
+  $("brandSub")?.addEventListener("click", () => { renderGarage(); $("garageModal")?.classList.add("open"); });
+  $("btnGarageClose")?.addEventListener("click", () => $("garageModal")?.classList.remove("open"));
+  $("garageModal")?.addEventListener("click", ev => { if (ev.target === $("garageModal")) $("garageModal").classList.remove("open"); });
+  $("btnGarageRunSetup")?.addEventListener("click", () => { $("garageModal")?.classList.remove("open"); openOnboarding(true); });
+  $("btnGarageAdd")?.addEventListener("click", () => {
+    const mid = $("gNewModel")?.value || "punch_ev_lr";
+    const m = TATA_EV_BY_ID.get(mid) || TATA_EV_MODELS[0];
+    const nick = ($("gNewNick")?.value || "").trim().slice(0, 32) || m.shortName;
+    state.garage.push({ id: "g_" + Date.now(), nick, modelId: m.id, tariff: state.tariff, whPerKm: m.defaultWhKm });
+    saveGarage();
+    if ($("gNewNick")) $("gNewNick").value = "";
+    renderGarage();
+    showToast(`Added "${nick}" to Garage`, 2000);
+  });
+
+  // Charge & Trip Calculator
+  $("btnOpenChargeCalc")?.addEventListener("click", openChargeCalc);
+  $("btnCcClose")?.addEventListener("click", () => $("chargeCalcModal")?.classList.remove("open"));
+  $("btnCcDone")?.addEventListener("click", () => $("chargeCalcModal")?.classList.remove("open"));
+  $("chargeCalcModal")?.addEventListener("click", ev => { if (ev.target === $("chargeCalcModal")) $("chargeCalcModal").classList.remove("open"); });
+  for (const id of ["ccStartSoc","ccEndSoc","ccPowerSel","ccRateIn"]) {
+    $(id)?.addEventListener("input", () => {
+      if (id === "ccPowerSel") {
+        const isDc = String($("ccPowerSel")?.value || "").endsWith("|dc");
+        if ($("ccRateIn")) $("ccRateIn").value = String(isDc ? (state.dcTariff ?? 18) : (state.tariff ?? 8));
+      }
+      renderChargeCalc();
+    });
+    $(id)?.addEventListener("change", renderChargeCalc);
+  }
+
+  // Warranty Health Certificate
+  $("btnOpenCert")?.addEventListener("click", openHealthCert);
+  $("btnCertClose")?.addEventListener("click", () => $("certModal")?.classList.remove("open"));
+  $("certModal")?.addEventListener("click", ev => { if (ev.target === $("certModal")) $("certModal").classList.remove("open"); });
+  $("btnCertCopy")?.addEventListener("click", () => { copyTextSafe(buildCertSummaryText()); showToast("Certificate summary copied!", 2000); });
+  $("btnCertShare")?.addEventListener("click", () => {
+    const txt = buildCertSummaryText();
+    if (isAndroidBridge() && typeof window.AndroidBridge.shareText === "function") window.AndroidBridge.shareText("EV Battery Health Certificate", txt);
+    else if (navigator.share) navigator.share({ title: "EV Battery Health Certificate", text: txt }).catch(() => {});
+    else { copyTextSafe(txt); showToast("Summary copied to clipboard!", 2200); }
+  });
+  $("btnCertPrint")?.addEventListener("click", () => {
+    $("certModal")?.classList.remove("open");
+    if (isAndroidBridge() && typeof window.AndroidBridge.printPage === "function") window.AndroidBridge.printPage("EV_Health_Certificate");
+    else window.print();
+  });
+
+  // Session Recorder & Maintenance Tracker
+  $("btnMonSaveSess")?.addEventListener("click", saveCurrentMonSession);
+  $("btnMonResetSess")?.addEventListener("click", resetMonSession);
+  $("btnClearSessions")?.addEventListener("click", () => {
+    if (!state.sessions.length) return;
+    if (!confirm("Delete all saved drive & charge sessions?")) return;
+    state.sessions = []; saveSessions(); renderSessions();
+  });
+  $("btnMaintReset")?.addEventListener("click", () => {
+    if (!confirm("Reset maintenance reminders to factory intervals?")) return;
+    state.maint = DEFAULT_MAINT_ITEMS.map(x => ({ ...x })); saveMaint(); renderMaintenance();
+  });
+  $("btnExportFullBackup")?.addEventListener("click", dlFullAppBackup);
+  $("btnTechFullBackup")?.addEventListener("click", dlFullAppBackup);
+
+  // Tech Preferences Form
+  $("btnPrefsSave")?.addEventListener("click", () => {
+    state.vehicleNick = ($("prefNickIn")?.value || "").trim().slice(0, 32);
+    state.currency = $("prefCurrSel")?.value || "₹";
+    state.distUnit = $("prefDistSel")?.value === "mi" ? "mi" : "km";
+    state.tempUnit = $("prefTempSel")?.value === "F" ? "F" : "C";
+    state.dcTariff = Math.max(0, Math.min(150, parseFloat($("prefDcTariffIn")?.value) || 18));
+    state.auxWarnV = Math.max(12.35, Math.min(12.8, parseFloat($("prefAuxWarnIn")?.value) || 12.4));
+    savePrefs(); syncPrefsForm(); applyModelBranding(); refreshCurrentRender(); renderMonSession(); renderMaintenance();
+    showToast("Preferences saved offline!", 2000);
+  });
+  $("btnFactoryReset")?.addEventListener("click", () => {
+    if (!confirm("Reset preferences and re-run First-Time Setup Wizard? Your saved health reports will be kept.")) return;
+    try { localStorage.removeItem(LS_ONBOARD); localStorage.removeItem(LS_PREFS); } catch(_) {}
+    state.onboarded = false;
+    openOnboarding(true);
+  });
+
+  // First-Time Setup Wizard Controls
+  $("btnQuickSetup")?.addEventListener("click", () => openOnboarding(true));
+  $("btnRunSetupWizard")?.addEventListener("click", () => openOnboarding(true));
+  $("btnHdrSetup")?.addEventListener("click", () => openOnboarding(true));
+  $("btnObSkip")?.addEventListener("click", () => {
+    state.onboarded = true;
+    try { localStorage.setItem(LS_ONBOARD, "1"); } catch(_) {}
+    $("onboardModal")?.classList.remove("open");
+  });
+  $("btnObBack")?.addEventListener("click", () => { obDraft.step--; renderOnboardingStep(); });
+  $("btnObNext")?.addEventListener("click", () => { obDraft.step++; renderOnboardingStep(); });
+  $("btnObFinishDash")?.addEventListener("click", () => finishOnboarding(false));
+  $("btnObFinishDemo")?.addEventListener("click", () => finishOnboarding(true));
+  document.querySelectorAll("[data-ob-adapter]").forEach(btn => btn.addEventListener("click", () => {
+    obDraft.adapter = btn.dataset.obAdapter;
+    document.querySelectorAll("[data-ob-adapter]").forEach(x => x.classList.toggle("sel", x === btn));
+  }));
+  $("obThemeDark")?.addEventListener("click", () => { obDraft.theme = "dark"; $("obThemeDark").classList.add("sel"); $("obThemeLight")?.classList.remove("sel"); });
+  $("obThemeLight")?.addEventListener("click", () => { obDraft.theme = "light"; $("obThemeLight").classList.add("sel"); $("obThemeDark")?.classList.remove("sel"); });
+  $("obModeSimple")?.addEventListener("click", () => { obDraft.proMode = false; $("obModeSimple").classList.add("sel"); $("obModePro")?.classList.remove("sel"); });
+  $("obModePro")?.addEventListener("click", () => { obDraft.proMode = true; $("obModePro").classList.add("sel"); $("obModeSimple")?.classList.remove("sel"); });
+  $("btnObBtPerm")?.addEventListener("click", async () => {
+    const r = await requestAndroidBtPerms();
+    if ($("obBtPermStatus")) $("obBtPermStatus").textContent = r.ok ? "Bluetooth permission granted!" : (r.msg || "Permission denied.");
+  });
+
+  renderMonSession();
+  renderMaintenance();
+  renderSessions();
+  renderAiCustomReadings();
+
+  // Auto-open First-Time Setup Wizard ONLY in real browsers/WebViews on first launch (never blocks headless Node CI)
+  const isRealBrowser = typeof navigator !== "undefined" && typeof navigator.userAgent === "string" && navigator.userAgent.length > 0;
+  if (!state.onboarded && isRealBrowser) {
+    setTimeout(() => openOnboarding(false), 180);
+  }
+}
+
 function init() {
   if (isAndroidNative()) {
     if ($("httpsWarn")) $("httpsWarn").style.display = "none";
@@ -8390,7 +9654,7 @@ function init() {
   const msel = $("evModelSel");
   if (msel && !msel.options.length) {
     for (const m of TATA_EV_MODELS) {
-      msel.add(new Option(`${m.family} — ${m.shortName} (${m.capKwh} kWh${m.verified ? " · Verified" : ""})`, m.id));
+      msel.add(new Option(`${m.shortName} · ${m.capKwh} kWh${m.verified ? " ✓" : ""}`, m.id));
     }
   }
   applyModelBranding();
@@ -8537,7 +9801,7 @@ function init() {
     savePrefs(); refreshCurrentRender();
   });
   $("tariffInput")?.addEventListener("change", () => {
-    const v = Math.max(0, Math.min(40, parseFloat($("tariffInput").value) || 0));
+    const v = Math.max(0, Math.min(150, parseFloat($("tariffInput").value) || 0));
     state.tariff = v; $("tariffInput").value = v;
     savePrefs(); refreshCurrentRender();
   });
@@ -8560,6 +9824,7 @@ function init() {
     const nxt = cur === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", nxt);
     $("btnTheme").textContent = nxt === "dark" ? "☀️" : "🌙";
+    syncNativeTheme(nxt);
     savePrefs();
   });
 
@@ -8774,7 +10039,7 @@ function init() {
     if (transport instanceof SimObdTransport && !state.busy) {
       try {
         transport.preset = $("simPreset").value;
-        state.deviceName = `Demo Punch.ev (${transport.preset})`;
+        state.deviceName = `Demo ${getActiveModel().shortName} (${transport.preset})`;
         updateUiLocks();
         await runSnapshot();
       } catch (err) { logLine(`Demo switch error: ${err.message}`, "l-err"); }
@@ -9080,6 +10345,7 @@ function init() {
   renderHistory();
   renderAllTable(new Map());
   updateUiLocks();
+  initV5Features();
 }
 
 init();

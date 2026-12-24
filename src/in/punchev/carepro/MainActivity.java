@@ -42,14 +42,15 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Full-screen offline WebView shell for Punch.ev Care Pro v4.5.1.
+ * Full-screen offline WebView shell for Punch.ev Care Pro v5.0.0.
  * No INTERNET permission is declared; only local assets are loaded.
  */
 public final class MainActivity extends Activity {
 
     private static final String ASSET_URL = "file:///android_asset/index.html";
     private static final int REQ_FILE_CHOOSER = 5001;
-    private static final int APP_BG = Color.parseColor("#0A0F1C");
+    private static final int APP_BG_DARK = Color.parseColor("#070B14");
+    private static final int APP_BG_LIGHT = Color.parseColor("#F4F6FA");
 
     private FrameLayout root;
     private WebView webView;
@@ -63,7 +64,7 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(APP_BG);
+        root.setBackgroundColor(APP_BG_DARK);
 
         // Clean edge-to-edge safe inset padding on Android 15 (targetSdk 35) and earlier
         root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -79,7 +80,7 @@ public final class MainActivity extends Activity {
         });
 
         webView = new WebView(this);
-        webView.setBackgroundColor(APP_BG);
+        webView.setBackgroundColor(APP_BG_DARK);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -350,6 +351,16 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setTheme(boolean isLight) {
+            runOnUiThread(() -> applySystemBarTheme(isLight));
+        }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            return "5.0.0";
+        }
+
+        @JavascriptInterface
         public boolean shareText(String title, String text) {
             try {
                 Intent send = new Intent(Intent.ACTION_SEND);
@@ -374,5 +385,42 @@ public final class MainActivity extends Activity {
             if (base.isEmpty() || base.equals(".")) base = "PunchEV_Export.txt";
             return base.length() > 120 ? base.substring(0, 120) : base;
         }
+    }
+
+    private void applySystemBarTheme(boolean isLight) {
+        int bg = isLight ? APP_BG_LIGHT : APP_BG_DARK;
+        if (root != null) root.setBackgroundColor(bg);
+        if (webView != null) webView.setBackgroundColor(bg);
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController ctrl = getWindow().getInsetsController();
+            if (ctrl != null) {
+                int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                ctrl.setSystemBarsAppearance(isLight ? mask : 0, mask);
+            }
+            if (Build.VERSION.SDK_INT < 35) {
+                applyLegacyBarColors(bg);
+            }
+        } else {
+            applyLegacyBarColors(bg);
+            applyLegacyLightFlags(isLight);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyLegacyBarColors(int bg) {
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyLegacyLightFlags(boolean isLight) {
+        View decor = getWindow().getDecorView();
+        int flags = decor.getSystemUiVisibility();
+        int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 27) {
+            mask |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        decor.setSystemUiVisibility(isLight ? (flags | mask) : (flags & ~mask));
     }
 }

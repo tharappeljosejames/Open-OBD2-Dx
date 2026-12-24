@@ -4,19 +4,19 @@ Offline EV battery health diagnostics, multi-ECU UDS fault scanner (`2,478` Tata
 
 **Zero cloud · Zero accounts · Zero tracking · Zero `INTERNET` permission.**
 
-## Download (`v4.9.0`)
+## Download (`v5.0.0`)
 
-- **Android APK (`229 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v4_9_0.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v4.9.0/releases/TataEV_Care_Pro_v4_9_0.apk)
-- **SHA-256 checksum:** [`releases/TataEV_Care_Pro_v4_9_0.apk.sha256`](releases/TataEV_Care_Pro_v4_9_0.apk.sha256)  
-  `de8d6913cc9a626cadca290757780ca217dd182752b8e3d5757e4d9f10da3e8f`
+- **Android APK (`249 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v5_0_0.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v5.0.0/releases/TataEV_Care_Pro_v5_0_0.apk)
+- **SHA-256 checksum:** [`releases/TataEV_Care_Pro_v5_0_0.apk.sha256`](releases/TataEV_Care_Pro_v5_0_0.apk.sha256)  
+  `1db0e8627c13de74e06c9c1101a444012f569c318223cf3d90534767b42edb36`
 - **Standalone Web App:** [`assets/index.html`](assets/index.html) (also opens directly in desktop/mobile Chrome)
 - **Previous Releases:** [GitHub Releases](https://github.com/tharappeljosejames/punchev-care-pro/releases) (superseded APKs are kept under their immutable release tags rather than on `main` to keep the repository lightweight)
 
 ## Quick Start
 
-1. Install **`TataEV_Care_Pro_v4_9_0.apk`** on Android 8.0+ (`minSdk 26`, `targetSdk 35`).
-2. **Choose your Tata.ev model** on the **Health** tab (**12 variants across 6 families** — defaults to `Punch.ev Empowered+ LR 35 kWh`, the real-car-verified baseline).
-3. **Try offline immediately:** tap **Demo Car** on the header bar to explore every tab (`Health`, `Monitor`, `DTCs`, `Sensors`, `History`, `Tests`, `Tech`) without an OBD2 adapter.
+1. Install **`TataEV_Care_Pro_v5_0_0.apk`** on Android 8.0+ (`minSdk 26`, `targetSdk 35`).
+2. **Complete the 5-step First-Time Setup Wizard:** pick your Tata.ev model (**12 variants across 6 families**), nickname, tariff & currency (`₹`/`$`/`€`/`£`), units (`km/°C` or `mi/°F`), adapter type, and theme — or tap **Skip** / **Save & Try Demo Car**.
+3. **Try offline immediately:** tap **Try Demo Car** to explore every tab (`Health`, `Monitor`, `DTCs`, `Sensors`, `History`, `Tests`, `Tech`), the **Smart Charge & Trip Calculator**, and **Warranty Health Certificate** without an OBD2 adapter.
 4. **Connect to your vehicle (parked, `READY` mode recommended):** pair a vLinker MC/FD or ELM327 Bluetooth adapter via **Classic BT SPP** or **BLE GATT** (4 UART profiles + dynamic fallback, MTU 247).
 5. **Calibrate or debug with AI safely:** open **Tech → AI Assist Mode** (locked by default; type `AI` to unlock), build a privacy-scrubbed prompt, share to Gemini / ChatGPT / Claude, and paste the JSON reply back into the **Safe AI Patch Importer** (sandbox-validated with one-tap rollback).
 
@@ -66,17 +66,19 @@ export ANDROID_HOME=/path/to/android-sdk
 ./build.sh
 ```
 
-Produces `build/TataEV_Care_Pro_v4_9_0.apk` (or pass a custom output path as `$1`) with **0 `javac` deprecation warnings**. Override signing credentials via `KEYSTORE_PATH`, `KEYSTORE_ALIAS`, and `KEYSTORE_PASS` — never commit your private keystore.
+Produces `build/TataEV_Care_Pro_v5_0_0.apk` (or pass a custom output path as `$1`) with **0 `javac` deprecation warnings**. Override signing credentials via `KEYSTORE_PATH`, `KEYSTORE_ALIAS`, and `KEYSTORE_PASS` — never commit your private keystore.
 
-## Verification Status (`v4.9.0`)
+## Verification Status (`v5.0.0`)
 
 - **JS Unit Suite:** `57/57` passed (includes `scrubForAi` redaction, `validateAiPatch` injection/secret/write rejection, immutable-`SENSORS` apply/rollback, `buildAiPrompt`, 12-model catalog, 6 body-style 360° SVGs, `matchesSensorQuery`, `ATH1` DTC reassembly, `_eqCache`)
-- **Integration Scenarios:** `10/10` passed (plus AI endpoint guards confirming `fetchCalled === 0` when locked, inside APK, non-LAN HTTP, `javascript:`, or `file:`)
+- **Integration Scenarios:** `10/10` passed
 - **Safety Fuzz Suite (JS):** `36/36` passed (256-SID sweep + 16 Expert Mode permanent hard-blocks)
-- **JVM `ObdBridge.assertSafeCommand`:** `53/53` passed (Java safety logic unchanged since `v4.7.2`)
-- **Static HTML/JS Audit:** `353` unique static IDs, `0` duplicates, `0` missing `$()` refs, `0` duplicate function names, `0` stray control chars
-- **APK Audit:** `apksigner verify` (v2 + v3), `versionCode=490`, `versionName=4.9.0`, **zero `INTERNET` permission**, `0` `javac` warnings
+- **v5.0.0 Commercial Feature Suite:** `8/8` passed (unit conversions, Aux Guard warning clamp & hard stop, Full Backup v2 restore keeping locks off, Charge Calc & Certificate renders, safe custom AI DID polling, Onboarding Wizard, Session Telemetry Recorder, Android Back modal closing)
+- **JVM `ObdBridge.assertSafeCommand`:** `53/53` passed
+- **Static HTML/JS Audit:** `465` IDs (`460` unique), `0` duplicates, `0` missing `$()` refs, `0` duplicate function names
+- **APK Audit:** `apksigner verify` (v2 + v3), `versionCode=500`, `versionName=5.0.0`, **zero `INTERNET` permission**, `0` `javac` warnings
 - **CI:** Automated check workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+- **Visual QA (Headless Chromium):** Mobile (`390×844` dark/light) and Desktop (`1280×800` left-rail) verified with `0` console/page errors
 - **Hardware Caveat:** Live Classic BT SPP / BLE testing on physical phones and vehicles (especially non-Punch.ev-LR models) has **not** been performed in this environment. Always validate parked in `READY` mode first.
 
 ## Repository Layout
