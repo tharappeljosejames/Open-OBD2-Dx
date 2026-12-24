@@ -6,17 +6,17 @@ Offline EV battery health diagnostics, multi-ECU UDS fault scanner (`2,478` Tata
 
 > **Independent Community Project (Non-Affiliation Notice):** Not affiliated with, endorsed by, or authorized by Tata Motors Limited, Tata Passenger Electric Mobility Limited, or any adapter vendor. Brand names are used strictly in plain text for compatibility identification under nominative fair use (Trade Marks Act, 1999 Sec. 30). See [`docs/LEGAL.md`](docs/LEGAL.md) for full DPDP Act 2023/Rules 2025, MV Act Sec. 184, CMVR, IT Act Sec. 43/66, and Consumer Protection disclosures.
 
-## Download (`v5.4.0` release APK · `v5.4.1` on `main`)
+## Download (`v5.4.1`)
 
-- **Android APK (`406 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v5_4_0.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v5.4.0/releases/TataEV_Care_Pro_v5_4_0.apk) *(rebuild `v5.4.1` locally with the release keystore for in-place upgrade)*
-- **SHA-256 checksum (`v5.4.0`):** [`releases/TataEV_Care_Pro_v5_4_0.apk.sha256`](releases/TataEV_Care_Pro_v5_4_0.apk.sha256)  
-  `25fcd9943789570087b09726d4ce6dd6c573b9bf67b19bcead56f9714b23ce50`
+- **Android APK (`430 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v5_4_1.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v5.4.1/releases/TataEV_Care_Pro_v5_4_1.apk) *(note: signed with a new key vs `v5.4.0` — export your History backup and uninstall `v5.4.0` before installing)*
+- **SHA-256 checksum:** [`releases/TataEV_Care_Pro_v5_4_1.apk.sha256`](releases/TataEV_Care_Pro_v5_4_1.apk.sha256)  
+  `491850300692d3a85bf63e6ea7e6796f6323df1926f71a8fbef7fa403a524096`
 - **Standalone Web App (`v5.4.1`):** [`assets/index.html`](assets/index.html) (also opens directly in desktop/mobile Chrome; modular source under [`src/web/`](src/web/))
 - **Previous Releases:** [GitHub Releases](https://github.com/tharappeljosejames/punchev-care-pro/releases) (superseded APKs are kept under their immutable release tags rather than on `main` to keep the repository lightweight)
 
 ## Quick Start
 
-1. Install **`TataEV_Care_Pro_v5_4_0.apk`** (or build `v5.4.1` with `./build.sh`) on Android 8.0+ (`minSdk 26`, `targetSdk 35`).
+1. Install **`TataEV_Care_Pro_v5_4_1.apk`** on Android 8.0+ (`minSdk 26`, `targetSdk 35`). *(If upgrading from `v5.4.0`, uninstall the old app first because the signing certificate changed.)*
 2. **Complete the 5-step First-Time Setup Wizard:** accept the 18+ parked/passenger safety & non-OEM acknowledgment (MV Act Sec. 184), then pick your Tata.ev model (**12 variants across 6 families**), nickname, tariff & currency (`₹`/`$`/`€`/`£`), units (`km/°C` or `mi/°F`), adapter type, and theme — or tap **Skip** (stays read-only locked).
 3. **Try offline immediately:** tap **Try Demo Car** to explore every tab (`Health`, `Monitor`, `DTCs`, `Sensors`, `History`, `Tests`, `Tech`), the **Pro EV Diagnostic Suite (`#v54SuiteCard`)**, **Studio 360° Render Deck**, revamped 4-mode **Digital Cockpit** (`Drive`/`Battery`/`Charge`/`HUD`), **Smart Charge & Trip Calculator**, and **Diagnostic Summary (Non-OEM)** without an OBD2 adapter.
 4. **Connect to your vehicle (parked, `READY` mode recommended):** pair a vLinker MC/FD or ELM327 Bluetooth adapter via **Classic BT SPP** or **BLE GATT** (4 UART profiles + dynamic fallback, MTU 247, BLE `CONNECTION_PRIORITY_HIGH`, and 15 s idle `ATRV` keep-alive heartbeat). On connect, **Auto-Pilot** automatically starts the rich persistent notification (**SoC%**, **12V Aux**, **kW**, **Range**, **Temp**, **Issues**, **Date/Time**, **Disconnect** & **Cockpit** buttons), runs **All Sensors → 7-ECU DTC Scan → Firmware IDs**, flags any out-of-range readings with parked-safe manual fix steps, and starts **live background polling** for the Digital Cockpit & Android Auto (configurable or pausable via the Auto-Pilot card; `Disconnect` stays enabled anytime).
