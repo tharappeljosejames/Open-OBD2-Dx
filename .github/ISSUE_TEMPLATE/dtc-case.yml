@@ -1,0 +1,26 @@
+name: DTC / Sub-Code Case Feedback
+description: Share a verified Tata.ev DTC + FTB sub-code and service outcome to improve non-OEM troubleshooting guidance.
+title: "[DTC Case] "
+labels: ["dtc", "community-data"]
+body:
+  - type: input
+    id: code
+    attributes:
+      label: ECU, Code & FTB Sub-Code
+      placeholder: e.g., BMS P0AA6(11) or VECU U0100(87)
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Copied Case Summary (Non-OEM) & Actual Remedy
+      description: Tap "Copy Case" on the DTC card and add what resolved it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy Confirmation
+      options:
+        - label: Confirmed no VIN, registration plate, or personal contact details are included.
+          required: true

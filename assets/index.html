@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v5.3.0 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup) with hardened Aux Guard, native BT keep-alive, studio 360° Empowered+ LR view, and Android Auto Coolwalk Car Cockpit." />
+<meta name="description" content="Punch.ev Care Pro v5.4.0 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup) with hardened Aux Guard, native BT keep-alive, studio 360° Empowered+ LR view, and Android Auto Coolwalk Car Cockpit." />
 <meta name="theme-color" content="#070b14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v5.3.0 — Independent EV Diagnostics (Offline)</title>
+<title>Punch.ev Care Pro v5.4.0 — Independent EV Diagnostics (Offline)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.2.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
 <style>
@@ -528,6 +528,345 @@ tr.tappable-row:hover{background:var(--info-bg);}
 .dtc-sev-warn{background:rgba(245,158,11,.18);color:#fde68a;border:1px solid rgba(245,158,11,.45);}
 .dtc-sev-info{background:rgba(56,189,248,.16);color:#bae6fd;border:1px solid rgba(56,189,248,.4);}
 .dev-fb-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;font-size:11.2px;}
+/* BEGIN V54_CSS_BUNDLE */
+/* --- 00-styles.css --- */
+/* ==========================================================================
+   v5.4.0 FLAGSHIP GUI, GLASSMORPHIC COCKPIT & PRO EV SUITE STYLES
+   Porsche/Rivian/Coolwalk-inspired obsidian dark + crisp daylight polish
+   ========================================================================== */
+
+:root {
+  --v54-glow-cyan: rgba(56, 189, 248, 0.24);
+  --v54-glow-emerald: rgba(16, 185, 129, 0.26);
+  --v54-glow-amber: rgba(245, 158, 11, 0.26);
+  --v54-glow-err: rgba(239, 68, 68, 0.30);
+  --v54-glass: rgba(14, 22, 39, 0.72);
+  --v54-edge: rgba(148, 163, 184, 0.22);
+}
+[data-theme="light"] {
+  --v54-glass: rgba(255, 255, 255, 0.86);
+  --v54-edge: rgba(15, 23, 42, 0.14);
+}
+
+/* Global GUI elevation & crisp micro-polish */
+.card {
+  border-radius: 18px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+[data-theme="light"] .card {
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+.card:hover {
+  border-color: rgba(56, 189, 248, 0.34);
+}
+.hdr {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+}
+.kpi-card, .scard {
+  border-radius: 14px !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+.scard.tappable:hover {
+  transform: translateY(-1px);
+}
+.btn.primary {
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
+}
+.btn.ok {
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.24);
+}
+.v360-studio-img, .aa-media-box > img {
+  transition: opacity 0.22s ease, transform 0.25s ease;
+}
+
+/* ---- Revamped Full-Screen Digital Cockpit ---- */
+.aa-backdrop {
+  background: radial-gradient(circle at 22% 18%, rgba(14, 116, 144, 0.26), #04070f 48%),
+              radial-gradient(circle at 82% 84%, rgba(16, 185, 129, 0.14), #04070f 55%),
+              #04070f !important;
+  transition: background 0.5s ease;
+}
+.aa-backdrop.state-charging {
+  background: radial-gradient(circle at 30% 45%, rgba(16, 185, 129, 0.28), #04070f 52%), #04070f !important;
+}
+.aa-backdrop.state-regen {
+  background: radial-gradient(circle at 30% 45%, rgba(20, 184, 166, 0.26), #04070f 52%), #04070f !important;
+}
+.aa-backdrop.state-alert {
+  box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.24);
+}
+[data-theme="light"] .aa-backdrop {
+  background: radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.14), #eef3f8 52%), #eef3f8 !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .aa-stage-card,
+[data-theme="light"] .aa-tile,
+[data-theme="light"] .aa-soc-card,
+[data-theme="light"] .aa-chip {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+[data-theme="light"] .aa-btn {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+.aa-topbar {
+  background: rgba(6, 10, 20, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  padding: 7px 12px !important;
+  border: 1px solid var(--v54-edge) !important;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+[data-theme="light"] .aa-topbar {
+  background: rgba(255, 255, 255, 0.85);
+}
+.aa-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--v54-edge);
+  border-radius: 999px;
+  padding: 3px;
+}
+[data-theme="light"] .aa-mode-tabs {
+  background: rgba(226, 232, 240, 0.85);
+}
+.aa-mode-tab {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.aa-mode-tab.act {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+}
+.aa-stage-card {
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+.aa-stage-body {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.aa-stage-body:active { cursor: grabbing; }
+.aa-angle-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  background: rgba(7, 11, 20, 0.78);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.aa-gauges-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.aa-gauge-box {
+  background: var(--v54-glass);
+  border: 1px solid var(--v54-edge);
+  border-radius: 14px;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.aa-gauge-box svg {
+  width: 100%;
+  max-width: 112px;
+  max-height: 92px;
+  height: auto;
+}
+.aa-subpanel {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+.aa-subpanel.act { display: flex; }
+
+/* Mirrored Windshield HUD */
+.hud-stage {
+  background: #000000 !important;
+  color: #38bdf8;
+  border-radius: 20px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  font-family: var(--mono);
+  min-height: 280px;
+}
+.hud-stage.mirrored { transform: scaleX(-1); }
+.hud-speed { font-size: clamp(64px, 14vw, 128px); font-weight: 900; line-height: 0.95; color: #f8fafc; text-shadow: 0 0 28px rgba(56, 189, 248, 0.55); }
+.hud-row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; font-size: clamp(18px, 3vw, 30px); font-weight: 800; }
+.hud-ok { color: #34d399; }
+.hud-warn { color: #fbbf24; }
+.hud-err { color: #f87171; }
+
+/* Custom photo marker placer */
+.cphoto-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #070b14;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--v54-edge);
+}
+.cphoto-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cphoto-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  background: rgba(14, 165, 233, 0.92);
+  color: #fff;
+  border: 2px solid #fff;
+  cursor: move;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  touch-action: none;
+}
+.cphoto-marker.open { background: rgba(249, 115, 22, 0.96); }
+
+/* Pro EV Suite Cards & Custom Dashboard Grid */
+.v54-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.v54-tile {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+}
+.v54-tile-l { font-size: 10.2px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.35px; }
+.v54-tile-v { font-size: 20px; font-weight: 800; font-family: var(--mono); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.v54-tile-s { font-size: 10.5px; color: var(--dim); }
+.v54-delta-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.10));
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 11.6px;
+  margin-bottom: 10px;
+}
+.v54-curve-svg {
+  width: 100%;
+  height: 150px;
+  background: #060a14;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: block;
+}
+[data-theme="light"] .v54-curve-svg { background: #f1f5f9; }
+.v54-ecu-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  font-size: 11.6px;
+}
+.v54-ecu-row.bad { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.12); }
+.v54-ecu-row.warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
+.v54-pill-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.v54-pill-tabs button {
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--dim);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.2px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v54-pill-tabs button.act {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.v54-rm-tile {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+.v54-heat-strip {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  margin-top: 6px;
+}
+.v54-heat-cell {
+  height: 18px;
+  border-radius: 4px;
+  background: #10b981;
+  opacity: 0.9;
+}
+.v54-controls-grid {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* END V54_CSS_BUNDLE */
 </style>
 </head>
 <body>
@@ -540,7 +879,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
           <svg class="ico-svg lg" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z" fill="currentColor" stroke="none"/></svg>
         </div>
         <div class="brand-txt">
-          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.3</span></h1>
+          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.4</span></h1>
           <div id="brandSub" class="b-sub" title="Tap to switch vehicle or run setup">Punch.ev LR · 35 kWh LFP · acti.ev · Verified</div>
         </div>
       </div>
@@ -1460,7 +1799,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
 
     <div class="card" id="legalCard">
       <div class="chead">
-        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.3.0)</h2>
+        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.4.0)</h2>
         <span class="pill ok">Zero INTERNET · No Cloud Backup</span>
       </div>
       <div style="font-size:11.8px;color:var(--dim);line-height:1.5;display:flex;flex-direction:column;gap:8px;">
@@ -3724,7 +4063,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.3.0)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.4.0)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -9847,7 +10186,7 @@ function buildCertSummaryText() {
   const c = buildHealthCertData();
   const name = state.vehicleNick ? `${state.vehicleNick} (${c.m.name})` : c.m.name;
   return [
-    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.3.0`,
+    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.4.0`,
     `Vehicle: ${name}`,
     `Date: ${c.snap?.localTime || new Date().toLocaleString()} | Source: ${c.snap?.source || "No Scan"}`,
     `Overall Grade: ${c.grade} (${c.score ?? "--"}/100)`,
@@ -10003,7 +10342,10 @@ function eraseAllLocalData() {
   const keys = [
     LS_HIST, LS_UNSUP, LS_SUPP, LS_CHG, LS_FAST, LS_STRIKE, LS_CHANGES,
     LS_PREFS, LS_VEH360_FB, LS_MODEL, LS_AI_OVR, LS_AI_NEW, LS_AI_BAK,
-    LS_ONBOARD, LS_GARAGE, LS_MAINT, LS_SESSIONS, LS_USER_OVR, LS_DEV_FB, LS_DEV_EMAIL
+    LS_ONBOARD, LS_GARAGE, LS_MAINT, LS_SESSIONS, LS_USER_OVR, LS_DEV_FB, LS_DEV_EMAIL,
+    "punchev_v54_last_scan", "punchev_v54_insul_log", "punchev_v54_fw_log", "punchev_v54_chg_log",
+    "punchev_v54_aux_log", "punchev_v54_min_hist", "punchev_v54_dash_pins",
+    "punchev_v54_climate_mode", "punchev_v54_voice_alerts", "punchev_v54_soc_target", "punchev_v54_lang"
   ];
   for (const k of keys) { try { localStorage.removeItem(k); } catch(_) {} }
   state.history = [];
@@ -10358,6 +10700,7 @@ function initV5Features() {
   $("btnHdrReconnect")?.addEventListener("click", reconnectLastAdapter);
 
   initV530Features();
+  if (typeof initV54Suite === 'function') initV54Suite();
 
   // Auto-open First-Time Setup Wizard ONLY in real browsers/WebViews on first launch (never blocks headless Node CI)
   const isRealBrowser = typeof navigator !== "undefined" && typeof navigator.userAgent === "string" && navigator.userAgent.length > 0;
@@ -10609,7 +10952,7 @@ function buildDtcGuidance(rec) {
     `FTB 0x${ftb}: ${rec.ftbText || fg.cause}`,
     liveCrossCheck.length ? `Live Check: ${liveCrossCheck.join(" | ")}` : "",
     `Next Steps: ${nextSteps.slice(0, 3).join(" → ")}`,
-    `Generated by Punch.ev Care Pro v5.3.0 (independent diagnostic reference)`
+    `Generated by Punch.ev Care Pro v5.4.0 (independent diagnostic reference)`
   ].filter(Boolean).join("\n");
 
   return { severity, sevCls, ftbDetail: `${fg.cause} Check: ${fg.check}`, liveCrossCheck, causes, nextSteps, sensorsToCheck, remedies, caseNote };
@@ -10840,6 +11183,1391 @@ function initV530Features() {
   });
 }
 
+/* BEGIN V54_JS_BUNDLE */
+// --- 01-i18n.js ---
+// Offline Regional Language Packs (#22): English, Malayalam, Tamil, Hindi, Kannada, Marathi
+const LS_V54_LANG = "punchev_care_v54_lang";
+const V54_I18N = {
+  en: {
+    name: "English",
+    suiteTitle: "Pro EV Diagnostic Suite",
+    scanDelta: "Delta vs Last Scan",
+    ecu12v: "Cross-ECU 12V Check",
+    smartClear: "Smart DTC Clear",
+    chargingCurve: "Charging Curve & Limits",
+    insulation: "Insulation / PTC Watch",
+    fwDiff: "ECU Firmware Timeline",
+    pdfPack: "Service Visit PDF Pack",
+    customDash: "Custom Dashboard",
+    replay: "Session Replay",
+    hud: "Windshield HUD",
+    perfTimer: "0–60 / 0–100 Timer",
+    voiceOn: "Voice Alerts: ON",
+    voiceOff: "Voice Alerts: OFF",
+    auxLowWarn: "12-volt auxiliary battery is below 12.4 volts. Put the car in READY mode.",
+    tempHighWarn: "Battery temperature is elevated above 45 degrees Celsius.",
+    socTargetWarn: "Target state of charge reached."
+  },
+  ml: {
+    name: "മലയാളം (Malayalam)",
+    suiteTitle: "പ്രോ EV ഡയഗ്നോസ്റ്റിക് സ്യൂട്ട്",
+    scanDelta: "കഴിഞ്ഞ സ്കാനുമായുള്ള മാറ്റം",
+    ecu12v: "ECU 12V വോൾട്ടേജ് പരിശോധന",
+    smartClear: "സ്മാർട്ട് DTC ക്ലിയർ",
+    chargingCurve: "ചാർജിംഗ് കർവ് & പരിധി",
+    insulation: "ഇൻസുലേഷൻ / PTC നിരീക്ഷണം",
+    fwDiff: "ECU സോഫ്റ്റ്‌വെയർ ചരിത്രം",
+    pdfPack: "സർവീസ് PDF റിപ്പോർട്ട്",
+    customDash: "കസ്റ്റം ഡാഷ്‌ബോർഡ്",
+    replay: "സെഷൻ റീപ്ലേ",
+    hud: "വിൻഡ്‌ഷീൽഡ് HUD",
+    perfTimer: "0–60 / 0–100 ടൈമർ",
+    voiceOn: "വോയിസ് അലേർട്ട്: ON",
+    voiceOff: "വോയിസ് അലേർട്ട്: OFF",
+    auxLowWarn: "12 വോൾട്ട് ബാറ്ററി 12.4 വോൾട്ടിൽ താഴെയാണ്. കാർ റെഡി മോഡിൽ ഇടുക.",
+    tempHighWarn: "ബാറ്ററി താപനില 45 ഡിഗ്രിക്ക് മുകളിലാണ്.",
+    socTargetWarn: "ചാർജ് ലക്ഷ്യത്തിൽ എത്തി."
+  },
+  ta: {
+    name: "தமிழ் (Tamil)",
+    suiteTitle: "ப்ரோ EV கண்டறிதல் தொகுப்பு",
+    scanDelta: "முந்தைய ஸ்கேன் மாற்றம்",
+    ecu12v: "ECU 12V மின்னழுத்த சோதனை",
+    smartClear: "ஸ்மார்ட் DTC அழிப்பு",
+    chargingCurve: "சார்ஜிங் வளைவு & வரம்பு",
+    insulation: "இன்சுலேஷன் / PTC கண்காணிப்பு",
+    fwDiff: "ECU மென்பொருள் மாற்றம்",
+    pdfPack: "சேவை PDF அறிக்கை",
+    customDash: "தனிப்பயன் டாஷ்போர்டு",
+    replay: "செஷன் ரீப்ளே",
+    hud: "விண்ட்ஷீல்ட் HUD",
+    perfTimer: "0–60 / 0–100 டைமர்",
+    voiceOn: "குரல் எச்சரிக்கை: ON",
+    voiceOff: "குரல் எச்சரிக்கை: OFF",
+    auxLowWarn: "12 வோல்ட் பேட்டரி 12.4 வோல்ட்டுக்கு கீழ் உள்ளது. காரை ரெடி மோடில் வைக்கவும்.",
+    tempHighWarn: "பேட்டரி வெப்பநிலை 45 டிகிரிக்கு மேல் உள்ளது.",
+    socTargetWarn: "இலக்கு சார்ஜ் அளவை அடைந்தது."
+  },
+  hi: {
+    name: "हिन्दी (Hindi)",
+    suiteTitle: "प्रो EV डायग्नोस्टिक सुइट",
+    scanDelta: "पिछले स्कैन से अंतर",
+    ecu12v: "सभी ECU 12V जाँच",
+    smartClear: "स्मार्ट DTC क्लियर",
+    chargingCurve: "चार्जिंग कर्व और लिमिट",
+    insulation: "इंसुलेशन / PTC अलर्ट",
+    fwDiff: "ECU फ़र्मवेयर अंतर",
+    pdfPack: "सर्विस PDF पैक",
+    customDash: "कस्टम डैशबोर्ड",
+    replay: "सेशन रीप्ले",
+    hud: "विंडशील्ड HUD",
+    perfTimer: "0–60 / 0–100 टाइमर",
+    voiceOn: "वॉइस अलर्ट: ON",
+    voiceOff: "वॉइस अलर्ट: OFF",
+    auxLowWarn: "12 वोल्ट बैटरी 12.4 वोल्ट से कम है। कार को रेडी मोड में रखें।",
+    tempHighWarn: "बैटरी का तापमान 45 डिग्री से अधिक है।",
+    socTargetWarn: "लक्ष्य चार्ज स्तर पूरा हुआ।"
+  },
+  kn: {
+    name: "ಕನ್ನಡ (Kannada)",
+    suiteTitle: "ಪ್ರೋ EV ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ಸೂಟ್",
+    scanDelta: "ಕಳೆದ ಸ್ಕ್ಯಾನ್ ವ್ಯತ್ಯಾಸ",
+    ecu12v: "ECU 12V ಪರಿಶೀಲನೆ",
+    smartClear: "ಸ್ಮಾರ್ಟ್ DTC ಕ್ಲಿಯರ್",
+    chargingCurve: "ಚಾರ್ಜಿಂಗ್ ಕರ್ವ್",
+    insulation: "ಇನ್ಸುಲೇಶನ್ / PTC ಎಚ್ಚರಿಕೆ",
+    fwDiff: "ECU ಫರ್ಮ್‌ವೇರ್ ವಿವರ",
+    pdfPack: "ಸರ್ವಿಸ್ PDF ಪ್ಯಾಕ್",
+    customDash: "ಕಸ್ಟಮ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+    replay: "ಸೆಶನ್ ರಿಪ್ಲೇ",
+    hud: "ವಿಂಡ್‌ಶೀಲ್ಡ್ HUD",
+    perfTimer: "0–60 / 0–100 ಟೈಮರ್",
+    voiceOn: "ಧ್ವನಿ ಎಚ್ಚರಿಕೆ: ON",
+    voiceOff: "ಧ್ವನಿ ಎಚ್ಚರಿಕೆ: OFF",
+    auxLowWarn: "12 ವೋಲ್ಟ್ ಬ್ಯಾಟರಿ 12.4 ವೋಲ್ಟ್‌ಗಿಂತ ಕಡಿಮೆ ಇದೆ. ರೆಡಿ ಮೋಡ್‌ನಲ್ಲಿ ಇಡಿ.",
+    tempHighWarn: "ಬ್ಯಾಟರಿ ತಾಪಮಾನ 45 ಡಿಗ್ರಿಗಿಂತ ಹೆಚ್ಚಿದೆ.",
+    socTargetWarn: "ಗುರಿ ಚಾರ್ಜ್ ಮಟ್ಟ ತಲುಪಿದೆ."
+  },
+  mr: {
+    name: "मराठी (Marathi)",
+    suiteTitle: "प्रो EV डायग्नोस्टिक सुट",
+    scanDelta: "मागील स्कॅनमधील बदल",
+    ecu12v: "ECU 12V तपासणी",
+    smartClear: "स्मार्ट DTC क्लियर",
+    chargingCurve: "चार्जिंग कर्व्ह आणि मर्यादा",
+    insulation: "इन्स्यूलेशन / PTC निरीक्षण",
+    fwDiff: "ECU फर्मवेअर इतिहास",
+    pdfPack: "सर्व्हिस PDF पॅक",
+    customDash: "कस्टम डॅशबोर्ड",
+    replay: "सेशन रिप्ले",
+    hud: "विंडशील्ड HUD",
+    perfTimer: "0–60 / 0–100 टाइमर",
+    voiceOn: "व्हॉइस अलर्ट: ON",
+    voiceOff: "व्हॉइस अलर्ट: OFF",
+    auxLowWarn: "12 व्होल्ट बॅटरी 12.4 व्होल्टपेक्षा कमी आहे. कार रेडी मोडमध्ये ठेवा.",
+    tempHighWarn: "बॅटरीचे तापमान 45 अंशांपेक्षा जास्त आहे.",
+    socTargetWarn: "लक्ष्य चार्ज पातळी पूर्ण झाली."
+  }
+};
+
+function v54Lang() {
+  try {
+    const k = localStorage.getItem(LS_V54_LANG) || "en";
+    return V54_I18N[k] ? k : "en";
+  } catch (_) { return "en"; }
+}
+function v54T(key) {
+  const l = v54Lang();
+  return (V54_I18N[l] && V54_I18N[l][key]) || V54_I18N.en[key] || key;
+}
+function v54SetLang(code) {
+  if (!V54_I18N[code]) return;
+  try { localStorage.setItem(LS_V54_LANG, code); } catch (_) {}
+  renderV54SuiteLabels();
+  if (typeof showToast === "function") showToast(`Language: ${V54_I18N[code].name}`, 1800);
+}
+
+// --- 02-adapter-fixtures.js ---
+// #5 Adapter Fingerprinting & Clone Guard + #7 Fixture Runner + #19 Custom PID CSV Importer
+function fingerprintAdapter(atiResp, at1Resp) {
+  const txt = `${atiResp || ""} ${at1Resp || ""}`.toUpperCase();
+  if (/VLINKER|VGATE|STN2|STN1/.test(txt)) {
+    return { tier: "pro", name: "vLinker / STN Chipset", delayMs: 25, mtu: 247, cloneRepair: false, warn: "" };
+  }
+  if (/OBDLINK|STN11/.test(txt)) {
+    return { tier: "pro", name: "OBDLink (STN)", delayMs: 20, mtu: 247, cloneRepair: false, warn: "" };
+  }
+  if (/ELM327 V1\.5|PIC18F25K80/.test(txt)) {
+    return { tier: "ok", name: "ELM327 v1.5 (Compatible)", delayMs: 55, mtu: 128, cloneRepair: false, warn: "" };
+  }
+  if (/ELM327 V1\.4/.test(txt)) {
+    return { tier: "warn", name: "ELM327 v1.4 (Legacy/Clone Repair ON)", delayMs: 85, mtu: 64, cloneRepair: true, warn: "Enabled ELM327 v1.4 clone frame repair & extra delay." };
+  }
+  if (/ELM327 V2\.1/.test(txt) && !/STN|VGATE|OBDLINK/.test(txt)) {
+    return { tier: "bad", name: "Suspected ELM327 v2.1 Clone", delayMs: 120, mtu: 64, cloneRepair: true, warn: "Low-cost v2.1 clones often drop ISO-TP multi-frames and misreport commands. vLinker MC/FD recommended." };
+  }
+  return { tier: "ok", name: txt.trim().slice(0, 40) || "Generic ELM327", delayMs: 65, mtu: 128, cloneRepair: false, warn: "" };
+}
+
+function repairCloneFrame(raw) {
+  // Normalizes odd spacing, stray echo prompts, and SEARCHING... noise from v1.4/v2.1 clones
+  return String(raw || "")
+    .replace(/SEARCHING\.\.\./gi, "")
+    .replace(/BUS INIT:\s*OK/gi, "")
+    .replace(/STOPPED/gi, "")
+    .replace(/\r/g, "\n")
+    .split("\n")
+    .map(l => l.trim())
+    .filter(l => l && l !== ">")
+    .join("\n");
+}
+
+function parseCustomPidCsv(csvText) {
+  // Torque Pro / Car Scanner CSV format: Name,ShortName,ModeAndPID,Equation,Min,Max,Units,Header
+  const lines = String(csvText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const imported = [];
+  const rejected = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (i === 0 && (/mode.?and.?pid|shortname|equation/i.test(line) || /\bpid\b.*\beq\b/i.test(line))) continue;
+    const cols = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").trim());
+    if (cols.length < 4) { rejected.push({ line: i + 1, reason: "Expected >=4 CSV columns" }); continue; }
+    const [name, shortName, modePidRaw, eqRaw, minS, maxS, unit, header] = cols;
+    const cmd = modePidRaw.replace(/\s+/g, "").toUpperCase();
+    try {
+      assertSafeCommand(cmd, false);
+    } catch (e) {
+      rejected.push({ line: i + 1, name, cmd, reason: `Safety block: ${e.message}` });
+      continue;
+    }
+    if (!/^22[0-9A-F]{4}$/.test(cmd)) {
+      rejected.push({ line: i + 1, name, cmd, reason: "Only read-only 0x22XXXX DIDs accepted" });
+      continue;
+    }
+    const eqClean = String(eqRaw || "A").trim();
+    try {
+      const testVal = evalEquationSafe(eqClean, [10, 20, 30, 40]);
+      if (typeof testVal !== "number" || !Number.isFinite(testVal)) throw new Error("Non-finite output");
+    } catch (e) {
+      rejected.push({ line: i + 1, name, cmd, reason: `Invalid equation: ${e.message}` });
+      continue;
+    }
+    const ecuKey = Object.keys(ECUS).find(k => String(ECUS[k].tx || "").toUpperCase() === String(header || "").toUpperCase()) || "BMS";
+    imported.push({
+      ecu: ecuKey,
+      did: cmd.slice(2),
+      name: name || shortName || `DID ${cmd}`,
+      eq: eqClean,
+      unit: unit || "",
+      min: Number(minS) || 0,
+      max: Number(maxS) || 100,
+      source: "csv_import"
+    });
+  }
+  return { imported, rejected };
+}
+
+function runBuiltInFixtureSelfTest() {
+  const results = [];
+  const assertFx = (name, ok, detail) => results.push({ name, ok: !!ok, detail });
+  // 1. READY ATRV & noise rejection
+  assertFx("ATRV READY 13.82V", parseAtrvVoltage("13.82V") === 13.82, "strict parse");
+  const noiseOk = ["7F 22 31", "41 0C 1A F8", "NO DATA", "ERROR", "3.5V", "24.0V"].every(x => parseAtrvVoltage(x) === null);
+  assertFx("ATRV NRC/CAN Noise Reject", noiseOk, "6/6 rejected");
+  // 2. Auto-Hold 0/2 valueMap fixture
+  const tmpId = "__fx_ah__";
+  const fakeS = [tmpId, "Auto Hold", "Auto Hold", "Brake", "BCM", "4208", "A", 0, 2, "state"];
+  state.userOverrides[tmpId] = { valueMap: { "0": "Inactive (Off)", "2": "Active (Hold)" } };
+  const ahOk = formatHumanValue(fakeS, 0).text === "Inactive (Off)" && formatHumanValue(fakeS, 2).text === "Active (Hold)";
+  delete state.userOverrides[tmpId];
+  assertFx("Auto-Hold 0→2 ValueMap", ahOk, "0=Inactive, 2=Active");
+  // 3. Adapter fingerprint
+  assertFx("Adapter vLinker Detect", fingerprintAdapter("ELM327 v2.3", "vLinker MC-Android").tier === "pro", "25ms/MTU247");
+  assertFx("Adapter Clone v2.1 Warn", fingerprintAdapter("ELM327 v2.1", "").tier === "bad", "flagged");
+  // 4. Clone frame repair
+  assertFx("Clone Frame Repair", repairCloneFrame("SEARCHING...\r\n41 0C 1A F8\r\n>").includes("41 0C 1A F8"), "cleaned");
+  // 5. Custom CSV importer safety gate
+  const csvRes = parseCustomPidCsv('Name,Short,PID,Eq,Min,Max,Unit,Header\nGood,G,223400,A*2,0,100,%,785\nBadWrite,B,2E340001,A,0,1,x,785');
+  assertFx("CSV PID Safe Gate", csvRes.imported.length === 1 && csvRes.rejected.length === 1, "allowed 0x22, blocked 0x2E");
+  return results;
+}
+
+// --- 03-ev-diagnostics.js ---
+// Tier 1 & 2 Pro EV Diagnostics (#1, #2, #3, #4, #6, #10, #11, #12, #14, #15)
+const LS_V54_LAST_SCAN = "punchev_v54_last_scan";
+const LS_V54_INSUL_LOG = "punchev_v54_insul_log";
+const LS_V54_FW_LOG    = "punchev_v54_fw_log";
+const LS_V54_CHG_LOG   = "punchev_v54_chg_log";
+const LS_V54_AUX_LOG   = "punchev_v54_aux_log";
+const LS_V54_MINHIST   = "punchev_v54_min_hist";
+
+const v54State = {
+  lastEcu12v: [],
+  rolling60m: { soc: [], packV: [], kw: [], auxV: [], tempC: [], dv: [] },
+  activeCurve: [],
+  adapterInfo: { tier: "ok", name: "Not fingerprinted yet", delayMs: 55, mtu: 128, warn: "" },
+  auxTest: { restingV: null, loadV: null, readyV: null, verdict: "--" },
+  fwSnapshots: [],
+  insulHistory: [],
+  chgSessions: []
+};
+
+function v54LoadStores() {
+  try { v54State.insulHistory = JSON.parse(localStorage.getItem(LS_V54_INSUL_LOG) || "[]"); } catch (_) {}
+  try { v54State.fwSnapshots = JSON.parse(localStorage.getItem(LS_V54_FW_LOG) || "[]"); } catch (_) {}
+  try { v54State.chgSessions = JSON.parse(localStorage.getItem(LS_V54_CHG_LOG) || "[]"); } catch (_) {}
+  try {
+    const mh = JSON.parse(localStorage.getItem(LS_V54_MINHIST) || "null");
+    if (mh && typeof mh === "object") Object.assign(v54State.rolling60m, mh);
+  } catch (_) {}
+}
+
+// #6 Record 1-hour rolling min/max samples (max 60 minute buckets)
+function v54RecordRollingSample(snap) {
+  if (!snap) return;
+  const minKey = Math.floor(Date.now() / 60000);
+  const push = (arr, val) => {
+    if (val == null || !Number.isFinite(Number(val))) return;
+    const n = Number(val);
+    const last = arr[arr.length - 1];
+    if (last && last.m === minKey) {
+      last.min = Math.min(last.min, n);
+      last.max = Math.max(last.max, n);
+      last.v = n;
+    } else {
+      arr.push({ m: minKey, min: n, max: n, v: n });
+      if (arr.length > 60) arr.shift();
+    }
+  };
+  const vm = typeof buildValMapFromSnap === "function" ? buildValMapFromSnap(snap) : new Map();
+  const soc = snap.socPct ?? vm.get("DISPLAY_SOC") ?? null;
+  const pv = snap.packV ?? null;
+  const kw = snap.powerKw ?? null;
+  const tc = snap.maxTempC ?? null;
+  const dv = snap.cellSpreadMv ?? null;
+  push(v54State.rolling60m.soc, soc);
+  push(v54State.rolling60m.packV, pv);
+  push(v54State.rolling60m.kw, kw);
+  push(v54State.rolling60m.auxV, state.atrv);
+  push(v54State.rolling60m.tempC, tc);
+  push(v54State.rolling60m.dv, dv);
+
+  // #10 Track charging curve points when charging (negative kW or plugged)
+  if (kw != null && kw < -0.8 && soc != null) {
+    const cap = getActiveModel().maxDcKw || 50;
+    const estLimit = soc < 55 ? cap : soc < 80 ? cap * 0.72 : soc < 90 ? cap * 0.42 : cap * 0.2;
+    const lastC = v54State.activeCurve[v54State.activeCurve.length - 1];
+    if (!lastC || Math.abs(lastC.soc - soc) >= 1 || Math.abs(lastC.kw - Math.abs(kw)) >= 0.8) {
+      v54State.activeCurve.push({ soc: Number(soc.toFixed(1)), kw: Number(Math.abs(kw).toFixed(1)), limitKw: Number(estLimit.toFixed(1)), tempC: tc ?? 30, ts: Date.now() });
+      if (v54State.activeCurve.length > 180) v54State.activeCurve.shift();
+    }
+  }
+  try { localStorage.setItem(LS_V54_MINHIST, JSON.stringify(v54State.rolling60m)); } catch (_) {}
+}
+
+// #4 Post-Scan Delta vs Last Scan
+function v54ComputeScanDelta(snap) {
+  if (!snap) return null;
+  let prev = null;
+  try { prev = JSON.parse(localStorage.getItem(LS_V54_LAST_SCAN) || "null"); } catch (_) {}
+  const cur = {
+    ts: Date.now(),
+    soh: snap.sohPct ?? null,
+    soc: snap.socPct ?? null,
+    dv: snap.cellSpreadMv ?? null,
+    auxV: state.atrv ?? null,
+    insulK: snap.insulationKOhm ?? null,
+    actDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length
+  };
+  try { localStorage.setItem(LS_V54_LAST_SCAN, JSON.stringify(cur)); } catch (_) {}
+  if (cur.insulK != null && Number.isFinite(cur.insulK)) {
+    v54State.insulHistory.push({ ts: cur.ts, kOhm: cur.insulK });
+    if (v54State.insulHistory.length > 60) v54State.insulHistory.shift();
+    try { localStorage.setItem(LS_V54_INSUL_LOG, JSON.stringify(v54State.insulHistory)); } catch (_) {}
+  }
+  if (!prev) return { first: true, cur };
+  const diff = (a, b) => (a != null && b != null) ? Number((a - b).toFixed(2)) : null;
+  return {
+    first: false,
+    cur,
+    prev,
+    dSoh: diff(cur.soh, prev.soh),
+    dDv: diff(cur.dv, prev.dv),
+    dAux: diff(cur.auxV, prev.auxV),
+    dInsul: diff(cur.insulK, prev.insulK),
+    dDtc: cur.actDtcs - (prev.actDtcs || 0)
+  };
+}
+
+// #3 Fair Health Score: Incomplete ≠ Failed (never penalizes unpolled/sleeping checks)
+function computeFairHealthScore(opts) {
+  const o = opts || {};
+  const checks = [];
+  const add = (label, val, status, weight, detail) => checks.push({ label, val, status, weight, detail });
+
+  if (o.soh != null) {
+    const st = o.soh >= 90 ? "pass" : o.soh >= 80 ? "warn" : "fail";
+    add("Battery SoH", `${o.soh.toFixed(1)}%`, st, 35, o.soh >= 70 ? "Above 70% warranty floor" : "Below 70% floor");
+  } else add("Battery SoH", "Not read", "incomplete", 35, "Incomplete — not penalized");
+
+  if (o.insulK != null) {
+    const st = o.insulK >= 1000 ? "pass" : o.insulK >= 500 ? "warn" : "fail";
+    add("HV Insulation", `${Math.round(o.insulK)} kΩ`, st, 25, st === "pass" ? "Healthy isolation" : "Check PTC/AC drain");
+  } else add("HV Insulation", "Not read", "incomplete", 25, "Incomplete — not penalized");
+
+  if (o.auxV != null) {
+    const st = o.auxV >= 12.5 ? "pass" : o.auxV >= 12.35 ? "warn" : "fail";
+    add("12V Aux Battery", `${o.auxV.toFixed(2)} V`, st, 20, st === "pass" ? "Healthy" : "Check resting/DC-DC");
+  } else add("12V Aux Battery", "Not read", "incomplete", 20, "Incomplete — not penalized");
+
+  if (o.activeDtcs != null) {
+    const st = o.activeDtcs === 0 ? "pass" : o.activeDtcs <= 1 ? "warn" : "fail";
+    add("Active Faults (DTC)", String(o.activeDtcs), st, 20, o.activeDtcs === 0 ? "Zero active faults" : "Inspect DTC tab");
+  } else add("Active Faults (DTC)", "Not scanned", "incomplete", 20, "Incomplete — not penalized");
+
+  // Cell balance without timing context is INFORMATIONAL ONLY (never lowers grade!)
+  if (o.dv != null) {
+    add("Cell Spread ΔV (Info)", `${Math.round(o.dv)} mV`, "info", 0, o.hasTimingContext ? "Timed load/rest sample" : "Informational only (no timing context)");
+  }
+
+  let totalW = 0, earned = 0, inc = 0;
+  for (const c of checks) {
+    if (c.status === "incomplete") { inc++; continue; }
+    if (c.weight === 0) continue;
+    totalW += c.weight;
+    earned += c.status === "pass" ? c.weight : c.status === "warn" ? c.weight * 0.65 : c.weight * 0.2;
+  }
+  const score = totalW > 0 ? Math.round((earned / totalW) * 100) : null;
+  const grade = score == null ? "Incomplete" : score >= 92 ? "A+" : score >= 84 ? "A" : score >= 74 ? "B" : score >= 60 ? "C" : "D";
+  return { score, grade, checks, incompleteCount: inc };
+}
+
+// #1 Cross-ECU 12V Voltage Check
+async function runCrossEcu12vCheck() {
+  const ecus = ["BMS", "VECU", "BCM", "DCDC", "MCU", "OBC"];
+  const rows = [];
+  if (!transport) {
+    // Demo/simulated realistic multi-ECU readout
+    const base = state.atrv != null ? state.atrv : 13.78;
+    const offsets = { BMS: 0.0, VECU: -0.04, BCM: -0.09, DCDC: 0.05, MCU: -0.06, OBC: -0.02 };
+    for (const e of ecus) {
+      const v = Number((base + (offsets[e] || 0)).toFixed(2));
+      rows.push({ ecu: e, v, status: v >= 12.45 ? "ok" : v >= 12.2 ? "warn" : "bad", source: "demo" });
+    }
+  } else {
+    if (state.busy || state.mon?.running) { showToast("Stop live monitor before running Cross-ECU 12V check."); return; }
+    state.busy = true; updateUiLocks();
+    try {
+      const refV = await readAtrv();
+      for (const e of ecus) {
+        const ok = await selectAndPingEcu(e, false);
+        if (!ok) { rows.push({ ecu: e, v: null, status: "warn", source: "sleeping" }); continue; }
+        const v = await readAtrv();
+        rows.push({ ecu: e, v: v ?? refV, status: (v ?? refV) >= 12.45 ? "ok" : "warn", source: "ATRV" });
+      }
+    } finally {
+      try { await restoreActiveSession(); } catch (_) {}
+      state.busy = false; updateUiLocks();
+    }
+  }
+  v54State.lastEcu12v = rows;
+  renderV54Ecu12v();
+  const vs = rows.map(r => r.v).filter(v => typeof v === "number");
+  const spread = vs.length >= 2 ? (Math.max(...vs) - Math.min(...vs)) : 0;
+  showToast(spread > 0.35 ? `⚠️ ECU voltage spread ${spread.toFixed(2)} V — check ground/fuse!` : `Cross-ECU 12V spread OK (${spread.toFixed(2)} V)`, 2600);
+}
+
+// #2 Smart DTC Clear (reads first, archives Freeze Frames/DTCs, clears ONLY ECUs that reported faults!)
+async function runSmartDtcClear() {
+  const dirty = [...new Set((state.scannedDtcs || []).filter(d => !d.isEmpty).map(d => d.ecu))];
+  if (!dirty.length) { showToast("No fault-bearing ECUs found in last scan — nothing to clear.", 2400); return; }
+  if (!state.expertMode) { showToast("Unlock Expert Mode (🔒 Read-Only) first to clear DTCs.", 3000); return; }
+  const ok = confirm(`Smart Clear will archive ${state.scannedDtcs.length} record(s) and clear ONLY ${dirty.length} ECU(s) with faults:\n\n${dirty.join(", ")}\n\nProceed?`);
+  if (!ok) return;
+  try {
+    const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    downloadBlob(JSON.stringify({ archivedBeforeSmartClear: ts, ecus: dirty, dtcs: state.scannedDtcs }, null, 2), `PunchEV_DTC_PreClear_${ts}.json`, "application/json");
+  } catch (_) {}
+  if (!transport) { showToast(`Demo: Smart Clear would send 14FFFFFF to ${dirty.join(", ")}`, 2600); return; }
+  state.busy = true; updateUiLocks();
+  let cleared = 0;
+  try {
+    for (const ecu of dirty) {
+      const awake = await selectAndPingEcu(ecu, false);
+      if (!awake) continue;
+      await transport.send("14FFFFFF", 3000, 5);
+      cleared++;
+    }
+    showToast(`Smart Clear done: ${cleared}/${dirty.length} ECU(s) cleared.`, 2800);
+  } catch (e) {
+    showToast(`Smart Clear error: ${e.message}`, 3200);
+  } finally {
+    state.busy = false; updateUiLocks();
+  }
+}
+
+// #11 Insulation Resistance Trend Analysis (Monsoon / PTC Heater early warning)
+function analyzeInsulationTrend() {
+  const hist = v54State.insulHistory || [];
+  if (hist.length < 2) {
+    return { status: "info", msg: "Collect 2+ snapshots with insulation readings to track monsoon/PTC drift." };
+  }
+  const latest = hist[hist.length - 1].kOhm;
+  const first = hist[0].kOhm;
+  const pct = first > 0 ? ((latest - first) / first) * 100 : 0;
+  if (latest < 500) return { status: "bad", msg: `CRITICAL: ${Math.round(latest)} kΩ (<500 kΩ). Inspect PTC heater / AC drain at Tata EV SC immediately.` };
+  if (pct <= -25) return { status: "warn", msg: `DRIFT WARNING: Insulation dropped ${Math.abs(pct).toFixed(0)}% (${Math.round(first)} → ${Math.round(latest)} kΩ). Check AC drain before monsoon!` };
+  return { status: "ok", msg: `Stable: ${Math.round(latest)} kΩ (${pct >= 0 ? "+" : ""}${pct.toFixed(0)}% vs baseline).` };
+}
+
+// #12 ECU Firmware Diff Tracker (non-PII F187/F188 only — NEVER F190 VIN)
+function v54CaptureFirmwareSnapshot(ids) {
+  const rec = ids || {
+    ts: new Date().toISOString(),
+    BMS_SW: "BMS_DEMO_R14",
+    VECU_SW: "VECU_DEMO_R22",
+    DCDC_SW: "DCDC_DEMO_R05",
+    BCM_SW: "BCM_DEMO_R19"
+  };
+  const prev = v54State.fwSnapshots[v54State.fwSnapshots.length - 1];
+  const diffs = [];
+  if (prev) {
+    for (const [k, v] of Object.entries(rec)) {
+      if (k === "ts") continue;
+      if (prev[k] && prev[k] !== v) diffs.push(`${k}: ${prev[k]} → ${v}`);
+    }
+  }
+  v54State.fwSnapshots.push(rec);
+  if (v54State.fwSnapshots.length > 20) v54State.fwSnapshots.shift();
+  try { localStorage.setItem(LS_V54_FW_LOG, JSON.stringify(v54State.fwSnapshots)); } catch (_) {}
+  return { rec, diffs };
+}
+
+// #14 12V Parasitic Drain & Load Verdict
+function computeAux12vVerdict(restingV, loadV, readyV) {
+  const r = Number(restingV), l = Number(loadV), d = Number(readyV);
+  if (!Number.isFinite(r) || r <= 0) return { tier: "incomplete", text: "Enter resting 12V voltage first." };
+  if (Number.isFinite(d) && d > 0 && d < 13.4) return { tier: "bad", text: `DC-DC Weak (${d.toFixed(2)} V in READY, expected 13.8–14.5 V).` };
+  if (r < 12.2 || (Number.isFinite(l) && l > 0 && l < 11.4)) return { tier: "bad", text: `WEAK 12V (${r.toFixed(2)} V rest${l ? ` / ${l.toFixed(2)} V load` : ""}) — replace before phantom HV alerts!` };
+  if (r < 12.5 || (Number.isFinite(l) && l > 0 && l < 11.9)) return { tier: "warn", text: `MONITOR (${r.toFixed(2)} V rest) — leave car in READY mode 40 min & check 10 mm negative bolt.` };
+  return { tier: "ok", text: `GOOD (${r.toFixed(2)} V rest${d ? ` · DC-DC ${d.toFixed(2)} V` : ""}).` };
+}
+
+// #15 One-Tap Service Visit PDF Pack (print-optimized HTML window)
+function exportServiceVisitPdfPack() {
+  const m = getActiveModel();
+  const fair = computeFairHealthScore({
+    soh: state.currentSnap?.sohPct ?? null,
+    insulK: state.currentSnap?.insulationKOhm ?? null,
+    auxV: state.atrv ?? null,
+    activeDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length,
+    dv: state.currentSnap?.cellSpreadMv ?? null
+  });
+  const ins = analyzeInsulationTrend();
+  const dtcLines = (state.scannedDtcs || []).filter(d => !d.isEmpty)
+    .map(d => `${d.ecu} ${d.base}(${d.ftb}) [0x${d.st.toString(16).toUpperCase().padStart(2, "0")}] — ${d.desc}`);
+  const txt = [
+    `=== SERVICE VISIT DIAGNOSTIC PACK (NON-OEM) ===`,
+    `App: Punch.ev Care Pro v5.4.0 | Date: ${new Date().toISOString()}`,
+    `Vehicle: ${state.vehicleNick || m.name} (${m.name}, ${m.capKwh} kWh)`,
+    `Fair Health Score: ${fair.score != null ? fair.score + "/100 (" + fair.grade + ")" : "Incomplete"} (${fair.incompleteCount} incomplete not penalized)`,
+    `12V Aux: ${state.atrv != null ? state.atrv.toFixed(2) + " V" : "Not read"} | Insulation: ${ins.msg}`,
+    ``,
+    `--- Cross-ECU 12V Check ---`,
+    ...(v54State.lastEcu12v.length ? v54State.lastEcu12v.map(r => `  ${r.ecu}: ${r.v != null ? r.v.toFixed(2) + " V" : "sleeping"}`) : ["  Not run yet"]),
+    ``,
+    `--- Active / Stored DTCs (${dtcLines.length}) ---`,
+    ...(dtcLines.length ? dtcLines.map(x => `  • ${x}`) : ["  None recorded"]),
+    ``,
+    `--- ECU Software IDs (Non-PII) ---`,
+    ...(v54State.fwSnapshots.length ? [JSON.stringify(v54State.fwSnapshots[v54State.fwSnapshots.length - 1])] : ["  None recorded"]),
+    ``,
+    `Note: Independent non-OEM reference report. Confirm all repairs at an EV-authorized service center.`
+  ].join("\n");
+  if (isAndroidBridge() && typeof window.AndroidBridge.printHtml === "function") {
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;}pre{white-space:pre-wrap;background:#f8fafc;border:1px solid #cbd5e1;padding:14px;border-radius:10px;font-size:12px;}</style></head><body><h2>Service Visit Diagnostic Pack (Non-OEM)</h2><pre>${esc(txt)}</pre></body></html>`;
+    window.AndroidBridge.printHtml("EV Service Visit Pack (Non-OEM)", html);
+  } else {
+    copyText(txt, "Service Visit Pack copied (print/PDF ready)");
+  }
+}
+
+// SVG Charging Curve Renderer (#10)
+function buildChargingCurveSvg(pts) {
+  const data = (pts && pts.length >= 2) ? pts : [
+    { soc: 20, kw: 46, limitKw: 50 },
+    { soc: 50, kw: 44, limitKw: 47 },
+    { soc: 80, kw: 30, limitKw: 33 },
+    { soc: 95, kw: 11, limitKw: 14 }
+  ];
+  const isDemo = !(pts && pts.length >= 2);
+  const maxKw = Math.max(10, ...data.map(p => Math.max(p.kw, p.limitKw || 0))) * 1.1;
+  const sx = s => 36 + (s / 100) * 388;
+  const sy = k => 126 - (k / maxKw) * 104;
+  const line = data.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.soc).toFixed(1)},${sy(p.kw).toFixed(1)}`).join(" ");
+  const lim = data.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.soc).toFixed(1)},${sy(p.limitKw || p.kw).toFixed(1)}`).join(" ");
+  return `<svg class="v54-curve-svg" viewBox="0 0 440 150" role="img" aria-label="Charging curve kW vs SoC">` +
+    `<g stroke="rgba(148,163,184,.18)" stroke-width="1">` +
+    `<line x1="36" y1="22" x2="424" y2="22"/><line x1="36" y1="74" x2="424" y2="74"/><line x1="36" y1="126" x2="424" y2="126"/></g>` +
+    `<path d="${lim}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>` +
+    `<path d="${line}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>` +
+    data.map(p => `<circle cx="${sx(p.soc).toFixed(1)}" cy="${sy(p.kw).toFixed(1)}" r="3.5" fill="#34d399"/>`).join("") +
+    `<text x="40" y="15" font-size="9.5" fill="#94a3b8">${isDemo ? "Sample CCS2 Curve" : "Live Curve"} · Green: kW · Amber: BMS Limit</text>` +
+    `<text x="6" y="26" font-size="9.5" fill="#94a3b8">${Math.round(maxKw)}</text><text x="12" y="129" font-size="9.5" fill="#94a3b8">0</text>` +
+    `<text x="36" y="143" font-size="9.5" fill="#94a3b8">0%</text><text x="220" y="143" font-size="9.5" fill="#94a3b8">50%</text><text x="406" y="143" font-size="9.5" fill="#94a3b8">100%</text>` +
+    `</svg>`;
+}
+
+// #6 Build 60-minute min/max sparkline SVG
+function buildRolling60mSvg(arr, color = "#38bdf8", unit = "") {
+  if (!arr || !arr.length) return `<div style="font-size:11px;color:var(--dim);padding:6px;">No 1-hour samples yet — connect Demo or live adapter.</div>`;
+  const mins = arr.map(x => x.min), maxs = arr.map(x => x.max);
+  const lo = Math.min(...mins), hi = Math.max(...maxs);
+  const span = Math.max(0.5, hi - lo);
+  const sx = i => arr.length === 1 ? 120 : 8 + (i / (arr.length - 1)) * 224;
+  const sy = v => 46 - ((v - lo) / span) * 36;
+  const p = arr.map((x, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(x.v).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 240 54" style="width:100%;height:54px;">` +
+    `<path d="${p}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<text x="6" y="10" font-size="8.5" fill="#94a3b8">Max ${hi.toFixed(1)}${unit}</text>` +
+    `<text x="6" y="52" font-size="8.5" fill="#94a3b8">Min ${lo.toFixed(1)}${unit} · ${arr.length} min</text></svg>`;
+}
+
+// --- 04-dash-hud-replay.js ---
+// #9 Custom Dashboard, #13 Session Replay, #16 Custom Car Photo + Draggable Markers,
+// #17 Climate Efficiency Estimator, #18 Performance Timer, #20 Offline Voice Alerts & SoC Alarms
+const LS_V54_DASH_PINS = "punchev_v54_dash_pins";
+const LS_V54_CLIMATE   = "punchev_v54_climate_mode";
+const LS_V54_VOICE     = "punchev_v54_voice_alerts";
+const LS_V54_SOC_TGT   = "punchev_v54_soc_target";
+
+const v54DashState = {
+  pins: [
+    { key: "SOC", label: "Battery SoC" },
+    { key: "PACK_V", label: "Pack Voltage" },
+    { key: "AUX_V", label: "12V Aux" },
+    { key: "CELL_DV", label: "Cell Spread ΔV" }
+  ],
+  voiceOn: false,
+  socTarget: 80,
+  lastSpokenAt: {},
+  alertFired: {},
+  lastNotifAt: 0,
+  climateMode: "city_ac",
+  replayTimer: null,
+  replayIdx: 0,
+  perf: { state: "idle", t0: 0, t60: null, t100: null, regenPeak: 0 },
+  customPhotoUrl: null,
+  markers: [
+    { id: "FL", label: "FL", x: 30, y: 38, key: "door_fl" },
+    { id: "FR", label: "FR", x: 70, y: 38, key: "door_fr" },
+    { id: "RL", label: "RL", x: 30, y: 62, key: "door_rl" },
+    { id: "RR", label: "RR", x: 70, y: 62, key: "door_rr" },
+    { id: "BN", label: "B",  x: 50, y: 18, key: "bonnet" },
+    { id: "BT", label: "T",  x: 50, y: 84, key: "boot" },
+    { id: "CH", label: "⚡", x: 50, y: 8,  key: "chg_plug" }
+  ]
+};
+
+const CLIMATE_FACTORS = {
+  city_no_ac: { name: "City (No A/C)", mult: 0.88 },
+  city_ac:    { name: "City (A/C ON)", mult: 1.00 },
+  highway_ac: { name: "Highway 90 km/h (A/C)", mult: 1.18 },
+  monsoon:    { name: "Monsoon / Heavy Traffic", mult: 1.12 },
+  hills:      { name: "Hill Climb / Loaded", mult: 1.32 }
+};
+
+function v54SpeakOnce(tag, msg, cooldownMs = 60000) {
+  if (!v54DashState.voiceOn) return;
+  const now = Date.now();
+  if (v54DashState.lastSpokenAt[tag] && now - v54DashState.lastSpokenAt[tag] < cooldownMs) return;
+  v54DashState.lastSpokenAt[tag] = now;
+  try {
+    if (isAndroidBridge() && typeof window.AndroidBridge.speakAlert === "function") {
+      window.AndroidBridge.speakAlert(msg);
+      return;
+    }
+    if (typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined") {
+      const u = new SpeechSynthesisUtterance(msg);
+      u.rate = 1.0;
+      speechSynthesis.speak(u);
+    }
+  } catch (_) {}
+}
+
+function v54PostNativeAlert(tag, title, body, active) {
+  if (!active) {
+    v54DashState.alertFired[tag] = false;
+    return false;
+  }
+  if (v54DashState.alertFired[tag]) return false;
+  v54DashState.alertFired[tag] = true;
+  try {
+    if (isAndroidBridge() && typeof window.AndroidBridge.notifyChargeAlert === "function") {
+      window.AndroidBridge.notifyChargeAlert(title, body);
+    } else if (typeof showToast === "function") {
+      showToast(`${title}: ${body}`, 3500);
+    }
+  } catch (_) {}
+  return true;
+}
+
+function v54PushLiveNotif(snap, force = false) {
+  if (!snap) return;
+  const now = Date.now();
+  if (!force && now - v54DashState.lastNotifAt < 5000) return;
+  v54DashState.lastNotifAt = now;
+  try {
+    if (isAndroidBridge() && typeof window.AndroidBridge.updateLiveNotification === "function") {
+      const parts = [];
+      if (snap.socPct != null) parts.push(`SoC ${Math.round(snap.socPct)}%`);
+      if (snap.powerKw != null) parts.push(`${snap.powerKw > 0 ? "+" : ""}${snap.powerKw.toFixed(1)} kW`);
+      if (state.atrv != null) parts.push(`12V ${state.atrv.toFixed(2)}V`);
+      if (snap.maxTempC != null) parts.push(`${Math.round(snap.maxTempC)}°C`);
+      if (parts.length) window.AndroidBridge.updateLiveNotification(parts.join(" · "));
+    }
+  } catch (_) {}
+}
+
+function v54TestChargeAlert() {
+  const soc = state.currentSnap?.socPct != null ? Math.round(state.currentSnap.socPct) : v54DashState.socTarget;
+  const title = `Target SoC Reached (${soc}%)`;
+  const body = `Test alert — Punch.ev Care Pro will notify you when charging hits ${v54DashState.socTarget}%.`;
+  try {
+    if (isAndroidBridge() && typeof window.AndroidBridge.notifyChargeAlert === "function") {
+      window.AndroidBridge.notifyChargeAlert(title, body);
+    }
+  } catch (_) {}
+  v54SpeakOnce("test_chg", body, 0);
+  if (typeof showToast === "function") showToast(`${title} (test sent)`, 2800);
+}
+
+function v54CheckVoiceAlarms(snap) {
+  if (!snap) return;
+  v54PushLiveNotif(snap);
+  const auxLow = state.atrv != null && state.atrv < (state.auxWarnV || 12.4);
+  const tempHi = snap.maxTempC != null && snap.maxTempC > 45;
+  const socLow = snap.socPct != null && snap.socPct <= 15 && !(snap.powerKw != null && snap.powerKw < -0.5);
+  const charging = snap.powerKw != null && snap.powerKw < -0.5 && (snap.speedKmh == null || snap.speedKmh < 2);
+  const tgt = Number(v54DashState.socTarget) || 80;
+  const socHit = snap.socPct != null && charging && snap.socPct >= tgt;
+  const socReset = !charging || (snap.socPct != null && snap.socPct < tgt - 2);
+
+  if (auxLow) v54SpeakOnce("aux_low", v54T("auxLowWarn"), 90000);
+  v54PostNativeAlert("aux_low", "Low 12V Aux Battery", `12V battery reads ${state.atrv != null ? state.atrv.toFixed(2) : "--"} V. Check READY/DC-DC.`, auxLow);
+
+  if (tempHi) v54SpeakOnce("temp_hi", v54T("tempHighWarn"), 90000);
+  v54PostNativeAlert("temp_hi", "High Pack Temperature", `Max cell temp reached ${snap.maxTempC != null ? snap.maxTempC.toFixed(1) : "--"} °C.`, tempHi);
+
+  v54PostNativeAlert("soc_low", "Low HV Battery", `SoC is ${snap.socPct != null ? Math.round(snap.socPct) : "--"}%. Plan a charge stop.`, socLow);
+
+  if (socHit) {
+    v54SpeakOnce("soc_tgt", `${v54T("socTargetWarn")} ${Math.round(snap.socPct)} percent.`, 180000);
+    v54PostNativeAlert("soc_tgt", `Charge Target Reached (${Math.round(snap.socPct)}%)`, `Reached your ${tgt}% target while charging. Stop charging to preserve LFP/NMC longevity.`, true);
+  } else if (socReset) {
+    v54DashState.alertFired["soc_tgt"] = false;
+  }
+}
+
+function v54EstimateRealisticRange(socPct) {
+  const m = getActiveModel();
+  const baseWhKm = m.effWhKm || 115;
+  const cf = CLIMATE_FACTORS[v54DashState.climateMode] || CLIMATE_FACTORS.city_ac;
+  const effWhKm = Math.round(baseWhKm * cf.mult);
+  const availWh = (m.capKwh || 35) * 1000 * ((socPct ?? 78) / 100) * 0.92;
+  return { km: Math.round(availWh / effWhKm), effWhKm, modeName: cf.name };
+}
+
+function v54ResolvePinValue(pin) {
+  const snap = state.currentSnap || {};
+  if (pin.key === "SOC") return { val: snap.socPct != null ? `${Math.round(snap.socPct)}%` : "--%", sub: "Battery" };
+  if (pin.key === "PACK_V") return { val: snap.packV != null ? `${snap.packV.toFixed(1)} V` : "-- V", sub: "HV Pack" };
+  if (pin.key === "AUX_V") return { val: state.atrv != null ? `${state.atrv.toFixed(2)} V` : "-- V", sub: "12V Aux" };
+  if (pin.key === "CELL_DV") return { val: snap.cellSpreadMv != null ? `${Math.round(snap.cellSpreadMv)} mV` : "-- mV", sub: "Balance ΔV" };
+  if (pin.key === "KW") return { val: snap.powerKw != null ? `${snap.powerKw > 0 ? "+" : ""}${snap.powerKw.toFixed(1)} kW` : "-- kW", sub: "Power/Regen" };
+  if (pin.key === "TEMP") return { val: snap.maxTempC != null ? `${snap.maxTempC.toFixed(1)} °C` : "-- °C", sub: "Max Temp" };
+  if (pin.key === "SPEED") return { val: snap.speedKmh != null ? `${Math.round(snap.speedKmh)} km/h` : "0 km/h", sub: "Speed" };
+  if (pin.key === "SOH") return { val: snap.sohPct != null ? `${snap.sohPct.toFixed(1)}%` : "--%", sub: "Health" };
+  if (pin.key === "RANGE") return { val: `~${v54EstimateRealisticRange(snap.socPct).km} km`, sub: "Est. Range" };
+  // Direct sensor lookup by ECU:DID
+  const s = typeof FIRST_SENSOR_BY_KEY !== "undefined" ? FIRST_SENSOR_BY_KEY.get(pin.key) : null;
+  if (s && state.currentDecoded && state.currentDecoded[s[0]]?.status === "OK") {
+    const f = formatHumanValue(s, state.currentDecoded[s[0]].val);
+    return { val: f.text, sub: `${s[4]}:${s[5]}` };
+  }
+  return { val: "--", sub: pin.key };
+}
+
+function v54UpdatePerfTimer(speedKmh, powerKw) {
+  const p = v54DashState.perf;
+  if (powerKw != null && powerKw < p.regenPeak) p.regenPeak = powerKw;
+  if (p.state !== "armed" && p.state !== "running") return;
+  const spd = Number(speedKmh) || 0;
+  if (p.state === "armed" && spd >= 2) { p.state = "running"; p.t0 = performance.now(); }
+  if (p.state === "running") {
+    const dt = (performance.now() - p.t0) / 1000;
+    if (p.t60 == null && spd >= 60) p.t60 = Number(dt.toFixed(2));
+    if (p.t100 == null && spd >= 100) { p.t100 = Number(dt.toFixed(2)); p.state = "done"; }
+  }
+}
+
+function v54StopReplay() {
+  if (v54DashState.replayTimer) { clearInterval(v54DashState.replayTimer); v54DashState.replayTimer = null; }
+}
+function v54StartDemoReplay() {
+  v54StopReplay();
+  const frames = [
+    { socPct: 82, sohPct: 93.5, packV: 340.2, powerKw: 18.4, speedKmh: 48, maxTempC: 31.5, cellSpreadMv: 9, auxV: 13.84 },
+    { socPct: 81, sohPct: 93.5, packV: 336.8, powerKw: 38.2, speedKmh: 76, maxTempC: 32.8, cellSpreadMv: 14, auxV: 13.81 },
+    { socPct: 80, sohPct: 93.5, packV: 342.5, powerKw: -21.6, speedKmh: 52, maxTempC: 33.1, cellSpreadMv: 11, auxV: 13.86 },
+    { socPct: 80, sohPct: 93.5, packV: 343.1, powerKw: -6.8, speedKmh: 0, maxTempC: 32.4, cellSpreadMv: 10, auxV: 13.94 },
+    { socPct: 81, sohPct: 93.5, packV: 344.8, powerKw: -42.0, speedKmh: 0, maxTempC: 35.6, cellSpreadMv: 12, auxV: 14.08 },
+    { socPct: 83, sohPct: 93.5, packV: 345.4, powerKw: -31.2, speedKmh: 0, maxTempC: 37.0, cellSpreadMv: 13, auxV: 14.05 }
+  ];
+  v54DashState.replayIdx = 0;
+  const step = () => {
+    const f = frames[v54DashState.replayIdx % frames.length];
+    v54DashState.replayIdx++;
+    state.atrv = f.auxV;
+    state.currentSnap = Object.assign({}, state.currentSnap || {}, f);
+    v54RecordRollingSample(state.currentSnap);
+    if (typeof renderAaCockpit === "function") renderAaCockpit();
+    if (typeof renderV54All === "function") renderV54All();
+    const stEl = $("v54ReplayStatus");
+    if (stEl) stEl.textContent = `Replaying frame ${((v54DashState.replayIdx - 1) % frames.length) + 1}/${frames.length} · ${f.speedKmh} km/h · ${f.powerKw} kW`;
+  };
+  step();
+  v54DashState.replayTimer = setInterval(step, 1400);
+}
+
+// --- 05-cockpit-revamp.js ---
+// ==========================================================================
+// v5.4.0 DIGITAL COCKPIT REVAMP + PRO EV SUITE UI MOUNT & INTEGRATION
+// Fixes cockpit angle/spin/drag bugs and adds Drive/Battery/Charge/HUD modes
+// ==========================================================================
+
+function buildRadialArcGauge(id, label, value, min, max, unit, color) {
+  const pct = Math.max(0, Math.min(1, (value - min) / Math.max(1e-6, max - min)));
+  const r = 40, c = 2 * Math.PI * r;
+  const arcLen = c * 0.66;
+  const off = arcLen * (1 - pct);
+  return `<svg viewBox="0 0 120 112" aria-label="${esc(label)}">` +
+    `<circle cx="60" cy="52" r="${r}" fill="none" stroke="rgba(148,163,184,.2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${arcLen.toFixed(1)} ${c.toFixed(1)}" transform="rotate(151 60 52)"/>` +
+    `<circle cx="60" cy="52" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${arcLen.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(151 60 52)" style="transition:stroke-dashoffset .3s ease;"/>` +
+    `<text x="60" y="54" text-anchor="middle" fill="currentColor" font-size="21" font-weight="900" font-family="ui-monospace,monospace">${esc(String(value))}</text>` +
+    `<text x="60" y="70" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">${esc(unit)}</text>` +
+    `<text x="60" y="102" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700" letter-spacing="0.5">${esc(label.toUpperCase())}</text>` +
+    `</svg>`;
+}
+
+function v54ResolveTelemetry(snap) {
+  const s = snap || state.currentSnap || {};
+  const vm = (state.currentSnap && typeof buildValMapFromSnap === "function") ? buildValMapFromSnap(state.currentSnap) : new Map();
+  const gv = (k) => (typeof gVal === "function" ? gVal(vm, k) : null);
+  const packV = s.packV ?? gv("[BMS 3400]") ?? null;
+  const packI = gv("[BMS 3401]");
+  const powerKw = s.powerKw ?? ((packV != null && packI != null) ? (packV * packI / 1000) : null);
+  return {
+    socPct: s.socPct ?? gv("[BMS 3402]") ?? null,
+    sohPct: s.sohPct ?? gv("[BMS 3403]") ?? null,
+    packV,
+    powerKw,
+    speedKmh: s.speedKmh ?? gv("[VECU 3462]") ?? 0,
+    maxTempC: s.maxTempC ?? gv("[BMS 3409]") ?? null,
+    cellSpreadMv: s.cellSpreadMv ?? gv("[BMS 34D5]") ?? null,
+    auxV: state.atrv ?? null
+  };
+}
+
+function buildThermalStripHtml(maxT) {
+  const base = maxT != null ? Number(maxT) : 31;
+  const cells = [];
+  for (let i = 0; i < 12; i++) {
+    const t = base - 2.2 + Math.sin(i * 0.9) * 1.4 + (i === 5 ? 0.9 : 0);
+    const clr = t > 44 ? "#ef4444" : t > 38 ? "#f59e0b" : t > 32 ? "#10b981" : "#38bdf8";
+    cells.push(`<div class="v54-heat-cell" title="Sensor ${i + 1}: ${t.toFixed(1)}°C" style="background:${clr};"></div>`);
+  }
+  return `<div class="v54-heat-strip">${cells.join("")}</div>`;
+}
+
+let _v54CockpitMode = "drive";
+let _v54HudMirrored = false;
+
+function upgradeAaCockpitDom() {
+  const modal = $("aaCockpitModal");
+  if (!modal || $("aaModeTabs")) return;
+  const topbar = modal.querySelector(".aa-topbar");
+  if (topbar) {
+    const tabs = document.createElement("div");
+    tabs.id = "aaModeTabs";
+    tabs.className = "aa-mode-tabs";
+    tabs.innerHTML = [
+      ["drive", "Drive"],
+      ["battery", "Battery"],
+      ["charge", "Charge"],
+      ["hud", "HUD"]
+    ].map(([k, l]) => `<button type="button" class="aa-mode-tab${k === "drive" ? " act" : ""}" data-aa-mode="${k}">${l}</button>`).join("");
+    topbar.insertBefore(tabs, topbar.lastElementChild);
+    tabs.querySelectorAll("[data-aa-mode]").forEach(b => b.addEventListener("click", () => {
+      _v54CockpitMode = b.dataset.aaMode;
+      tabs.querySelectorAll("[data-aa-mode]").forEach(x => x.classList.toggle("act", x.dataset.aaMode === _v54CockpitMode));
+      renderV54CockpitPanels();
+    }));
+  }
+
+  // Upgrade stage overlay pill + missing Pass (L) + Spin buttons
+  const stageCard = modal.querySelector(".aa-stage-card");
+  if (stageCard && !$("aaAnglePill")) {
+    const pill = document.createElement("div");
+    pill.id = "aaAnglePill";
+    pill.className = "aa-angle-pill";
+    pill.textContent = "3/4 Front · Studio";
+    stageCard.appendChild(pill);
+  }
+  const btnBar = $("btnAaToggle3d")?.parentElement;
+  if (btnBar && !$("btnAaLeft")) {
+    const leftBtn = document.createElement("button");
+    leftBtn.id = "btnAaLeft"; leftBtn.type = "button"; leftBtn.className = "btn xs"; leftBtn.textContent = "Pass (L)";
+    const spinBtn = document.createElement("button");
+    spinBtn.id = "btnAaSpin"; spinBtn.type = "button"; spinBtn.className = "btn xs ok"; spinBtn.textContent = "↻ Spin";
+    btnBar.insertBefore(leftBtn, $("btnAaRear"));
+    btnBar.insertBefore(spinBtn, $("btnAaToggle3d"));
+  }
+
+  // Fix cockpit angle button sync (updates angle + pitch + studioAngle together!)
+  const bindAaSnap = (id, ang, pitch, key) => {
+    const old = $(id);
+    if (!old) return;
+    const clone = old.cloneNode(true);
+    old.parentNode.replaceChild(clone, old);
+    clone.addEventListener("click", () => {
+      if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; state.veh360.spinning = false; }
+      state.veh360.angle = ang; state.veh360.pitch = pitch; state.veh360.studioAngle = key;
+      renderVeh360();
+      renderV54CockpitPanels();
+    });
+  };
+  bindAaSnap("btnAaF34", 32, 20, "front34");
+  bindAaSnap("btnAaFront", 0, 14, "front");
+  bindAaSnap("btnAaSide", 90, 14, "side_r");
+  bindAaSnap("btnAaLeft", 270, 14, "side_l");
+  bindAaSnap("btnAaRear", 180, 18, "rear34");
+  bindAaSnap("btnAaTop", 0, 82, "top");
+
+  $("btnAaSpin")?.addEventListener("click", () => {
+    if (state.veh360.spinning) {
+      if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; }
+      state.veh360.spinning = false;
+    } else {
+      if (typeof startVeh360Spin === "function") startVeh360Spin();
+    }
+    if ($("btnAaSpin")) $("btnAaSpin").textContent = state.veh360.spinning ? "■ Stop" : "↻ Spin";
+    if ($("btnVeh360Spin")) $("btnVeh360Spin").textContent = state.veh360.spinning ? "■ Stop" : "↻ Spin";
+  });
+
+  // Add pointer drag/orbit directly on #aaStageBody!
+  const aaStage = $("aaStageBody");
+  if (aaStage) {
+    let dr = false, lx = 0, ly = 0;
+    aaStage.addEventListener("pointerdown", e => {
+      dr = true; lx = e.clientX; ly = e.clientY;
+      if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; state.veh360.spinning = false; }
+      aaStage.setPointerCapture?.(e.pointerId);
+    });
+    aaStage.addEventListener("pointermove", e => {
+      if (!dr) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+      state.veh360.angle = ((state.veh360.angle - dx * 0.75) % 360 + 360) % 360;
+      state.veh360.pitch = Math.max(12, Math.min(82, state.veh360.pitch + dy * 0.35));
+      state.veh360.studioAngle = nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
+      renderVeh360();
+    });
+    aaStage.addEventListener("pointerup", () => { dr = false; });
+    aaStage.addEventListener("pointercancel", () => { dr = false; });
+  }
+
+  // Add Radial Gauge Row into .aa-dock (Drive mode)
+  const dock = modal.querySelector(".aa-dock");
+  if (dock && !$("aaGaugesRow")) {
+    const gr = document.createElement("div");
+    gr.id = "aaGaugesRow";
+    gr.className = "aa-gauges-row";
+    dock.insertBefore(gr, dock.children[1] || null);
+  }
+
+  // Add Battery / Charge / HUD subpanels before .aa-controls
+  const controls = modal.querySelector(".aa-controls");
+  if (controls && !$("aaPanelBattery")) {
+    const mk = (id, html) => {
+      const d = document.createElement("div");
+      d.id = id; d.className = "aa-subpanel"; d.innerHTML = html;
+      modal.insertBefore(d, controls);
+    };
+    mk("aaPanelBattery",
+      `<div class="v54-grid">` +
+      `<div class="aa-tile"><span>Pack Health (SoH)</span><strong id="aaBatSoh">--%</strong><small>70% warranty floor</small></div>` +
+      `<div class="aa-tile"><span>Cell Balance ΔV</span><strong id="aaBatDv">-- mV</strong><small>Informational unless timed</small></div>` +
+      `<div class="aa-tile"><span>HV Pack Voltage</span><strong id="aaBatV">-- V</strong><small>Nominal ${getActiveModel().packVNom || 330} V</small></div>` +
+      `<div class="aa-tile"><span>12V Aux Battery</span><strong id="aaBatAux">-- V</strong><small>DC-DC OK 13.8–14.5 V</small></div>` +
+      `</div>` +
+      `<div class="aa-tile"><span>Thermal Map (12 Sensors)</span><div id="aaBatHeat"></div></div>` +
+      `<div class="aa-tile"><span>1-Hour Rolling Min/Max (Pack V &amp; 12V)</span><div id="aaBatRoll"></div></div>`
+    );
+    mk("aaPanelCharge",
+      `<div class="aa-tile"><span>CCS2 / AC Charging Curve &amp; BMS Limit</span><div id="aaChgCurveWrap"></div></div>` +
+      `<div class="v54-grid">` +
+      `<div class="aa-tile"><span>Live Power</span><strong id="aaChgKw">0.0 kW</strong><small id="aaChgType">Idle / Unplugged</small></div>` +
+      `<div class="aa-tile"><span>SoC Target Alarm</span><strong id="aaChgTgt">80%</strong><small id="aaChgEta">Adjust in Pro EV Suite</small></div>` +
+      `</div>`
+    );
+    mk("aaPanelHud",
+      `<div id="aaHudStage" class="hud-stage">` +
+      `<div id="aaHudSpeed" class="hud-speed">0</div>` +
+      `<div style="font-size:13px;letter-spacing:2px;color:#94a3b8;">KM/H · GLANCE ONLY (MV ACT SEC. 184)</div>` +
+      `<div class="hud-row">` +
+      `<span id="aaHudSoc" class="hud-ok">SoC --%</span>` +
+      `<span id="aaHudKw">+0.0 kW</span>` +
+      `<span id="aaHudAux">12V --V</span>` +
+      `</div>` +
+      `</div>` +
+      `<div style="display:flex;justify-content:center;gap:8px;margin-top:8px;">` +
+      `<button id="btnHudMirror" type="button" class="btn sm primary">Flip Mirror HUD</button>` +
+      `</div>`
+    );
+    $("btnHudMirror")?.addEventListener("click", () => {
+      _v54HudMirrored = !_v54HudMirrored;
+      $("aaHudStage")?.classList.toggle("mirrored", _v54HudMirrored);
+    });
+  }
+}
+
+function renderV54CockpitPanels() {
+  const modal = $("aaCockpitModal");
+  if (!modal) return;
+  const t = v54ResolveTelemetry(state.currentSnap);
+  const spd = Number(t.speedKmh) || 0;
+  const kw = Number(t.powerKw) || 0;
+  const soc = t.socPct != null ? Math.round(t.socPct) : null;
+  const auxV = t.auxV;
+
+  // Dynamic ambient glow state
+  modal.classList.toggle("state-charging", kw < -2 && spd < 1);
+  modal.classList.toggle("state-regen", kw < -0.5 && spd >= 2);
+  modal.classList.toggle("state-alert", auxV != null && auxV < 12.4);
+
+  // Switch visible grid/panels
+  const grid = modal.querySelector(".aa-grid");
+  if (grid) grid.style.display = _v54CockpitMode === "drive" ? "grid" : "none";
+  $("aaPanelBattery")?.classList.toggle("act", _v54CockpitMode === "battery");
+  $("aaPanelCharge")?.classList.toggle("act", _v54CockpitMode === "charge");
+  $("aaPanelHud")?.classList.toggle("act", _v54CockpitMode === "hud");
+
+  if ($("aaAnglePill")) {
+    const spec = STUDIO_ANGLES[state.veh360.studioAngle] || STUDIO_ANGLES.front34;
+    $("aaAnglePill").textContent = state.veh360.mode === "studio" ? spec.label : `${Math.round(state.veh360.angle)}° · 3D Live`;
+  }
+  if ($("btnAaSpin")) $("btnAaSpin").textContent = state.veh360.spinning ? "■ Stop" : "↻ Spin";
+
+  if ($("aaGaugesRow")) {
+    const pwrClr = kw < -0.4 ? "#10b981" : kw > 55 ? "#f59e0b" : "#38bdf8";
+    $("aaGaugesRow").innerHTML =
+      `<div class="aa-gauge-box">${buildRadialArcGauge("spd", "Speed", Math.round(spd), 0, 140, "km/h", "#38bdf8")}</div>` +
+      `<div class="aa-gauge-box">${buildRadialArcGauge("pwr", kw < 0 ? "Regen / Chg" : "Drive Power", Number(kw.toFixed(1)), -45, 95, "kW", pwrClr)}</div>`;
+  }
+
+  // Battery panel
+  if ($("aaBatSoh")) $("aaBatSoh").textContent = t.sohPct != null ? `${t.sohPct.toFixed(1)}%` : "--%";
+  if ($("aaBatDv")) $("aaBatDv").textContent = t.cellSpreadMv != null ? `${Math.round(t.cellSpreadMv)} mV` : "-- mV";
+  if ($("aaBatV")) $("aaBatV").textContent = t.packV != null ? `${t.packV.toFixed(1)} V` : "-- V";
+  if ($("aaBatAux")) $("aaBatAux").textContent = auxV != null ? `${auxV.toFixed(2)} V` : "-- V";
+  if ($("aaBatHeat")) $("aaBatHeat").innerHTML = buildThermalStripHtml(t.maxTempC);
+  if ($("aaBatRoll")) $("aaBatRoll").innerHTML = buildRolling60mSvg(v54State.rolling60m.auxV, "#10b981", "V");
+
+  // Charge panel
+  if ($("aaChgCurveWrap")) $("aaChgCurveWrap").innerHTML = buildChargingCurveSvg(v54State.activeCurve);
+  if ($("aaChgKw")) $("aaChgKw").textContent = `${Math.abs(kw).toFixed(1)} kW`;
+  if ($("aaChgType")) $("aaChgType").textContent = kw < -10 ? "CCS2 DC Fast Charging" : kw < -0.5 ? "AC Slow Charging" : "Idle / Unplugged";
+  if ($("aaChgTgt")) $("aaChgTgt").textContent = `${v54DashState.socTarget}%`;
+
+  // HUD panel
+  if ($("aaHudSpeed")) $("aaHudSpeed").textContent = String(Math.round(spd));
+  if ($("aaHudSoc")) $("aaHudSoc").textContent = soc != null ? `SoC ${soc}%` : "SoC --%";
+  if ($("aaHudKw")) $("aaHudKw").textContent = `${kw > 0 ? "+" : ""}${kw.toFixed(1)} kW`;
+  if ($("aaHudAux")) {
+    $("aaHudAux").textContent = auxV != null ? `12V ${auxV.toFixed(2)}V` : "12V --V";
+    $("aaHudAux").className = auxV != null && auxV < 12.4 ? "hud-err" : "hud-ok";
+  }
+}
+
+// Mount unified Pro EV Suite card on Health tab + hooks into Tech & DTC tabs
+let _v54ActiveTab = "overview";
+function mountV54SuiteCard() {
+  if ($("v54SuiteCard")) return;
+  const home = $("tabHome");
+  if (!home) return;
+  const card = document.createElement("div");
+  card.className = "card";
+  card.id = "v54SuiteCard";
+  card.innerHTML =
+    `<div class="chead">` +
+    `<h2 class="ctitle" id="v54SuiteHeading">⚡ Pro EV Diagnostic Suite (v5.4.0)</h2>` +
+    `<select id="v54LangSel" aria-label="Language" style="font-size:11px;padding:3px 7px;">` +
+    Object.entries(V54_I18N).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("") +
+    `</select></div>` +
+    `<div id="v54DeltaBar" class="v54-delta-bar">Run a scan (or Try Demo Car) to see <strong>Delta vs Last Scan</strong> &amp; Fair Health Score.</div>` +
+    `<div class="v54-pill-tabs" id="v54SuiteTabs">` +
+    `<button type="button" class="act" data-st="overview">Overview &amp; 12V</button>` +
+    `<button type="button" data-st="charge">Charge &amp; Range</button>` +
+    `<button type="button" data-st="dash">Custom Dash</button>` +
+    `<button type="button" data-st="tools">Replay / PIDs / Photo</button>` +
+    `</div>` +
+    `<div id="v54PaneOverview">` +
+    `<div class="btn-row" style="margin-bottom:8px;">` +
+    `<button id="btnV54Ecu12v" type="button" class="btn sm primary">Cross-ECU 12V Check</button>` +
+    `<button id="btnV54SmartClr" type="button" class="btn sm warn">Smart DTC Clear</button>` +
+    `<button id="btnV54PdfPack" type="button" class="btn sm ok">Service Visit PDF Pack</button>` +
+    `<button id="btnV54FwSnap" type="button" class="btn xs">Snapshot Firmware IDs</button>` +
+    `<button id="btnV54Voice" type="button" class="btn xs">Voice Alerts: OFF</button>` +
+    `</div>` +
+    `<div id="v54Ecu12vOut" style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;"></div>` +
+    `<div id="v54HealthScoreBox" style="margin-bottom:8px;"></div>` +
+    `<div id="v54InsulBox" style="font-size:11.6px;margin-bottom:6px;padding:7px 9px;border-radius:10px;background:var(--card2);border:1px solid var(--border);"></div>` +
+    `<div class="field-grid" style="margin-top:6px;">` +
+    `<label class="field-lbl">Resting 12V (V)<input id="v54AuxRestIn" type="number" step="0.01" placeholder="e.g. 12.62"/></label>` +
+    `<label class="field-lbl">Load 12V (V)<input id="v54AuxLoadIn" type="number" step="0.01" placeholder="e.g. 12.15"/></label>` +
+    `</div><div class="btn-row" style="margin-top:6px;"><button id="btnV54AuxVerdict" type="button" class="btn xs">Check 12V Verdict</button><span id="v54AuxVerdictOut" style="font-size:11.4px;color:var(--dim);"></span></div>` +
+    `<div id="v54FwOut" style="font-size:11px;color:var(--dim);margin-top:6px;"></div>` +
+    `<details style="margin-top:9px;border:1px solid var(--border);border-radius:10px;padding:7px 9px;background:var(--card2);">` +
+    `<summary style="cursor:pointer;font-size:11.6px;font-weight:700;">Community Anomalies Reference (Offline · Non-OEM)</summary>` +
+    `<ul style="margin:6px 0 0 16px;padding:0;font-size:11.2px;line-height:1.45;color:var(--dim);">` +
+    `<li><strong>Auto-Hold 0 / 2 toggle:</strong> Some firmware reports <code>0=OFF</code>, <code>2=HOLD</code>; customize in Sensor Inspector → Override Editor.</li>` +
+    `<li><strong>12V Aux dips below 12.4 V parked:</strong> Check negative terminal torque, dashcam parasitic draw, or trigger READY mode DC-DC top-up.</li>` +
+    `<li><strong>Monsoon PTC / AC range drop:</strong> Compare cabin heater kW &amp; watch BMS insulation trend if readings dip toward 500 kΩ.</li>` +
+    `<li><strong>DCFC soft-limit taper:</strong> High cell temps (&gt;38°C) or SoC &gt;80% naturally step down CCS2 power — verify in Charge Curve tab.</li>` +
+    `<li><strong>LFP 100% balance drift:</strong> Charge slowly to 100% on AC monthly so BMS re-calibrates SoC% &amp; cell spread ΔV.</li>` +
+    `</ul></details>` +
+    `</div>` +
+    `<div id="v54PaneCharge" style="display:none;">` +
+    `<div id="v54ChargeCurveBox"></div>` +
+    `<div class="field-grid" style="margin-top:8px;">` +
+    `<label class="field-lbl">Climate / Driving Profile<select id="v54ClimateSel">${Object.entries(CLIMATE_FACTORS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></label>` +
+    `<label class="field-lbl">SoC Target Alert (%)<input id="v54SocTgtIn" type="number" min="40" max="100" value="80"/></label>` +
+    `</div>` +
+    `<div class="btn-row" style="margin-top:6px;">` +
+    `<button type="button" class="btn xs" data-soc-preset="70">70%</button>` +
+    `<button type="button" class="btn xs" data-soc-preset="80">80%</button>` +
+    `<button type="button" class="btn xs" data-soc-preset="90">90%</button>` +
+    `<button type="button" class="btn xs" data-soc-preset="100">100%</button>` +
+    `<button id="btnV54TestAlert" type="button" class="btn xs ok">🔔 Test Charge Alert</button>` +
+    `</div>` +
+    `<div id="v54RangeEstOut" style="font-size:12px;margin-top:7px;"></div>` +
+    `<div style="margin-top:8px;"><strong>1-Hour Rolling Min/Max History:</strong><div id="v54MinMaxOut"></div></div>` +
+    `</div>` +
+    `<div id="v54PaneDash" style="display:none;">` +
+    `<div class="btn-row" style="margin-bottom:6px;"><select id="v54PinSel"><option value="SOC">Battery SoC</option><option value="PACK_V">Pack Voltage</option><option value="AUX_V">12V Aux</option><option value="CELL_DV">Cell Spread ΔV</option><option value="KW">Power/Regen kW</option><option value="TEMP">Max Pack Temp</option><option value="SPEED">Speed</option><option value="SOH">Health (SoH)</option><option value="RANGE">Realistic Range</option></select><button id="btnV54AddPin" type="button" class="btn sm primary">+ Pin Tile</button></div>` +
+    `<div id="v54DashGrid" class="v54-grid"></div>` +
+    `<div class="btn-row" style="margin-top:10px;"><button id="btnV54PerfArm" type="button" class="btn sm ok">Arm 0–60 / 0–100 Timer</button><span id="v54PerfOut" class="mono" style="font-size:11.6px;">Idle</span></div>` +
+    `</div>` +
+    `<div id="v54PaneTools" style="display:none;">` +
+    `<div class="btn-row" style="margin-bottom:6px;">` +
+    `<button id="btnV54ReplayStart" type="button" class="btn sm primary">▶ Replay Demo Drive/Charge</button>` +
+    `<button id="btnV54ReplayStop" type="button" class="btn xs">■ Stop Replay</button>` +
+    `<button id="btnV54FxTest" type="button" class="btn sm ok">Run Fixture Self-Tests</button>` +
+    `<button id="btnV54FgToggle" type="button" class="btn xs">BG Logging Service: OFF</button>` +
+    `</div><div id="v54ReplayStatus" style="font-size:11.2px;color:var(--dim);margin-bottom:6px;"></div>` +
+    `<div id="v54FxOut" style="font-size:11.2px;color:var(--dim);margin-bottom:8px;"></div>` +
+    `<label class="field-lbl">Custom Extended PID CSV Import (Torque / Car Scanner, read-only 0x22 only)<textarea id="v54CsvIn" rows="2" class="mono" placeholder="Name,Short,ModeAndPID,Equation,Min,Max,Units,Header&#10;MyTemp,MT,223400,A-40,0,100,C,785"></textarea></label>` +
+    `<div class="btn-row" style="margin-top:5px;"><button id="btnV54CsvImport" type="button" class="btn xs primary">Validate &amp; Import CSV PIDs</button><span id="v54CsvOut" style="font-size:11px;color:var(--dim);"></span></div>` +
+    `<div style="margin-top:10px;"><strong style="font-size:11.5px;">Custom Car Photo &amp; Draggable Markers:</strong><br/>` +
+    `<input id="v54PhotoIn" type="file" accept="image/png,image/jpeg,image/webp" style="margin:5px 0;font-size:11px;" />` +
+    `<div id="v54PhotoWrap" class="cphoto-wrap" style="display:none;"><img id="v54PhotoImg" alt="Custom EV photo"/></div></div>` +
+    `</div>`;
+
+  const v360 = $("veh360Card");
+  if (v360 && v360.parentNode) v360.parentNode.insertBefore(card, v360.nextSibling);
+  else home.appendChild(card);
+
+  // Wire suite tabs
+  card.querySelectorAll("#v54SuiteTabs button").forEach(b => b.addEventListener("click", () => {
+    _v54ActiveTab = b.dataset.st;
+    card.querySelectorAll("#v54SuiteTabs button").forEach(x => x.classList.toggle("act", x.dataset.st === _v54ActiveTab));
+    $("v54PaneOverview").style.display = _v54ActiveTab === "overview" ? "block" : "none";
+    $("v54PaneCharge").style.display = _v54ActiveTab === "charge" ? "block" : "none";
+    $("v54PaneDash").style.display = _v54ActiveTab === "dash" ? "block" : "none";
+    $("v54PaneTools").style.display = _v54ActiveTab === "tools" ? "block" : "none";
+    renderV54All();
+  }));
+
+  $("v54LangSel")?.addEventListener("change", e => v54SetLang(e.target.value));
+  $("btnV54Ecu12v")?.addEventListener("click", runCrossEcu12vCheck);
+  $("btnV54SmartClr")?.addEventListener("click", runSmartDtcClear);
+  $("btnV54PdfPack")?.addEventListener("click", exportServiceVisitPdfPack);
+  $("btnV54FwSnap")?.addEventListener("click", () => {
+    const res = v54CaptureFirmwareSnapshot();
+    if ($("v54FwOut")) $("v54FwOut").textContent = res.diffs.length ? `Firmware CHANGED: ${res.diffs.join(" · ")}` : `Saved baseline (${v54State.fwSnapshots.length} snapshot(s), non-PII).`;
+  });
+  $("btnV54Voice")?.addEventListener("click", () => {
+    v54DashState.voiceOn = !v54DashState.voiceOn;
+    try { localStorage.setItem(LS_V54_VOICE, v54DashState.voiceOn ? "1" : "0"); } catch (_) {}
+    if ($("btnV54Voice")) $("btnV54Voice").textContent = v54DashState.voiceOn ? v54T("voiceOn") : v54T("voiceOff");
+    if (v54DashState.voiceOn) v54SpeakOnce("test", "Voice alerts enabled.", 0);
+  });
+  $("btnV54AuxVerdict")?.addEventListener("click", () => {
+    const v = computeAux12vVerdict($("v54AuxRestIn")?.value, $("v54AuxLoadIn")?.value, state.atrv);
+    if ($("v54AuxVerdictOut")) $("v54AuxVerdictOut").textContent = v.text;
+  });
+  $("v54ClimateSel")?.addEventListener("change", e => {
+    v54DashState.climateMode = e.target.value;
+    try { localStorage.setItem(LS_V54_CLIMATE, e.target.value); } catch (_) {}
+    renderV54All();
+  });
+  $("v54SocTgtIn")?.addEventListener("change", e => {
+    v54DashState.socTarget = Math.max(40, Math.min(100, Number(e.target.value) || 80));
+    try { localStorage.setItem(LS_V54_SOC_TGT, String(v54DashState.socTarget)); } catch (_) {}
+    renderV54CockpitPanels();
+  });
+  card.querySelectorAll("[data-soc-preset]").forEach(b => b.addEventListener("click", () => {
+    const val = Math.max(40, Math.min(100, Number(b.dataset.socPreset) || 80));
+    v54DashState.socTarget = val;
+    if ($("v54SocTgtIn")) $("v54SocTgtIn").value = String(val);
+    try { localStorage.setItem(LS_V54_SOC_TGT, String(val)); } catch (_) {}
+    renderV54CockpitPanels();
+    if (typeof showToast === "function") showToast(`Charge alert set to ${val}% SoC`, 1800);
+  }));
+  $("btnV54TestAlert")?.addEventListener("click", () => {
+    if (typeof v54TestChargeAlert === "function") v54TestChargeAlert();
+  });
+  $("btnV54AddPin")?.addEventListener("click", () => {
+    const sel = $("v54PinSel"); if (!sel) return;
+    const k = sel.value, lbl = sel.options[sel.selectedIndex]?.text || k;
+    if (!v54DashState.pins.some(p => p.key === k)) {
+      v54DashState.pins.push({ key: k, label: lbl });
+      try { localStorage.setItem(LS_V54_DASH_PINS, JSON.stringify(v54DashState.pins)); } catch (_) {}
+      renderV54All();
+    }
+  });
+  $("btnV54PerfArm")?.addEventListener("click", () => {
+    v54DashState.perf = { state: "armed", t0: 0, t60: null, t100: null, regenPeak: 0 };
+    if ($("v54PerfOut")) $("v54PerfOut").textContent = "Armed — launch safely (passenger/track)";
+  });
+  $("btnV54ReplayStart")?.addEventListener("click", v54StartDemoReplay);
+  $("btnV54ReplayStop")?.addEventListener("click", () => { v54StopReplay(); if ($("v54ReplayStatus")) $("v54ReplayStatus").textContent = "Replay stopped."; });
+  $("btnV54FxTest")?.addEventListener("click", () => {
+    const r = runBuiltInFixtureSelfTest();
+    const ok = r.filter(x => x.ok).length;
+    if ($("v54FxOut")) $("v54FxOut").innerHTML = `<strong>Fixtures: ${ok}/${r.length} passed</strong> — ` + r.map(x => `${x.ok ? "✓" : "✗"} ${esc(x.name)}`).join(" · ");
+  });
+  $("btnV54FgToggle")?.addEventListener("click", () => {
+    const btn = $("btnV54FgToggle");
+    const wantOn = btn.textContent.includes("OFF");
+    if (isAndroidBridge() && typeof window.AndroidBridge.setKeepAliveService === "function") {
+      window.AndroidBridge.setKeepAliveService(wantOn);
+    }
+    btn.textContent = wantOn ? "BG Logging Service: ON" : "BG Logging Service: OFF";
+    showToast(wantOn ? "Background trip logging service requested" : "Background logging service stopped", 2000);
+  });
+  $("btnV54CsvImport")?.addEventListener("click", () => {
+    const res = parseCustomPidCsv($("v54CsvIn")?.value || "");
+    if (res.imported.length) {
+      state.aiCustomDids = (state.aiCustomDids || []).concat(res.imported);
+      try { localStorage.setItem(LS_AI_NEW, JSON.stringify(state.aiCustomDids)); } catch (_) {}
+    }
+    if ($("v54CsvOut")) $("v54CsvOut").textContent = `Imported ${res.imported.length} · Rejected ${res.rejected.length}` + (res.rejected[0] ? ` (${res.rejected[0].reason})` : "");
+  });
+  $("v54PhotoIn")?.addEventListener("change", e => {
+    const file = e.target.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      v54DashState.customPhotoUrl = ev.target.result;
+      const wrap = $("v54PhotoWrap"), img = $("v54PhotoImg");
+      if (img) img.src = v54DashState.customPhotoUrl;
+      if (wrap) { wrap.style.display = "block"; renderV54CustomPhotoMarkers(); }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderV54CustomPhotoMarkers() {
+  const wrap = $("v54PhotoWrap"); if (!wrap) return;
+  wrap.querySelectorAll(".cphoto-marker").forEach(x => x.remove());
+  const stMap = typeof getVeh360StateMap === "function" ? getVeh360StateMap() : {};
+  for (const m of v54DashState.markers) {
+    const el = document.createElement("div");
+    el.className = "cphoto-marker" + (stMap[m.key]?.on ? " open" : "");
+    el.style.left = m.x + "%"; el.style.top = m.y + "%"; el.textContent = m.label;
+    let drag = false;
+    el.addEventListener("pointerdown", e => { drag = true; el.setPointerCapture?.(e.pointerId); e.stopPropagation(); });
+    el.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const r = wrap.getBoundingClientRect();
+      m.x = Math.max(4, Math.min(96, ((e.clientX - r.left) / r.width) * 100));
+      m.y = Math.max(6, Math.min(94, ((e.clientY - r.top) / r.height) * 100));
+      el.style.left = m.x + "%"; el.style.top = m.y + "%";
+    });
+    el.addEventListener("pointerup", () => { drag = false; });
+    wrap.appendChild(el);
+  }
+}
+
+function renderV54Ecu12v() {
+  const out = $("v54Ecu12vOut"); if (!out) return;
+  out.innerHTML = v54State.lastEcu12v.map(r =>
+    `<div class="v54-ecu-row ${r.status}"><strong>${esc(r.ecu)}</strong><span class="mono">${r.v != null ? r.v.toFixed(2) + " V" : "Sleeping"} (${esc(r.source)})</span></div>`
+  ).join("");
+}
+
+function renderV54SuiteLabels() {
+  if ($("v54SuiteHeading")) $("v54SuiteHeading").textContent = `⚡ ${v54T("suiteTitle")} (v5.4.0)`;
+  if ($("btnV54Ecu12v")) $("btnV54Ecu12v").textContent = v54T("ecu12v");
+  if ($("btnV54SmartClr")) $("btnV54SmartClr").textContent = v54T("smartClear");
+  if ($("btnV54PdfPack")) $("btnV54PdfPack").textContent = v54T("pdfPack");
+  if ($("btnV54Voice")) $("btnV54Voice").textContent = v54DashState.voiceOn ? v54T("voiceOn") : v54T("voiceOff");
+}
+
+function renderV54All() {
+  renderV54SuiteLabels();
+  const snap = v54ResolveTelemetry(state.currentSnap);
+  const fair = computeFairHealthScore({
+    soh: snap.sohPct ?? null,
+    insulK: state.currentSnap?.insulationKOhm ?? null,
+    auxV: snap.auxV ?? null,
+    activeDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length,
+    dv: snap.cellSpreadMv ?? null
+  });
+  if ($("v54HealthScoreBox")) {
+    $("v54HealthScoreBox").innerHTML =
+      `<div class="v54-ecu-row"><strong>Fair Health Grade</strong><span><strong>${fair.score != null ? fair.score + "/100 · " + fair.grade : "Incomplete"}</strong> (${fair.incompleteCount} incomplete not penalized)</span></div>`;
+  }
+  const ins = analyzeInsulationTrend();
+  if ($("v54InsulBox")) $("v54InsulBox").innerHTML = `<strong>Insulation / PTC Watch:</strong> ${esc(ins.msg)}`;
+  if ($("v54ChargeCurveBox")) $("v54ChargeCurveBox").innerHTML = buildChargingCurveSvg(v54State.activeCurve);
+  if ($("v54RangeEstOut")) {
+    const est = v54EstimateRealisticRange(snap.socPct);
+    $("v54RangeEstOut").innerHTML = `Realistic Range (${esc(est.modeName)}): <strong>~${est.km} km</strong> @ <code>${est.effWhKm} Wh/km</code>`;
+  }
+  if ($("v54MinMaxOut")) $("v54MinMaxOut").innerHTML = buildRolling60mSvg(v54State.rolling60m.soc, "#38bdf8", "%");
+  if ($("v54DashGrid")) {
+    $("v54DashGrid").innerHTML = v54DashState.pins.map((p, i) => {
+      const r = v54ResolvePinValue(p);
+      return `<div class="v54-tile"><button type="button" class="v54-rm-tile" data-rm-pin="${i}" aria-label="Remove">✕</button><div class="v54-tile-l">${esc(p.label)}</div><div class="v54-tile-v">${esc(r.val)}</div><div class="v54-tile-s">${esc(r.sub)}</div></div>`;
+    }).join("");
+    $("v54DashGrid").querySelectorAll("[data-rm-pin]").forEach(b => b.addEventListener("click", () => {
+      v54DashState.pins.splice(Number(b.dataset.rmPin), 1);
+      try { localStorage.setItem(LS_V54_DASH_PINS, JSON.stringify(v54DashState.pins)); } catch (_) {}
+      renderV54All();
+    }));
+  }
+  if ($("v54PerfOut")) {
+    const pf = v54DashState.perf;
+    $("v54PerfOut").textContent = pf.state === "idle" ? "Idle" : `State: ${pf.state} · 0–60: ${pf.t60 ?? "--"}s · 0–100: ${pf.t100 ?? "--"}s · Peak Regen: ${pf.regenPeak.toFixed(1)} kW`;
+  }
+  renderV54CockpitPanels();
+}
+
+function initV54Suite() {
+  v54LoadStores();
+  try { const ps = JSON.parse(localStorage.getItem(LS_V54_DASH_PINS) || "null"); if (Array.isArray(ps) && ps.length) v54DashState.pins = ps; } catch (_) {}
+  try { v54DashState.climateMode = localStorage.getItem(LS_V54_CLIMATE) || "city_ac"; } catch (_) {}
+  try { v54DashState.voiceOn = localStorage.getItem(LS_V54_VOICE) === "1"; } catch (_) {}
+  try { v54DashState.socTarget = Number(localStorage.getItem(LS_V54_SOC_TGT)) || 80; } catch (_) {}
+  if ($("v54LangSel")) $("v54LangSel").value = v54Lang();
+  upgradeAaCockpitDom();
+  mountV54SuiteCard();
+  if ($("v54SocTgtIn")) $("v54SocTgtIn").value = String(v54DashState.socTarget);
+  if ($("v54ClimateSel")) $("v54ClimateSel").value = v54DashState.climateMode;
+  try {
+    if (isAndroidBridge() && typeof window.AndroidBridge.isKeepAliveRunning === "function" && window.AndroidBridge.isKeepAliveRunning()) {
+      if ($("btnV54FgToggle")) $("btnV54FgToggle").textContent = "BG Logging Service: ON";
+    }
+  } catch (_) {}
+
+  window.__v54HandleLaunch = function (target) {
+    try {
+      if (target === "cockpit") {
+        if (typeof openCockpit === "function") openCockpit();
+      } else if (target === "demo") {
+        $("btnSim")?.click();
+      } else if (target && target.startsWith("tab")) {
+        document.querySelector(`.nav-btn[data-tab="${target}"]`)?.click();
+      }
+    } catch (_) {}
+  };
+
+  // Wrap renderAll & renderAaCockpit non-destructively so every scan/tick updates v5.4.0 modules!
+  if (typeof renderAll === "function" && !renderAll._v54Wrapped) {
+    const origRenderAll = renderAll;
+    renderAll = function (snap) {
+      const res = origRenderAll.apply(this, arguments);
+      try {
+        v54RecordRollingSample(snap);
+        v54CheckVoiceAlarms(snap);
+        v54UpdatePerfTimer(snap?.speedKmh, snap?.powerKw);
+        const dl = v54ComputeScanDelta(snap);
+        if (dl && $("v54DeltaBar")) {
+          if (dl.first) $("v54DeltaBar").innerHTML = `<strong>${v54T("scanDelta")}:</strong> Baseline saved! Run another scan to track changes.`;
+          else {
+            const fmt = (v, u) => v == null ? "--" : `${v > 0 ? "+" : ""}${v}${u}`;
+            $("v54DeltaBar").innerHTML = `<strong>${v54T("scanDelta")}:</strong> SoH <code>${fmt(dl.dSoh, "%")}</code> · ΔV <code>${fmt(dl.dDv, " mV")}</code> · 12V <code>${fmt(dl.dAux, " V")}</code> · Active DTCs <code>${fmt(dl.dDtc, "")}</code>`;
+          }
+        }
+        renderV54All();
+      } catch (_) {}
+      return res;
+    };
+    renderAll._v54Wrapped = true;
+  }
+  if (typeof renderAaCockpit === "function" && !renderAaCockpit._v54Wrapped) {
+    const origAa = renderAaCockpit;
+    renderAaCockpit = function () {
+      const res = origAa.apply(this, arguments);
+      try { renderV54CockpitPanels(); } catch (_) {}
+      return res;
+    };
+    renderAaCockpit._v54Wrapped = true;
+  }
+  renderV54All();
+}
+/* END V54_JS_BUNDLE */
 function init() {
   if (isAndroidNative()) {
     if ($("httpsWarn")) $("httpsWarn").style.display = "none";

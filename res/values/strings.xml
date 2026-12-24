@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Punch.ev Care Pro</string>
+    <string name="sc_cockpit">Car Cockpit</string>
+    <string name="sc_dtcs">DTC Scanner</string>
+    <string name="sc_demo">Try Demo Car</string>
+    <string name="qs_tile">Punch.ev</string>
 </resources>

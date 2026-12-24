@@ -6,20 +6,20 @@ Offline EV battery health diagnostics, multi-ECU UDS fault scanner (`2,478` Tata
 
 > **Independent Community Project (Non-Affiliation Notice):** Not affiliated with, endorsed by, or authorized by Tata Motors Limited, Tata Passenger Electric Mobility Limited, or any adapter vendor. Brand names are used strictly in plain text for compatibility identification under nominative fair use (Trade Marks Act, 1999 Sec. 30). See [`docs/LEGAL.md`](docs/LEGAL.md) for full DPDP Act 2023/Rules 2025, MV Act Sec. 184, CMVR, IT Act Sec. 43/66, and Consumer Protection disclosures.
 
-## Download (`v5.2.0`)
+## Download (`v5.4.0`)
 
-- **Android APK (`362 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v5_2_0.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v5.2.0/releases/TataEV_Care_Pro_v5_2_0.apk)
-- **SHA-256 checksum:** [`releases/TataEV_Care_Pro_v5_2_0.apk.sha256`](releases/TataEV_Care_Pro_v5_2_0.apk.sha256)  
-  `ac0029a97a346727c7060e545e0ebe380be2a3233fe0aaa808ac0294ecc63b1c`
-- **Standalone Web App:** [`assets/index.html`](assets/index.html) (also opens directly in desktop/mobile Chrome)
+- **Android APK (`406 KB`, signed v2/v3):** [Download `TataEV_Care_Pro_v5_4_0.apk`](https://github.com/tharappeljosejames/punchev-care-pro/raw/v5.4.0/releases/TataEV_Care_Pro_v5_4_0.apk)
+- **SHA-256 checksum:** [`releases/TataEV_Care_Pro_v5_4_0.apk.sha256`](releases/TataEV_Care_Pro_v5_4_0.apk.sha256)  
+  `25fcd9943789570087b09726d4ce6dd6c573b9bf67b19bcead56f9714b23ce50`
+- **Standalone Web App:** [`assets/index.html`](assets/index.html) (also opens directly in desktop/mobile Chrome; modular source under [`src/web/`](src/web/))
 - **Previous Releases:** [GitHub Releases](https://github.com/tharappeljosejames/punchev-care-pro/releases) (superseded APKs are kept under their immutable release tags rather than on `main` to keep the repository lightweight)
 
 ## Quick Start
 
-1. Install **`TataEV_Care_Pro_v5_2_0.apk`** on Android 8.0+ (`minSdk 26`, `targetSdk 35`).
+1. Install **`TataEV_Care_Pro_v5_4_0.apk`** on Android 8.0+ (`minSdk 26`, `targetSdk 35`).
 2. **Complete the 5-step First-Time Setup Wizard:** accept the 18+ parked/passenger safety & non-OEM acknowledgment (MV Act Sec. 184), then pick your Tata.ev model (**12 variants across 6 families**), nickname, tariff & currency (`₹`/`$`/`€`/`£`), units (`km/°C` or `mi/°F`), adapter type, and theme — or tap **Skip** (stays read-only locked).
-3. **Try offline immediately:** tap **Try Demo Car** to explore every tab (`Health`, `Monitor`, `DTCs`, `Sensors`, `History`, `Tests`, `Tech`), the **Studio 360° Render Deck**, full-screen **Car Cockpit**, **Smart Charge & Trip Calculator**, and **Diagnostic Summary (Non-OEM)** without an OBD2 adapter.
-4. **Connect to your vehicle (parked, `READY` mode recommended):** pair a vLinker MC/FD or ELM327 Bluetooth adapter via **Classic BT SPP** or **BLE GATT** (4 UART profiles + dynamic fallback, MTU 247, BLE `CONNECTION_PRIORITY_HIGH`, and 15 s idle `ATRV` keep-alive heartbeat).
+3. **Try offline immediately:** tap **Try Demo Car** to explore every tab (`Health`, `Monitor`, `DTCs`, `Sensors`, `History`, `Tests`, `Tech`), the **Pro EV Diagnostic Suite (`#v54SuiteCard`)**, **Studio 360° Render Deck**, revamped 4-mode **Digital Cockpit** (`Drive`/`Battery`/`Charge`/`HUD`), **Smart Charge & Trip Calculator**, and **Diagnostic Summary (Non-OEM)** without an OBD2 adapter.
+4. **Connect to your vehicle (parked, `READY` mode recommended):** pair a vLinker MC/FD or ELM327 Bluetooth adapter via **Classic BT SPP** or **BLE GATT** (4 UART profiles + dynamic fallback, MTU 247, BLE `CONNECTION_PRIORITY_HIGH`, and 15 s idle `ATRV` keep-alive heartbeat). Optionally enable **BG Logging Service** in `Pro EV Suite → Replay / PIDs / Photo` for persistent foreground logging & charging-target alerts.
 5. **Calibrate or debug with AI safely:** open **Tech → AI Assist Mode** (locked by default; type `AI` to unlock), build a privacy-scrubbed prompt, share to Gemini / ChatGPT / Claude, and paste the JSON reply back into the **Safe AI Patch Importer** (sandbox-validated with one-tap rollback).
 
 ## Supported Tata.ev Models (India RHD)

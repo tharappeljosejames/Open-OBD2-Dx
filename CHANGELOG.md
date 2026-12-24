@@ -2,6 +2,19 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v5.4.0 — Revamped Digital Cockpit, Persistent Service, Charge Alerts & Pro EV Suite (2026-12-24)
+### Fixed
+- **Digital Cockpit Angle/Spin/Drag Bugs (`#aaCockpitModal`):** Added missing `Pass (L)` and `↻ Spin` controls, pointer drag/orbit directly on `#aaStageBody`, live `#aaAnglePill` badge, and synchronized `angle`, `pitch`, and `studioAngle` updates across every preset so toggling Studio ↔ 3D never jumps angles.
+- **CSV Custom PID Importer & Shortcut Launch:** Fixed `evalEquationSafe()` raw `A/B/C/D` validation, added abbreviated `Short,PID,Eq` header handling, and wired `extra_start_demo` shortcut directly to `#btnSim`.
+
+### Added
+- **Revamped Digital Cockpit & Glassmorphic UI:** Added `Drive`, `Battery`, `Charge`, and `HUD` mode tabs, SVG radial Speed & Power/Regen arc gauges, 12-sensor thermal map strip, dynamic ambient state glow (charging / regen / 12V alert), mirrored windshield HUD (`#btnHudMirror`), and Dark/Light refinements.
+- **Opt-In Persistent Foreground Service & Smart Alerts (`ObdKeepAliveService.java`):** `connectedDevice` foreground service (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`; still **zero `INTERNET`**) keeps live OBD2 polling/logging alive with ongoing status + 1-tap **Stop** action. High-priority alert channel fires on user-set charging SoC target (`70%`/`80%`/`90%`/`100%` chips or custom %, with hysteresis reset + **Test Charge Alert** button), low SoC (`<= 15%`), high temp (`> 45 °C`), and low 12V aux, plus opt-in offline Android `TextToSpeech` voice alerts.
+- **Tier 1 Diagnostics:** Cross-ECU 12V voltage check, Smart DTC Clear (archives pre-clear JSON + clears only dirty ECUs), Fair Health Score (`Incomplete ≠ Failed`, ΔV info-only), Post-Scan Delta tracker, adapter fingerprinting & ELM327 v1.4/v2.1 clone frame repair, 1-hour rolling min/max sparklines, built-in real-car hex fixtures (`tests/fixtures/`), and GitHub YAML issue templates (`.github/ISSUE_TEMPLATE/`).
+- **Tier 2 Ownership Tools:** Custom pinned dashboard tiles, CCS2/AC charging curve & BMS limit analyzer, monsoon insulation/PTC drift watch, non-PII ECU firmware diff tracker, Demo Drive/Charge replay mode, 12V resting/load verdict calculator, Service Visit PDF Pack exporter, custom car photo uploader with draggable markers, climate/driving profile range estimator, 0–60/0–100 & peak-regen timer, Torque/Car Scanner read-only `0x22` CSV PID importer, and 6-language offline i18n pack (`EN`, `ML`, `TA`, `HI`, `KN`, `MR`).
+- **Tier 3 Offline & Tier 4 Engineering:** Android Quick Settings Tile (`PunchEvQuickTileService`), launcher app shortcuts (`res/xml/shortcuts.xml`), Gradle-ready Wear OS tile scaffold (`wear-os/`), offline Community Anomalies Reference card, modular `src/web/` bundler (`scripts/bundle_web.py`), dual-branch leak & drift guard (`scripts/check_branch_sync.py`), and CI-secret keystore signing support in `.github/workflows/ci.yml`.
+- **Zero-`INTERNET` Kept Intact:** Networked relays (ABRP, Home Assistant/MQTT) live strictly on the private AI/Auto repository (`v5.5.0-auto`).
+
 ## v5.2.0 — Aux Guard Precision Fix, Bluetooth Keep-Alive, Studio 360° Renders & Android Auto (2026-12-24)
 ### Fixed
 - **12V Aux Guard False Cutoffs (> 12.5 V):**

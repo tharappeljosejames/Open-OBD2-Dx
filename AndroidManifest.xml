@@ -7,6 +7,11 @@
     <!-- Keep CPU awake during active Bluetooth OBD2 polling/keep-alive (normal permission) -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Opt-in foreground service for reliable background OBD2 logging & charge alerts -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Classic Bluetooth & BLE (Android 8.0 - 11 / API 26-30) -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
@@ -62,7 +67,26 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <service
+            android:name=".ObdKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <service
+            android:name=".PunchEvQuickTileService"
+            android:exported="true"
+            android:label="@string/qs_tile"
+            android:icon="@mipmap/ic_launcher"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
     </application>
 

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="cockpit"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_cockpit"
+        android:shortcutLongLabel="@string/sc_cockpit">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="in.punchev.carepro"
+            android:targetClass="in.punchev.carepro.MainActivity">
+            <extra android:name="extra_open_cockpit" android:value="true" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="dtcs"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_dtcs"
+        android:shortcutLongLabel="@string/sc_dtcs">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="in.punchev.carepro"
+            android:targetClass="in.punchev.carepro.MainActivity">
+            <extra android:name="extra_open_tab" android:value="tabDtc" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="demo"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_demo"
+        android:shortcutLongLabel="@string/sc_demo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="in.punchev.carepro"
+            android:targetClass="in.punchev.carepro.MainActivity">
+            <extra android:name="extra_start_demo" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,36 @@
+name: Sensor Value / Formula Override
+description: Submit a scrubbed punchev_antigravity_feedback_v1 JSON bundle to improve ENUM_MAP labels or equations (e.g., Auto-Hold 0/2).
+title: "[Sensor Override] "
+labels: ["calibration", "community-data"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Vehicle Model & Firmware (optional)
+      placeholder: e.g., 2024 Punch.ev Empowered+ LR 35 kWh
+    validations:
+      required: true
+  - type: input
+    id: signal
+    attributes:
+      label: ECU:DID & Signal Name
+      placeholder: e.g., BCM:4208 Auto-Hold Status
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: Scrubbed Antigravity Feedback JSON
+      description: Generated via Tech → Developer Feedback (auto-scrubs VINs, emails, MACs, GPS, API keys).
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Privacy & Verification
+      options:
+        - label: I reviewed the JSON and confirmed no VIN, personal email, or location data is included.
+          required: true
+        - label: I observed this value transition on the actual vehicle while parked or as a passenger.
+          required: true

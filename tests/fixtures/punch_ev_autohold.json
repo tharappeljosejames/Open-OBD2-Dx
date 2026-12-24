@@ -1,0 +1,11 @@
+{
+  "fixture": "punch_ev_autohold",
+  "schema": "punchev_fixture_v1",
+  "model": "punch_ev_lr",
+  "description": "Real-user discrete integer state transition fixture (Auto-Hold 0=Inactive, 2=Active)",
+  "valueMap": { "0": "Inactive (Off)", "2": "Active (Hold)" },
+  "transitions": [
+    { "raw": 0, "expected": "Inactive (Off)" },
+    { "raw": 2, "expected": "Active (Hold)" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "fixture": "punch_ev_ac_charge",
+  "schema": "punchev_fixture_v1",
+  "model": "punch_ev_lr",
+  "description": "Scrubbed 7.2 kW AC home charging fixture",
+  "atrvRaw": "13.95V",
+  "sampleValues": { "socPct": 64, "packV": 337.0, "powerKw": -6.8, "maxTempC": 33.5, "cellSpreadMv": 11, "acMainsV": 228, "chargePlug": true }
+}

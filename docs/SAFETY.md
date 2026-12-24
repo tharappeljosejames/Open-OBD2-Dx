@@ -45,6 +45,7 @@ Checked on live Bluetooth connections before snapshots, during Live Monitor cycl
 - **`≤ 12.30 V` (configurable hard limit):** Immediate hard stop, session `1001` restore, and audible alert.
 - **Continuous Monitoring:** Removed the arbitrary 60 s 360° live auto-pause and raised `INSP_IDLE_MS` to `15 min` so diagnostics continue until Aux Guard limits or user stop.
 - **Bounded `WAKE_LOCK` & Keep-Alive (`ObdBridge.java`):** Declares normal permission `android.permission.WAKE_LOCK` solely for a bounded `PARTIAL_WAKE_LOCK` (`PunchEV:BtKeepAlive`, 60 min max) while Bluetooth is connected, paired with a 15 s idle `ATRV` heartbeat and BLE `CONNECTION_PRIORITY_HIGH`. Released immediately on disconnect or destroy.
+- **Opt-In Persistent Logging Service & Charging Alerts (`v5.4.0`):** `ObdKeepAliveService` (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`) stays **OFF** by default and runs only when explicitly toggled by the user, displaying a persistent ongoing notification with a 1-tap **Stop** action. High-priority alerts (`CH_ALERTS`) notify on user-set charging SoC target (with reset hysteresis), low SoC (`<= 15%`), high cell temp (`> 45 °C`), and low 12V aux (`< warnV`). Offline Android `TextToSpeech` voice alerts are opt-in and never leave the device.
 
 ## 4. Zero-Network Privacy Model (`main` Offline Edition)
 - Declares **zero `INTERNET` permission** in `AndroidManifest.xml` (verified by CI `aapt2 dump permissions`).
@@ -52,7 +53,7 @@ Checked on live Bluetooth connections before snapshots, during Live Monitor cycl
 - `WebView` restricts `allowFileAccess`, `allowContentAccess`, `allowFileAccessFromFileURLs`, `allowUniversalAccessFromFileURLs`, and blocks non-`file:///android_asset/` navigation.
 - Calibration Bundles, 360° Feedback Exports, and AI Assist Prompts exclude `F190` (VIN), `F18C`, and all secret/stalling DIDs automatically.
 - File exports sanitize filenames before writing to `Downloads/PunchEV/`.
-- **DPDP Right to Erasure:** **Tech → Legal, Privacy & Data Rights → Erase All Local Data** wipes all 17 `localStorage` keys and resets in-memory state cleanly.
+- **DPDP Right to Erasure:** **Tech → Legal, Privacy & Data Rights → Erase All Local Data** wipes all local `localStorage` keys (including `v5.4.0` rolling history, pins, firmware snapshots, and language preferences) and resets in-memory state cleanly.
 
 ## 5. Gated AI Assist Mode (`v4.9.0+`)
 - **Locked on every launch (`state.aiMode = false`)** — never persisted to `localStorage`. Requires checking the privacy/safety acknowledgment and typing **`AI`** verbatim.

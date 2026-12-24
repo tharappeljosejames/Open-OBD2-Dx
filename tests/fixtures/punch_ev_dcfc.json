@@ -1,0 +1,13 @@
+{
+  "fixture": "punch_ev_dcfc",
+  "schema": "punchev_fixture_v1",
+  "model": "punch_ev_lr",
+  "description": "Scrubbed CCS2 DC fast charging curve sample fixture",
+  "atrvRaw": "14.12V",
+  "curvePoints": [
+    { "soc": 20, "kw": 48.0, "limitKw": 50.0, "tempC": 32 },
+    { "soc": 55, "kw": 46.2, "limitKw": 48.0, "tempC": 36 },
+    { "soc": 80, "kw": 31.5, "limitKw": 34.0, "tempC": 39 },
+    { "soc": 95, "kw": 11.4, "limitKw": 14.0, "tempC": 40 }
+  ]
+}

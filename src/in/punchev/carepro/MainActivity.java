@@ -1,5 +1,6 @@
 package in.punchev.carepro;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -9,6 +10,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -18,6 +20,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -40,16 +43,19 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
- * Full-screen offline WebView shell for Punch.ev Care Pro v5.2.0.
+ * Full-screen offline WebView shell for Punch.ev Care Pro v5.4.0.
  * Zero INTERNET permission & allowBackup=false; only local assets are loaded.
- * Shares non-PII live telemetry with Android Auto via VehicleTelemetryState.
+ * Shares non-PII live telemetry with Android Auto via VehicleTelemetryState
+ * and supports opt-in foreground logging, charge alerts, TTS, and Quick Tile.
  */
 public final class MainActivity extends Activity {
 
     private static final String ASSET_URL = "file:///android_asset/index.html";
     private static final int REQ_FILE_CHOOSER = 5001;
+    private static final int REQ_NOTIF_PERMS = 5402;
     private static final int APP_BG_DARK = Color.parseColor("#070B14");
     private static final int APP_BG_LIGHT = Color.parseColor("#F4F6FA");
 
@@ -58,6 +64,11 @@ public final class MainActivity extends Activity {
     private ObdBridge obdBridge;
     private ValueCallback<Uri[]> filePathCallback;
     private OnBackInvokedCallback backCallback;
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+    private volatile String pendingSpeakText = null;
+    private volatile String pendingLaunchTarget = null;
+    private volatile boolean pageLoaded = false;
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     @Override
@@ -102,8 +113,46 @@ public final class MainActivity extends Activity {
             );
         }
 
+        captureLaunchIntent(getIntent());
         webView.loadUrl(ASSET_URL);
         root.requestApplyInsets();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureLaunchIntent(intent);
+        dispatchPendingLaunch();
+    }
+
+    private void captureLaunchIntent(Intent intent) {
+        if (intent == null) return;
+        if (intent.getBooleanExtra("extra_open_cockpit", false)) {
+            pendingLaunchTarget = "cockpit";
+        } else if (intent.getBooleanExtra("extra_start_demo", false)) {
+            pendingLaunchTarget = "demo";
+        } else {
+            String tab = intent.getStringExtra("extra_open_tab");
+            if (tab != null && !tab.trim().isEmpty()) {
+                pendingLaunchTarget = tab.trim();
+            }
+        }
+    }
+
+    private void dispatchPendingLaunch() {
+        String target = pendingLaunchTarget;
+        if (!pageLoaded || webView == null || target == null) return;
+        pendingLaunchTarget = null;
+        String safe = target.replaceAll("[^A-Za-z0-9_]", "");
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__v54HandleLaunch && window.__v54HandleLaunch('" + safe + "');",
+                        null
+                );
+            }
+        });
     }
 
     @SuppressWarnings("deprecation")
@@ -139,6 +188,13 @@ public final class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 return uri == null || !uri.toString().startsWith("file:///android_asset/");
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                pageLoaded = true;
+                dispatchPendingLaunch();
             }
         });
 
@@ -262,6 +318,11 @@ public final class MainActivity extends Activity {
             obdBridge.shutdown();
             obdBridge = null;
         }
+        if (tts != null) {
+            try { tts.stop(); tts.shutdown(); } catch (Throwable ignored) {}
+            tts = null;
+            ttsReady = false;
+        }
         if (webView != null) {
             if (root != null) root.removeView(webView);
             webView.destroy();
@@ -358,7 +419,88 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "5.3.0";
+            return "5.4.0";
+        }
+
+        @JavascriptInterface
+        public void speakAlert(String text) {
+            if (text == null || text.trim().isEmpty()) return;
+            final String msg = text.trim();
+            runOnUiThread(() -> {
+                try {
+                    if (tts == null) {
+                        pendingSpeakText = msg;
+                        tts = new TextToSpeech(MainActivity.this, status -> {
+                            if (status == TextToSpeech.SUCCESS && tts != null) {
+                                try { tts.setLanguage(Locale.getDefault()); } catch (Throwable ignored) {}
+                                ttsReady = true;
+                                String queued = pendingSpeakText;
+                                pendingSpeakText = null;
+                                if (queued != null && !queued.isEmpty()) {
+                                    tts.speak(queued, TextToSpeech.QUEUE_FLUSH, null, "v54");
+                                }
+                            }
+                        });
+                    } else if (ttsReady) {
+                        tts.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "v54");
+                    } else {
+                        pendingSpeakText = msg;
+                    }
+                } catch (Throwable ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void setKeepAliveService(boolean enable) {
+            runOnUiThread(() -> {
+                try {
+                    if (enable && Build.VERSION.SDK_INT >= 33
+                            && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF_PERMS);
+                    }
+                    Intent svc = new Intent(MainActivity.this, ObdKeepAliveService.class);
+                    if (enable) {
+                        svc.setAction(ObdKeepAliveService.ACTION_START);
+                        startForegroundService(svc);
+                    } else {
+                        svc.setAction(ObdKeepAliveService.ACTION_STOP);
+                        if (ObdKeepAliveService.isRunning()) {
+                            startService(svc);
+                        } else {
+                            stopService(svc);
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void updateLiveNotification(String text) {
+            if (!ObdKeepAliveService.isRunning()) return;
+            try {
+                Intent svc = new Intent(MainActivity.this, ObdKeepAliveService.class);
+                svc.setAction(ObdKeepAliveService.ACTION_UPDATE);
+                svc.putExtra(ObdKeepAliveService.EXTRA_TEXT, text == null ? "" : text);
+                startService(svc);
+            } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
+        public void notifyChargeAlert(String title, String body) {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 33
+                            && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF_PERMS);
+                    }
+                    ObdKeepAliveService.postAlert(MainActivity.this, title, body);
+                } catch (Throwable ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isKeepAliveRunning() {
+            return ObdKeepAliveService.isRunning();
         }
 
         @JavascriptInterface

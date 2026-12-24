@@ -25,6 +25,11 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
 
+      - name: Bundle & Verify Branch Privacy / Offline Boundary
+        run: |
+          python3 scripts/bundle_web.py
+          python3 scripts/check_branch_sync.py
+
       - name: Run JS Unit, Scenario & Safety Fuzz Suites
         run: |
           node - <<'NODE'
@@ -41,7 +46,8 @@ jobs:
               textContent: '', innerHTML: '', style: {}, dataset: {}, disabled: false, options: [], selectedIndex: 0, childNodes: [], firstChild: null, scrollTop: 0, scrollHeight: 0, className: '',
               classList: { add: x => c.add(x), remove: x => c.delete(x), toggle: (x, f) => f === undefined ? (c.has(x) ? c.delete(x) : c.add(x)) : (f ? c.add(x) : c.delete(x)), contains: x => c.has(x) },
               addEventListener() {}, appendChild(x) { this.childNodes.push(x); if (!this.firstChild) this.firstChild = x; }, removeChild() {}, remove() {},
-              querySelector() { return { addEventListener() {}, textContent: '' }; }, querySelectorAll() { return []; }, add(o) { this.options.push(o); }, click() {}, setAttribute() {}, getAttribute() { return ''; }
+              insertBefore(x) { this.childNodes.push(x); if (!this.firstChild) this.firstChild = x; }, replaceChild() {}, cloneNode() { return makeEl(id); },
+              querySelector() { return { addEventListener() {}, textContent: '', insertBefore() {}, lastElementChild: null, appendChild() {} }; }, querySelectorAll() { return []; }, add(o) { this.options.push(o); }, click() {}, setAttribute() {}, getAttribute() { return ''; }
             };
           };
           const store = new Map();
@@ -68,12 +74,25 @@ jobs:
             const f = sb.runSafetyFuzzSuite();
             console.log(`Fuzz: ${f.passCnt}/${f.total}`);
             if (f.passCnt !== f.total) process.exit(1);
+            const fx = sb.runBuiltInFixtureSelfTest();
+            const fxOk = fx.filter(x => x.ok).length;
+            console.log(`Fixtures: ${fxOk}/${fx.length}`);
+            if (fxOk !== fx.length) process.exit(1);
           })();
           NODE
 
       - name: Build & Verify Offline Android APK (Zero INTERNET Permission)
+        env:
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS || 'punchev' }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS || 'android' }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
+          if [[ -n "${KEYSTORE_B64:-}" ]]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/ci-release.jks
+            export KEYSTORE_PATH=/tmp/ci-release.jks
+          fi
           ./build.sh build/ci-test.apk
+          rm -f /tmp/ci-release.jks
           PERMS=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions build/ci-test.apk)
           echo "$PERMS"
           if echo "$PERMS" | grep -q "android.permission.INTERNET"; then

@@ -1,0 +1,10 @@
+{
+  "fixture": "punch_ev_ready",
+  "schema": "punchev_fixture_v1",
+  "model": "punch_ev_lr",
+  "description": "Scrubbed parked READY baseline fixture for automated decoding regression checks",
+  "atrvRaw": "13.82V",
+  "expectedAuxV": 13.82,
+  "noiseAtrvSamples": ["7F 22 31", "41 0C 1A F8", "NO DATA", "ERROR", "3.5V", "24.0V"],
+  "sampleValues": { "socPct": 78, "sohPct": 93.5, "packV": 338.2, "powerKw": 0.4, "maxTempC": 32.0, "minTempC": 29.5, "cellSpreadMv": 9, "insulationKOhm": 12400 }
+}

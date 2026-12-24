@@ -6,7 +6,7 @@ SDK="${ANDROID_HOME:-/opt/android-sdk}"
 BT="${SDK}/build-tools/${BUILD_TOOLS_VERSION:-35.0.0}"
 PLATFORM="${SDK}/platforms/android-35/android.jar"
 OUT="${ROOT}/build"
-APK_OUT="${1:-${ROOT}/build/TataEV_Care_Pro_v5_3_0.apk}"
+APK_OUT="${1:-${ROOT}/build/TataEV_Care_Pro_v5_4_0.apk}"
 KS_PATH="${KEYSTORE_PATH:-${ROOT}/build-keystore.jks}"
 KS_ALIAS="${KEYSTORE_ALIAS:-punchev}"
 KS_PASS="${KEYSTORE_PASS:-android}"
@@ -22,6 +22,11 @@ if [[ ! -f "$PLATFORM" ]]; then
   exit 1
 fi
 
+if [[ -f "${ROOT}/scripts/bundle_web.py" ]]; then
+  echo "[0/6] Bundling modular src/web/ into assets/index.html..."
+  python3 "${ROOT}/scripts/bundle_web.py"
+fi
+
 rm -rf "$OUT"
 mkdir -p "$OUT"/{res_compiled,gen,obj,dex}
 
@@ -34,8 +39,8 @@ echo "[2/6] Linking resources, manifest & assets (aapt2)..."
   --manifest "${ROOT}/AndroidManifest.xml" \
   --min-sdk-version 26 \
   --target-sdk-version 35 \
-  --version-code 530 \
-  --version-name "5.3.0" \
+  --version-code 540 \
+  --version-name "5.4.0" \
   -A "${ROOT}/assets" \
   --java "${OUT}/gen" \
   -o "${OUT}/unaligned.apk" \
