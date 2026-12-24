@@ -37,11 +37,14 @@
 - Calls `window.AndroidObd.setExpertMode(true/false)` so the native Java layer enforces the exact same lock state.
 - **Auto-disarms immediately** on Bluetooth disconnect, app restart, or tapping **🛑 EMERGENCY RELEASE ALL (`2F..00 + 1001`)** inside the sticky header bar.
 
-## 3. 12V Aux Battery Guard
+## 3. 12V Aux Battery Guard & Bluetooth Keep-Alive (`v5.2.0`)
 Checked on live Bluetooth connections before snapshots, during Live Monitor cycles, during Live Sensor Inspector focus polling, before DTC scans, before `0x14` Clear DTCs, before Bus Discovery, before Calibration captures, and before `0x2F` tests:
-- **`< 12.40 V`:** Soft pause & alert warning (put car in `READY` mode so DC-DC charges 12V).
-- **`≤ 12.30 V`:** Immediate hard stop, session `1001` restore, and audible alert.
-- A 5-sample median is shown in the 12V pill tooltip purely as an advisory; hard stops react **immediately** without median lag.
+- **Strict `ATRV` Parsing (`parseAtrvVoltage` in JS & Java):** Accepts only genuine voltage readings (`[8.0, 18.0] V`, trailing `V` or standalone decimal) and rejects hex/NRC noise such as `"7F 22 31"` or CAN frames that previously caused false cutoffs.
+- **Transient Confirmation & Offset Calibration:** Low readings trigger a 2-sample confirmation retry (preventing single compressor/fan dip cutoffs), and users can apply a bounded adapter ADC offset (`#prefAuxOffsetIn`, `-0.50` to `+0.80 V`).
+- **`< 12.40 V` (configurable soft limit):** Soft pause & alert warning (put car in `READY` mode so DC-DC charges 12V). Live Monitor auto-resumes once voltage recovers `>= warnV + 0.08 V`.
+- **`≤ 12.30 V` (configurable hard limit):** Immediate hard stop, session `1001` restore, and audible alert.
+- **Continuous Monitoring:** Removed the arbitrary 60 s 360° live auto-pause and raised `INSP_IDLE_MS` to `15 min` so diagnostics continue until Aux Guard limits or user stop.
+- **Bounded `WAKE_LOCK` & Keep-Alive (`ObdBridge.java`):** Declares normal permission `android.permission.WAKE_LOCK` solely for a bounded `PARTIAL_WAKE_LOCK` (`PunchEV:BtKeepAlive`, 60 min max) while Bluetooth is connected, paired with a 15 s idle `ATRV` heartbeat and BLE `CONNECTION_PRIORITY_HIGH`. Released immediately on disconnect or destroy.
 
 ## 4. Zero-Network Privacy Model (`main` Offline Edition)
 - Declares **zero `INTERNET` permission** in `AndroidManifest.xml` (verified by CI `aapt2 dump permissions`).
@@ -58,8 +61,9 @@ Checked on live Bluetooth connections before snapshots, during Live Monitor cycl
 - **Mandatory Redaction (`scrubForAi`):** Strips secret/identity DIDs, 17-char VINs, MAC addresses, emails, phone numbers, GPS coordinates, and API keys/tokens before generating any prompt preview.
 - **Sandboxed Patch Validation (`punchev_ai_patch_v1`):** AI output is never executed as code. Every proposed formula override is validated through `evalEquationSafe()`, every proposed new DID must pass `assertSafeCommand("22" + did, false)` and the secret denylist, built-in `SENSORS` (`0..878`) stay immutable, and every apply backs up previous overrides for one-tap Rollback.
 
-## 6. Road Safety & Legal Compliance (`v5.1.0`)
-- **Motor Vehicles Act, 1988 Sec. 184:** First-Time Setup requires acknowledging 18+ parked/passenger use, and `#motionGuardBar` triggers live whenever speed `> 2 km/h` (with a session-only **Passenger View** dismiss).
-- **Non-OEM Framing & Anti-Tampering:** Diagnostic Summaries clearly disclaim non-OEM/non-statutory status; Expert Mode displays explicit IT Act Sec. 43/66 & warranty-history erasure warnings.
+## 6. Road Safety & Legal Compliance (`v5.1.0+`)
+- **Motor Vehicles Act, 1988 Sec. 184:** First-Time Setup requires acknowledging 18+ parked/passenger use, and `#motionGuardBar` (plus the Car Cockpit `#aaDrivingBadge`) triggers live whenever speed `> 2 km/h` (with a session-only **Passenger View** dismiss).
+- **Non-OEM Framing, Original Assets & Anti-Tampering:** Diagnostic Summaries clearly disclaim non-OEM/non-statutory status; Studio 360° renders are original logo-free images (no OEM/third-party copyrighted photos); Expert Mode displays explicit IT Act Sec. 43/66 & warranty-history erasure warnings.
+- **Android Auto Module (`android-auto/`):** Uses Google's read-only `androidx.car.app` `IOT` templates (`GridTemplate` / `ListTemplate`) fed by thread-safe `VehicleTelemetryState.java`; full interactive graphics live in the mounted/parked in-app Car Cockpit (`#aaCockpitModal`).
 - See [`docs/LEGAL.md`](LEGAL.md) for the full compliance matrix, trademark notice, DPDP Act 2023/Rules 2025 privacy notice template, and pre-commercial checklist.
 

@@ -85,7 +85,7 @@ jobs:
             exit 1
           fi
 
-      - name: Run JVM ObdBridge.assertSafeCommand Safety Suite
+      - name: Run JVM ObdBridge Safety & ATRV Parser Suite
         run: |
           cat > /tmp/SafetyCheck.java <<'JAVA'
           import in.punchev.carepro.ObdBridge;
@@ -100,7 +100,19 @@ jobs:
                   for (String a : roAllowed) { ObdBridge.assertSafeCommand(a, false); p++; }
                   for (String b : exBlocked) { try { ObdBridge.assertSafeCommand(b, true); throw new AssertionError(b); } catch (SecurityException ok) { p++; } }
                   for (String a : exAllowed) { ObdBridge.assertSafeCommand(a, true); p++; }
-                  System.out.println("JVM SafetyCheck: " + p + " PASSED");
+                  int vPass = 0;
+                  if (!Double.isNaN(ObdBridge.parseAtrvVoltage("7F 22 31"))) throw new AssertionError("NRC accepted"); else vPass++;
+                  if (!Double.isNaN(ObdBridge.parseAtrvVoltage("41 0C 1A F8"))) throw new AssertionError("CAN accepted"); else vPass++;
+                  if (!Double.isNaN(ObdBridge.parseAtrvVoltage("NO DATA"))) throw new AssertionError("NO DATA accepted"); else vPass++;
+                  if (!Double.isNaN(ObdBridge.parseAtrvVoltage("ERROR"))) throw new AssertionError("ERROR accepted"); else vPass++;
+                  if (!Double.isNaN(ObdBridge.parseAtrvVoltage(""))) throw new AssertionError("empty accepted"); else vPass++;
+                  if (!Double.isNaN(ObdBridge.parseAtrvVoltage("3.5V"))) throw new AssertionError("out-of-range low accepted"); else vPass++;
+                  if (!Double.isNaN(ObdBridge.parseAtrvVoltage("24.0V"))) throw new AssertionError("out-of-range high accepted"); else vPass++;
+                  if (Math.abs(ObdBridge.parseAtrvVoltage("12.52V") - 12.52) > 1e-6) throw new AssertionError("12.52V"); else vPass++;
+                  if (Math.abs(ObdBridge.parseAtrvVoltage("13.8V\r\n>") - 13.8) > 1e-6) throw new AssertionError("13.8V prompt"); else vPass++;
+                  if (Math.abs(ObdBridge.parseAtrvVoltage("12.4 V") - 12.4) > 1e-6) throw new AssertionError("12.4 V"); else vPass++;
+                  if (Math.abs(ObdBridge.parseAtrvVoltage("12.6") - 12.6) > 1e-6) throw new AssertionError("12.6 bare"); else vPass++;
+                  System.out.println("JVM SafetyCheck: " + p + " PASSED | parseAtrvVoltage: " + vPass + " PASSED");
               }
           }
           JAVA

@@ -2,6 +2,22 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v5.2.0 — Aux Guard Precision Fix, Bluetooth Keep-Alive, Studio 360° Renders & Android Auto (2026-12-24)
+### Fixed
+- **12V Aux Guard False Cutoffs (> 12.5 V):**
+  - Replaced loose `r.match(/(\d+(?:\.\d+)?)/)` parsing with strict `parseAtrvVoltage()` in **both** JS (`assets/index.html`) and native Java (`ObdBridge.parseAtrvVoltage`), rejecting hex/NRC frames (e.g., `"7F 22 31"` no longer parses as `7.0 V <= 12.3 V`).
+  - Added 2-sample confirmation retry on transient low `ATRV` readings (compressor/fan dips), configurable adapter ADC offset calibration (`#prefAuxOffsetIn`, `-0.50` to `+0.80 V`), dynamic threshold display on `#auxGuardPill`, and automatic Live Monitor resume after soft-pause once voltage recovers (`>= warnV + 0.08 V`).
+  - Removed the arbitrary 60 s auto-pause on `btnVeh360Live` and raised `INSP_IDLE_MS` from `60 s` to `15 min` (`900 s`) so monitoring runs continuously until hard/soft Aux Guard limits or user stop.
+- **Bluetooth Idle Disconnects (`ObdBridge.java`):**
+  - Added a `ScheduledExecutorService` 15 s idle `ATRV` heartbeat pushing `window.__obdOnKeepAliveAtrv` back to the WebView whenever no OBD traffic is active.
+  - Acquired a bounded `PARTIAL_WAKE_LOCK` (`PunchEV:BtKeepAlive`, 60 min max; normal `WAKE_LOCK` permission in `AndroidManifest.xml`), requested `BluetoothGatt.CONNECTION_PRIORITY_HIGH` for BLE adapters, exposed `isNativeConnected()` + `getLastDeviceJson()`, and added 1-tap / 3-retry backoff reconnect (`#btnHdrReconnect`, `#btnAaReconnect`, `reconnectLastAdapter()`).
+- **Mobile Header & Cockpit Overlay Polish:** Tightened `@media(max-width:430px)` header spacing (`45 px` clearance for `"v5.2"` badge at `390px`), moved `.v360-hint` below the stage viewport, wrapped cockpit studio image + SVG in shared 16:9 `.aa-media-box` for pixel-exact registration, widened `callout()` pills with right-edge auto-flip, and pixel-calibrated EPB rings/panel callouts across `front34`, `side_r`, `top`, and `rear34`.
+
+### Added
+- **5 Original Photorealistic Studio 360° Renders (`assets/car360/*.webp`, `95.6 KB` total):** Custom generated, watermark/logo-free Empowered Oxide dual-tone RHD micro-SUV renders (`front34`, `front`, `side_r`, `top`, `rear34`) with **Studio / 3D Live** toggle, 8 paint swatches + Black Roof toggle, and live glowing DRL/beam/indicator/door/bonnet/tailgate/CCS2/EPB overlays.
+- **Full-Screen Landscape Coolwalk Car Cockpit (`#aaCockpitModal`):** Built right into the offline APK (`#btnOpenCockpit`, `#btnVeh360Cockpit`, `window.__onNativeBack` close support) with live SoC ring, range, kW/speed, 12V aux, cell temp/ΔV, status chips, 5-angle Studio/3D stage, and MV Act Sec. 184 driving-mode badge (`> 2 km/h`).
+- **Gradle-Ready Android Auto `IOT` Module (`android-auto/`):** Standalone `androidx.car.app` module (`PunchEvCarAppService`, `PunchEvCarSession`, `PunchEvHomeScreen` `GridTemplate`, `PunchEvStatus360Screen` `ListTemplate`) wired to thread-safe `VehicleTelemetryState.java` (kept separate from zero-Gradle `build.sh` so offline APK builds stay fast and dependency-free).
+
 ## v5.1.0 — Legal & Regulatory Compliance Hardening (2026-12-24)
 ### Added
 - **Compliance Guide & Templates (`docs/LEGAL.md`):** India-primary legal matrix covering **DPDP Act 2023 & DPDP Rules 2025** (incl. Phase III 13 May 2027 deadline), **Motor Vehicles Act 1988 Sec. 184**, **CMVR / AIS-156**, **IT Act 2000 Sec. 43/66**, **Trade Marks Act 1999 Sec. 30** nominative fair use, **Consumer Protection Act 2019**, **Copyright Act 1957**, and Google Play Data Safety checklist, plus editable DPDP Grievance Officer & Privacy Notice templates.

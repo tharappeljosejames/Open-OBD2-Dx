@@ -22,6 +22,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -40,18 +41,25 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Native Classic Bluetooth (SPP RFCOMM) and Bluetooth Low Energy (GATT UART)
- * bridge for Punch.ev Care Pro v5.1.0 WebView.
+ * bridge for Punch.ev Care Pro v5.2.0 WebView.
  *
  * Enforces the same strict read-only OBD2 command allowlist as the JavaScript
- * transport layer (defense in depth).
+ * transport layer (defense in depth), plus native idle ATRV heartbeat,
+ * bounded PARTIAL_WAKE_LOCK, and BLE CONNECTION_PRIORITY_HIGH to prevent drops.
  */
 public final class ObdBridge {
 
     public static final int REQ_BT_PERMS = 4001;
+    private static final long KEEPALIVE_IDLE_MS = 15000L;
+    private static final long KEEPALIVE_CHECK_SEC = 5L;
+    private static final long WAKELOCK_TIMEOUT_MS = 60L * 60L * 1000L; // 60 min max safety bound
 
     private static final UUID SPP_UUID =
             UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
@@ -88,12 +96,20 @@ public final class ObdBridge {
             "(vlinker|vgate|obd|elm|v-?link|ios-vlink|android-vlink|carista|tonwon)",
             Pattern.CASE_INSENSITIVE
     );
+    private static final Pattern ATRV_VOLT_PATTERN = Pattern.compile(
+            "(?:^|[^0-9A-Za-z.])(\\d{1,2}(?:\\.\\d{1,2})?)\\s*[Vv]\\b"
+    );
+    private static final Pattern ATRV_PLAIN_PATTERN = Pattern.compile(
+            "^\\s*(\\d{1,2}(?:\\.\\d{1,2})?)\\s*$"
+    );
 
     private final Activity activity;
     private final WebView webView;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService ioExec = Executors.newSingleThreadExecutor();
     private final ExecutorService connExec = Executors.newSingleThreadExecutor();
+    private final ScheduledExecutorService keepAliveExec = Executors.newSingleThreadScheduledExecutor();
+    private PowerManager.WakeLock wakeLock;
 
     private BluetoothAdapter adapter;
     private BluetoothLeScanner leScanner;
@@ -101,9 +117,12 @@ public final class ObdBridge {
     private Runnable stopScanRunnable;
 
     private volatile long connEpoch = 0;
+    private volatile long lastIoAtMs = 0;
     private volatile boolean isBleMode = false;
     private volatile boolean isConnected = false;
     private volatile boolean expertMode = false;
+    private volatile String lastAddr = "";
+    private volatile String lastName = "";
 
     // Classic BT state
     private volatile BluetoothSocket classicSocket;
@@ -130,6 +149,99 @@ public final class ObdBridge {
         BluetoothManager bm = (BluetoothManager) activity.getSystemService(Context.BLUETOOTH_SERVICE);
         if (bm != null) {
             this.adapter = bm.getAdapter();
+        }
+        try {
+            PowerManager pm = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PunchEV:BtKeepAlive");
+                wakeLock.setReferenceCounted(false);
+            }
+        } catch (Throwable ignored) {}
+        keepAliveExec.scheduleWithFixedDelay(this::maybeSendKeepAlive, KEEPALIVE_CHECK_SEC, KEEPALIVE_CHECK_SEC, TimeUnit.SECONDS);
+    }
+
+    /** Strict ATRV parser rejecting hex/NRC noise (e.g. "7F 22 31", "NO DATA", "00"). Returns NaN if invalid. */
+    public static double parseAtrvVoltage(String raw) {
+        if (raw == null) return Double.NaN;
+        String clean = raw.replace("\r", "\n").replaceAll("(?i)\\bATRV\\b", "").trim();
+        if (clean.isEmpty()) return Double.NaN;
+        Matcher mv = ATRV_VOLT_PATTERN.matcher(clean);
+        while (mv.find()) {
+            try {
+                double v = Double.parseDouble(mv.group(1));
+                if (v >= 6.0 && v <= 18.0) return v;
+            } catch (NumberFormatException ignored) {}
+        }
+        for (String ln : clean.split("\\n+")) {
+            Matcher mp = ATRV_PLAIN_PATTERN.matcher(ln);
+            if (mp.matches()) {
+                try {
+                    double v = Double.parseDouble(mp.group(1));
+                    if (v >= 6.0 && v <= 18.0) return v;
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        return Double.NaN;
+    }
+
+    private void acquireWakeLock() {
+        try {
+            if (wakeLock != null && !wakeLock.isHeld()) {
+                wakeLock.acquire(WAKELOCK_TIMEOUT_MS);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void releaseWakeLock() {
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) {
+                wakeLock.release();
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void markConnected(String name, String addr, boolean ble) {
+        isConnected = true;
+        isBleMode = ble;
+        lastIoAtMs = System.currentTimeMillis();
+        if (name != null) lastName = name;
+        if (addr != null) lastAddr = addr;
+        acquireWakeLock();
+    }
+
+    private void maybeSendKeepAlive() {
+        if (!isConnected) return;
+        final long myEpoch = connEpoch;
+        if (System.currentTimeMillis() - lastIoAtMs < KEEPALIVE_IDLE_MS) return;
+        try {
+            ioExec.execute(() -> {
+                if (myEpoch != connEpoch || !isConnected) return;
+                if (System.currentTimeMillis() - lastIoAtMs < KEEPALIVE_IDLE_MS) return;
+                String safeCmd = assertSafeCommand("ATRV", false);
+                if (isBleMode) {
+                    sendBleCmdInternal("__KA__", safeCmd, 1500, myEpoch, true);
+                } else {
+                    sendClassicCmdInternal("__KA__", safeCmd, 1500, myEpoch, true);
+                }
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    @JavascriptInterface
+    public boolean isNativeConnected() {
+        return isConnected;
+    }
+
+    @JavascriptInterface
+    public String getLastDeviceJson() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("mode", isBleMode ? "ble" : "classic");
+            o.put("address", lastAddr == null ? "" : lastAddr);
+            o.put("name", lastName == null ? "" : lastName);
+            return o.toString();
+        } catch (Throwable t) {
+            return "{}";
         }
     }
 
@@ -393,8 +505,7 @@ public final class ObdBridge {
                 classicSocket = sock;
                 classicIn = sock.getInputStream();
                 classicOut = sock.getOutputStream();
-                isBleMode = false;
-                isConnected = true;
+                markConnected(name, address, false);
                 emitConnectResult(true, name, "");
             } catch (Throwable t) {
                 closeQuietly(sock);
@@ -420,6 +531,8 @@ public final class ObdBridge {
                 BluetoothDevice dev = adapter.getRemoteDevice(address);
                 String name = dev.getName();
                 bleDeviceName = (name == null || name.trim().isEmpty()) ? "BLE OBD2" : name;
+                lastAddr = address == null ? "" : address;
+                lastName = bleDeviceName;
                 isBleMode = true;
                 bleTx = null;
                 bleRx = null;
@@ -463,14 +576,14 @@ public final class ObdBridge {
                 return;
             }
             if (isBleMode) {
-                sendBleCmd(reqId, cmd, safeTimeout, myEpoch);
+                sendBleCmdInternal(reqId, cmd, safeTimeout, myEpoch, false);
             } else {
-                sendClassicCmd(reqId, cmd, safeTimeout, myEpoch);
+                sendClassicCmdInternal(reqId, cmd, safeTimeout, myEpoch, false);
             }
         });
     }
 
-    private void sendClassicCmd(String reqId, String cmd, int timeoutMs, long myEpoch) {
+    private void sendClassicCmdInternal(String reqId, String cmd, int timeoutMs, long myEpoch, boolean isKeepAlive) {
         try {
             InputStream in = classicIn;
             OutputStream out = classicOut;
@@ -502,7 +615,13 @@ public final class ObdBridge {
                         char ch = (char) (buf[i] & 0xFF);
                         if (ch == '\0') continue;
                         if (ch == '>') {
-                            emitResp(reqId, sb.toString().trim(), false, "");
+                            lastIoAtMs = System.currentTimeMillis();
+                            String outStr = sb.toString().trim();
+                            if (isKeepAlive) {
+                                handleKeepAliveAtrv(outStr);
+                            } else {
+                                emitResp(reqId, outStr, false, "");
+                            }
                             return;
                         }
                         sb.append(ch);
@@ -515,18 +634,23 @@ public final class ObdBridge {
                 emitResp(reqId, "", false, "Bluetooth disconnected");
                 return;
             }
+            lastIoAtMs = System.currentTimeMillis();
             String partial = sb.toString().trim();
-            emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
+            if (!isKeepAlive) {
+                emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
+            }
         } catch (Throwable t) {
             if (myEpoch == connEpoch) {
                 disconnectInternal(true, "Classic BT connection dropped: " + t.getMessage());
-                emitResp(reqId, "", false, "Classic BT I/O error: " + t.getMessage());
+                if (!isKeepAlive) {
+                    emitResp(reqId, "", false, "Classic BT I/O error: " + t.getMessage());
+                }
             }
         }
     }
 
     @SuppressLint("MissingPermission")
-    private void sendBleCmd(String reqId, String cmd, int timeoutMs, long myEpoch) {
+    private void sendBleCmdInternal(String reqId, String cmd, int timeoutMs, long myEpoch, boolean isKeepAlive) {
         try {
             BluetoothGatt g = gatt;
             BluetoothGattCharacteristic tx = bleTx;
@@ -583,10 +707,15 @@ public final class ObdBridge {
                 while (myEpoch == connEpoch && isConnected) {
                     int pIdx = bleBuf.indexOf(">");
                     if (pIdx >= 0) {
+                        lastIoAtMs = System.currentTimeMillis();
                         String resp = bleBuf.substring(0, pIdx).trim();
                         bleBuf.delete(0, pIdx + 1);
                         bleWaitingPrompt = false;
-                        emitResp(reqId, resp, false, "");
+                        if (isKeepAlive) {
+                            handleKeepAliveAtrv(resp);
+                        } else {
+                            emitResp(reqId, resp, false, "");
+                        }
                         return;
                     }
                     long rem = deadline - System.currentTimeMillis();
@@ -598,18 +727,29 @@ public final class ObdBridge {
                     emitResp(reqId, "", false, "BLE disconnected");
                     return;
                 }
+                lastIoAtMs = System.currentTimeMillis();
                 String partial = bleBuf.toString().trim();
                 bleBuf.setLength(0);
-                emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
+                if (!isKeepAlive) {
+                    emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
+                }
             }
         } catch (Throwable t) {
             synchronized (bleWaitLock) {
                 bleWaitingPrompt = false;
                 bleWritePending = false;
             }
-            if (myEpoch == connEpoch) {
+            if (myEpoch == connEpoch && !isKeepAlive) {
                 emitResp(reqId, "", false, "BLE I/O error: " + t.getMessage());
             }
+        }
+    }
+
+    private void handleKeepAliveAtrv(String raw) {
+        double v = parseAtrvVoltage(raw);
+        if (!Double.isNaN(v)) {
+            VehicleTelemetryState.updateAuxVoltage(v);
+            evalJs("window.__obdOnKeepAliveAtrv && window.__obdOnKeepAliveAtrv(" + JSONObject.quote(raw) + ");");
         }
     }
 
@@ -622,6 +762,7 @@ public final class ObdBridge {
     public void shutdown() {
         stopBleScan();
         disconnectInternal(false);
+        keepAliveExec.shutdownNow();
         ioExec.shutdownNow();
         connExec.shutdownNow();
     }
@@ -637,6 +778,8 @@ public final class ObdBridge {
         isConnected = false;
         bleConnecting = false;
         expertMode = false;
+        releaseWakeLock();
+        VehicleTelemetryState.markDisconnected();
         synchronized (bleWaitLock) {
             bleWritePending = false;
             bleWaitingPrompt = false;
@@ -809,7 +952,8 @@ public final class ObdBridge {
                 BluetoothGattDescriptor cccd = rx.getDescriptor(CCCD_UUID);
                 if (cccd == null) {
                     bleConnecting = false;
-                    isConnected = true;
+                    try { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH); } catch (Throwable ignored) {}
+                    markConnected(bleDeviceName, lastAddr, true);
                     emitConnectResult(true, bleDeviceName, "");
                     return;
                 }
@@ -825,7 +969,8 @@ public final class ObdBridge {
                 }
                 if (!ok) {
                     bleConnecting = false;
-                    isConnected = true;
+                    try { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH); } catch (Throwable ignored) {}
+                    markConnected(bleDeviceName, lastAddr, true);
                     emitConnectResult(true, bleDeviceName, "");
                 }
             } catch (Throwable t) {
@@ -839,7 +984,8 @@ public final class ObdBridge {
             if (myEpoch != connEpoch || !bleConnecting) return;
             bleConnecting = false;
             if (status == BluetoothGatt.GATT_SUCCESS) {
-                isConnected = true;
+                try { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH); } catch (Throwable ignored) {}
+                markConnected(bleDeviceName, lastAddr, true);
                 emitConnectResult(true, bleDeviceName, "");
             } else {
                 disconnectInternal(false);

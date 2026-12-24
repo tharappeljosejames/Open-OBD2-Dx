@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<meta name="description" content="Punch.ev Care Pro v5.1.0 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup), DPDP/MV Act notices, first-time setup wizard, garage profiles, smart charge calculator, diagnostic summary, and maintenance tracker." />
+<meta name="description" content="Punch.ev Care Pro v5.2.0 — Independent offline Tata.ev diagnostics (zero INTERNET, zero cloud backup) with hardened Aux Guard, native BT keep-alive, studio 360° Empowered+ LR view, and Android Auto Coolwalk Car Cockpit." />
 <meta name="theme-color" content="#070b14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Punch.ev Care Pro v5.1.0 — Independent EV Diagnostics (Offline)</title>
+<title>Punch.ev Care Pro v5.2.0 — Independent EV Diagnostics (Offline)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.1.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.2.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
 <style>
 :root{
   color-scheme:dark;
@@ -71,7 +71,7 @@ svg.ico-svg.lg{width:20px;height:20px;}
 .hdr-strip>*{flex:0 0 auto;}
 #connPill{max-width:142px;overflow:hidden;}
 #connTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-@media(max-width:430px){.hdr-strip{gap:4px;}.hdr-strip .pill,.hdr-strip .seg button{font-size:9.8px;padding:3px 6px;}#connPill{max-width:96px;}}
+@media(max-width:430px){.hdr{padding:7px 10px 6px;}.logo{width:30px;height:30px;border-radius:9px;}.brand{gap:6px;}.b-title{font-size:13px;gap:4px;}.b-ver{font-size:9px;padding:1px 5px;}.b-sub{font-size:10px;}.hdr-top-btns{gap:3px;}.hdr-top-btns button.icon-btn{width:28px;height:28px;font-size:12.5px;border-radius:8px;}.hdr-strip{gap:4px;}.hdr-strip .pill,.hdr-strip .seg button{font-size:9.8px;padding:3px 6px;}#connPill{max-width:96px;}}
 
 .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--card2);color:var(--dim);border:1px solid var(--border);white-space:nowrap;line-height:1.4;}
 .pill.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd);}
@@ -154,7 +154,7 @@ input[type="checkbox"]{accent-color:var(--accent2);width:15px;height:15px;}
 .v360-svg{display:block;width:100%;max-height:290px;height:auto;}
 .v360-hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;font-size:11px;}
 .v360-badge{background:rgba(7,11,20,.76);color:#e2e8f0;border:1px solid rgba(148,163,184,.24);border-radius:999px;padding:3px 9px;font-weight:600;backdrop-filter:blur(6px);pointer-events:none;}
-.v360-hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted);pointer-events:none;}
+.v360-hint{position:relative;padding:5px 10px 6px;text-align:center;font-size:10px;color:var(--muted);pointer-events:none;background:rgba(7,11,20,.45);}
 .v360-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
 .v360-slider{flex:1;min-width:120px;accent-color:var(--accent);}
 .v360-grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:10px 0 4px;}
@@ -472,6 +472,45 @@ tr.tappable-row:hover{background:var(--info-bg);}
 .srow.done{border-color:var(--ok-bd);background:var(--ok-bg);}
 .srow.fail{border-color:var(--err-bd);background:var(--err-bg);}
 .srow .sdet{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:2px;}
+/* v5.2.0: STUDIO 360° RENDER DECK & COOLWALK CAR COCKPIT */
+.v360-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:7px;}
+.v360-swatches{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.v360-sw{width:19px;height:19px;border-radius:999px;border:2px solid rgba(255,255,255,.22);cursor:pointer;padding:0;transition:transform .14s ease,border-color .14s ease;}
+.v360-sw.act{border-color:#38bdf8;transform:scale(1.16);box-shadow:0 0 0 2px rgba(56,189,248,.3);}
+.v360-studio-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#070b14;border-radius:12px;overflow:hidden;border:1px solid rgba(56,189,248,.16);}
+.v360-studio-img{width:100%;height:100%;object-fit:fill;display:block;transition:opacity .25s ease;}
+.v360-studio-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.aa-backdrop{position:fixed;inset:0;z-index:120;background:#050810;display:none;flex-direction:column;padding:env(safe-area-inset-top,8px) env(safe-area-inset-right,12px) env(safe-area-inset-bottom,10px) env(safe-area-inset-left,12px);color:#f1f5f9;}
+.aa-backdrop.open{display:flex;}
+.aa-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px 8px;border-bottom:1px solid rgba(148,163,184,.16);flex:0 0 auto;}
+.aa-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;padding:10px 0;}
+@media(max-width:760px){.aa-grid{grid-template-columns:1fr;overflow-y:auto;}}
+.aa-stage-card{position:relative;background:radial-gradient(ellipse at 50% 62%,rgba(14,116,144,.22),#070b14 68%);border:1px solid rgba(148,163,184,.18);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;min-height:240px;}
+.aa-stage-body{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px;}
+.aa-media-box{position:relative;aspect-ratio:16/9;width:100%;max-height:100%;max-width:100%;overflow:hidden;border-radius:14px;background:#070b14;flex:0 1 auto;}
+.aa-media-box>img{width:100%;height:100%;object-fit:fill;display:block;}
+.aa-media-box>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.aa-stage-body>svg{width:100%;height:100%;max-height:100%;}
+.aa-dock{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;}
+.aa-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.aa-tile{background:#0e1627;border:1px solid rgba(148,163,184,.18);border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:2px;}
+.aa-tile span{font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.35px;}
+.aa-tile strong{font-size:24px;font-weight:800;font-family:var(--mono);line-height:1.1;}
+.aa-tile small{font-size:11px;color:#94a3b8;}
+.aa-soc-card{background:linear-gradient(135deg,#0c192c,#0f172a);border:1px solid rgba(56,189,248,.28);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:14px;}
+.aa-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.aa-chip{background:#0e1627;border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:8px 6px;text-align:center;font-size:11px;font-weight:700;color:#94a3b8;}
+.aa-chip.on{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.16);color:#a7f3d0;}
+.aa-chip.open{border-color:rgba(249,115,22,.6);background:rgba(249,115,22,.2);color:#fed7aa;}
+.aa-chip.warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.18);color:#fde68a;}
+.aa-controls{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid rgba(148,163,184,.16);flex:0 0 auto;}
+.aa-btn{min-height:48px;flex:1;min-width:92px;border-radius:14px;border:1px solid rgba(148,163,184,.25);background:#141f35;color:#f1f5f9;font-size:13.5px;font-weight:700;cursor:pointer;padding:0 12px;}
+.aa-btn.pri{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:transparent;color:#fff;}
+.aa-btn.ok{background:linear-gradient(135deg,#059669,#10b981);border-color:transparent;color:#fff;}
+.aa-btn.err{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#fecaca;}
+.aa-btn:disabled{opacity:.45;cursor:not-allowed;}
+.aa-driving-lock{position:absolute;top:10px;right:10px;background:rgba(245,158,11,.92);color:#0f172a;font-weight:800;font-size:10.5px;padding:4px 9px;border-radius:999px;letter-spacing:.3px;display:none;}
+.aa-driving-lock.show{display:inline-flex;}
 </style>
 </head>
 <body>
@@ -484,13 +523,16 @@ tr.tappable-row:hover{background:var(--info-bg);}
           <svg class="ico-svg lg" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z" fill="currentColor" stroke="none"/></svg>
         </div>
         <div class="brand-txt">
-          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.1</span></h1>
+          <h1 class="b-title">Punch.ev Care Pro <span class="b-ver">v5.2</span></h1>
           <div id="brandSub" class="b-sub" title="Tap to switch vehicle or run setup">Punch.ev LR · 35 kWh LFP · acti.ev · Verified</div>
         </div>
       </div>
       <div class="hdr-top-btns">
         <button id="btnCmdPalette" type="button" class="icon-btn" title="Quick Search & Actions (Ctrl+K)" aria-label="Open quick search">
           <svg class="ico-svg sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button id="btnOpenCockpit" type="button" class="icon-btn" title="Car Cockpit / Android Auto 360° Mode" aria-label="Open Car Cockpit Mode">
+          <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M3 16v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3M5 16v2M19 16v2"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/></svg>
         </button>
         <button id="btnOpenGarage" type="button" class="icon-btn" title="Vehicle Garage & Setup" aria-label="Open vehicle garage">
           <svg class="ico-svg sm" viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -506,6 +548,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
       </div>
       <button id="btnExpertToggle" type="button" class="pill clickable ok" title="Unlock Expert Mode (0x2F, 0x14, 0x31, Raw Terminal)">🔒 Read-Only</button>
       <span id="atrvPill" class="pill">12V: --</span>
+      <button id="btnHdrReconnect" type="button" class="pill clickable warn" title="Reconnect last Bluetooth OBD2 adapter" style="display:none;">↻ Reconnect</button>
       <button id="btnHdrSetup" type="button" class="pill clickable info" title="Open First-Time Setup Wizard" style="display:none;">Setup</button>
     </div>
   </div>
@@ -709,26 +752,43 @@ tr.tappable-row:hover{background:var(--info-bg);}
           <span id="veh360StatPill" class="pill">Idle</span>
         </div>
       </div>
-      <div class="v360-stage" id="veh360Stage" aria-label="Interactive 360 degree Tata Punch.ev view. Drag left or right to rotate.">
+      <div class="v360-toolbar no-print">
+        <div class="seg" title="Switch between Photorealistic Studio Renders and Interactive 3D Orbit">
+          <button id="btnVeh360ModeStudio" type="button" class="act">Studio</button>
+          <button id="btnVeh360Mode3d" type="button">3D Live</button>
+        </div>
+        <div class="v360-swatches" id="veh360Swatches" aria-label="Paint color selector">
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--dim);margin-left:4px;cursor:pointer;">
+            <input id="chkVeh360DualTone" type="checkbox" checked /> Black Roof
+          </label>
+        </div>
+      </div>
+      <div class="v360-stage" id="veh360Stage" aria-label="Interactive 360 degree EV exterior view. Drag left or right to rotate.">
         <div class="v360-hud">
           <span class="v360-badge" id="veh360AngleBadge">32° · Front-Right (Driver)</span>
           <span class="v360-badge" id="veh360ActiveBadge">No live read yet</span>
         </div>
-        <svg id="veh360Svg" class="v360-svg" viewBox="0 0 460 280" role="img" aria-label="3D Tata Punch.ev exterior lights and doors diagram"></svg>
-        <div class="v360-hint">Drag horizontally to spin 360° · Tap any checklist item below to focus &amp; give naked-eye feedback</div>
+        <div id="veh360StudioWrap" class="v360-studio-wrap">
+          <img id="veh360StudioImg" class="v360-studio-img" src="car360/front34.webp" alt="Compact EV studio render" />
+          <svg id="veh360StudioOverlay" class="v360-studio-overlay" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <svg id="veh360Svg" class="v360-svg" viewBox="0 0 460 280" role="img" aria-label="3D EV exterior lights and doors diagram" style="display:none;"></svg>
+        <div class="v360-hint" id="veh360Hint">Studio 360° deck (original renders) · Tap angles or drag to orbit · Tap checklist items for naked-eye feedback</div>
       </div>
       <div class="v360-controls no-print">
+        <button id="btnVeh360F34" type="button" class="btn xs">3/4 Front</button>
         <button id="btnVeh360Front" type="button" class="btn xs">Front</button>
-        <button id="btnVeh360Right" type="button" class="btn xs">Driver (R)</button>
+        <button id="btnVeh360Right" type="button" class="btn xs">Side (R)</button>
         <button id="btnVeh360Rear" type="button" class="btn xs">Rear</button>
         <button id="btnVeh360Left" type="button" class="btn xs">Pass (L)</button>
-        <button id="btnVeh360Top" type="button" class="btn xs">Top</button>
+        <button id="btnVeh360Top" type="button" class="btn xs">Top 360°</button>
         <button id="btnVeh360Spin" type="button" class="btn xs">↻ Spin</button>
         <input id="veh360Slider" class="v360-slider" type="range" min="0" max="359" value="32" aria-label="Rotate vehicle angle" />
       </div>
       <div class="btn-row no-print" style="margin-bottom:8px;">
-        <button id="btnVeh360Refresh" type="button" class="btn sm primary">📡 Refresh Exterior (Read-Only)</button>
+        <button id="btnVeh360Refresh" type="button" class="btn sm primary">📡 Refresh Exterior</button>
         <button id="btnVeh360Live" type="button" class="btn sm">▶ Live 1.5s</button>
+        <button id="btnVeh360Cockpit" type="button" class="btn sm ok">Car Cockpit</button>
         <button id="btnVeh360DemoScene" type="button" class="btn sm" style="display:none;">🎭 Cycle Demo Scene</button>
         <button id="btnVeh360Export" type="button" class="btn xs">⬇ Export Feedback JSON</button>
         <button id="btnVeh360ClearFb" type="button" class="btn xs">↺ Clear</button>
@@ -1370,6 +1430,9 @@ tr.tappable-row:hover{background:var(--info-bg);}
         <label class="field-lbl">12V Aux Soft-Pause Warning (V)
           <input id="prefAuxWarnIn" type="number" min="12.35" max="12.8" step="0.05" value="12.40" />
         </label>
+        <label class="field-lbl">Adapter ATRV Offset (V, e.g. +0.30 if ELM reads low)
+          <input id="prefAuxOffsetIn" type="number" min="-0.5" max="0.8" step="0.05" value="0.00" />
+        </label>
       </div>
       <div class="btn-row" style="margin-top:10px;">
         <button id="btnPrefsSave" type="button" class="btn sm ok">Save Preferences</button>
@@ -1380,7 +1443,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
 
     <div class="card" id="legalCard">
       <div class="chead">
-        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.1.0)</h2>
+        <h2 class="ctitle">Legal, Privacy &amp; Data Rights (Offline v5.2.0)</h2>
         <span class="pill ok">Zero INTERNET · No Cloud Backup</span>
       </div>
       <div style="font-size:11.8px;color:var(--dim);line-height:1.5;display:flex;flex-direction:column;gap:8px;">
@@ -1890,6 +1953,68 @@ tr.tappable-row:hover{background:var(--info-bg);}
   </div>
 </div>
 
+<!-- FULL-SCREEN COOLWALK / ANDROID AUTO CAR COCKPIT (360° + TELEMETRY) -->
+<div id="aaCockpitModal" class="aa-backdrop no-print" role="dialog" aria-modal="true" aria-label="Car Cockpit Mode">
+  <div class="aa-topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="width:10px;height:10px;border-radius:999px;background:#38bdf8;" id="aaConnDot"></span>
+      <strong style="font-size:15.5px;" id="aaTitle">Punch.ev LR · Car Cockpit</strong>
+      <span class="pill" id="aaAuxBadge">12V: --</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="pill" id="aaClock">--:--</span>
+      <button id="btnAaClose" type="button" class="btn sm">Exit</button>
+    </div>
+  </div>
+  <div class="aa-grid">
+    <div class="aa-stage-card">
+      <div class="aa-driving-lock" id="aaDrivingBadge">MV Act Sec. 184 · Glance Only</div>
+      <div class="aa-stage-body" id="aaStageBody">
+        <div id="aaMediaBox" class="aa-media-box">
+          <img id="aaStudioImg" src="car360/front34.webp" alt="Studio EV cockpit view" />
+          <svg id="aaStudioOverlay" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <svg id="aaSvg3d" viewBox="0 0 460 280" style="display:none;"></svg>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:rgba(7,11,20,.72);border-top:1px solid rgba(148,163,184,.14);justify-content:center;">
+        <button id="btnAaF34" type="button" class="btn xs">3/4 Front</button>
+        <button id="btnAaFront" type="button" class="btn xs">Front</button>
+        <button id="btnAaSide" type="button" class="btn xs">Side (R)</button>
+        <button id="btnAaTop" type="button" class="btn xs">Top 360°</button>
+        <button id="btnAaRear" type="button" class="btn xs">Rear</button>
+        <button id="btnAaToggle3d" type="button" class="btn xs primary">Studio / 3D</button>
+      </div>
+    </div>
+    <div class="aa-dock">
+      <div class="aa-soc-card">
+        <svg width="78" height="78" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(148,163,184,.2)" stroke-width="9"/>
+          <circle id="aaSocArc" cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/>
+          <text id="aaSocNum" x="50" y="55" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="800">--%</text>
+        </svg>
+        <div>
+          <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px;">Estimated Range</div>
+          <div id="aaRangeTxt" style="font-size:28px;font-weight:800;font-family:var(--mono);line-height:1.1;">-- km</div>
+          <div id="aaPackSub" style="font-size:11.5px;color:#94a3b8;margin-top:2px;">SoH --% · Pack -- V</div>
+        </div>
+      </div>
+      <div class="aa-kpis">
+        <div class="aa-tile"><span>Power / Regen</span><strong id="aaPowerVal">-- kW</strong><small id="aaSpeedVal">0 km/h</small></div>
+        <div class="aa-tile"><span>12V Aux Battery</span><strong id="aaAuxVal">-- V</strong><small id="aaAuxState">Guard Ready</small></div>
+        <div class="aa-tile"><span>Max Cell Temp</span><strong id="aaTempVal">-- °C</strong><small id="aaChgState">Unplugged</small></div>
+        <div class="aa-tile"><span>Cell Balance ΔV</span><strong id="aaDvVal">-- mV</strong><small id="aaOpenState">All Closed</small></div>
+      </div>
+      <div class="aa-chips" id="aaChips"></div>
+    </div>
+  </div>
+  <div class="aa-controls">
+    <button id="btnAaRefresh" type="button" class="aa-btn pri">Refresh 360°</button>
+    <button id="btnAaLive" type="button" class="aa-btn ok">Start Live</button>
+    <button id="btnAaReconnect" type="button" class="aa-btn" style="display:none;">Reconnect BT</button>
+    <button id="btnAaExit" type="button" class="aa-btn err">Exit Cockpit</button>
+  </div>
+</div>
+
 <div id="appToast" class="toast no-print" role="status" aria-live="polite"></div>
 
 <script>
@@ -2124,6 +2249,11 @@ const state = {
   tempUnit: "C",
   dcTariff: 18,
   auxWarnV: 12.4,
+  auxOffsetV: 0.0,
+  auxConsecLow: 0,
+  auxConsecHard: 0,
+  auxSoftPaused: false,
+  lastBt: null,
   onboarded: false,
   motionDismissed: false,
   garage: [],
@@ -2169,7 +2299,8 @@ const state = {
     angle: 32, pitch: 22, spinning: false, spinTimer: null,
     live: false, liveTimer: null, liveStart: 0, liveBusy: false,
     highlight: null, openFbId: null, demoScene: 0,
-    readings: {}, feedback: {}
+    readings: {}, feedback: {},
+    mode: "studio", studioAngle: "front34", paint: "oxide", dualTone: true
   },
   unsupCache: new Set(),
   suppCache: new Set(),
@@ -2318,6 +2449,27 @@ function fmtTemp(c, digits = 0) {
 function getAuxWarnV() {
   const v = Number(state.auxWarnV);
   return Number.isFinite(v) ? Math.max(12.35, Math.min(12.8, v)) : AUX_WARN_V;
+}
+function getAuxOffsetV() {
+  const v = Number(state.auxOffsetV);
+  return Number.isFinite(v) ? Math.max(-0.5, Math.min(0.8, v)) : 0;
+}
+function parseAtrvVoltage(raw) {
+  const clean = String(raw || "").replace(/\r/g, "\n").replace(/\bATRV\b/gi, "").trim();
+  if (!clean) return null;
+  const mv = clean.match(/(?:^|[^0-9A-Za-z.])(\d{1,2}(?:\.\d{1,2})?)\s*V\b/i);
+  if (mv) {
+    const v = parseFloat(mv[1]);
+    if (Number.isFinite(v) && v >= 6.0 && v <= 18.0) return v;
+  }
+  for (const ln of clean.split(/\n+/)) {
+    const mp = ln.trim().match(/^(\d{1,2}(?:\.\d{1,2})?)$/);
+    if (mp) {
+      const v = parseFloat(mp[1]);
+      if (Number.isFinite(v) && v >= 6.0 && v <= 18.0) return v;
+    }
+  }
+  return null;
 }
 
 function checkAuxGuard(v12, ctxLabel = "scan") {
@@ -2497,6 +2649,7 @@ function loadPrefs() {
     if (pr.tempUnit === "F" || pr.tempUnit === "C") state.tempUnit = pr.tempUnit;
     if (Number.isFinite(pr.dcTariff) && pr.dcTariff >= 0 && pr.dcTariff <= 150) state.dcTariff = pr.dcTariff;
     if (Number.isFinite(pr.auxWarnV) && pr.auxWarnV >= 12.35 && pr.auxWarnV <= 12.8) state.auxWarnV = pr.auxWarnV;
+    if (Number.isFinite(pr.auxOffsetV) && pr.auxOffsetV >= -0.5 && pr.auxOffsetV <= 0.8) state.auxOffsetV = pr.auxOffsetV;
     syncPrefsForm();
   } catch(_) {}
 }
@@ -2507,8 +2660,9 @@ function syncPrefsForm() {
   if ($("prefTempSel")) $("prefTempSel").value = state.tempUnit || "C";
   if ($("prefDcTariffIn")) $("prefDcTariffIn").value = String(state.dcTariff ?? 18);
   if ($("prefAuxWarnIn")) $("prefAuxWarnIn").value = Number(getAuxWarnV()).toFixed(2);
+  if ($("prefAuxOffsetIn")) $("prefAuxOffsetIn").value = Number(getAuxOffsetV()).toFixed(2);
   if ($("currSymInline")) $("currSymInline").textContent = state.currency || "₹";
-  if ($("auxGuardPill")) $("auxGuardPill").textContent = `Aux Guard: ${getAuxWarnV().toFixed(2)}V / 12.3V`;
+  if ($("auxGuardPill")) $("auxGuardPill").textContent = `Aux Guard: <${getAuxWarnV().toFixed(2)}V / ≤${AUX_HARD_STOP_V.toFixed(2)}V`;
 }
 function savePrefs() {
   try {
@@ -2529,7 +2683,8 @@ function savePrefs() {
       distUnit: state.distUnit,
       tempUnit: state.tempUnit,
       dcTariff: state.dcTariff,
-      auxWarnV: getAuxWarnV()
+      auxWarnV: getAuxWarnV(),
+      auxOffsetV: getAuxOffsetV()
     }));
   } catch(_) {}
 }
@@ -3460,7 +3615,7 @@ class SimObdTransport {
     const cmd = assertSafeCommand(rawCmd);
     if (this.delayMs > 0) await sleep(this.delayMs);
     if (cmd === "") return "";
-    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.1.0)";
+    if (cmd.startsWith("ATZ")) return "ELM327 v2.3 (vLinker MC+ DEMO v5.2.0)";
     if (cmd.startsWith("ATRV")) {
       if (this._f("drop12vHard")) return "12.22V";
       if (this._f("drop12vWarn")) return "12.36V";
@@ -3642,30 +3797,61 @@ async function initAdapter() {
   await readAtrv();
 }
 
+function applyAtrvSample(rawStr) {
+  const rawV = parseAtrvVoltage(rawStr);
+  if (rawV == null) return null;
+  const off = getAuxOffsetV();
+  const v = +(rawV + off).toFixed(2);
+  state.atrv = v;
+  state.atrvHist.push(v);
+  if (state.atrvHist.length > 5) state.atrvHist.shift();
+  const sorted = [...state.atrvHist].sort((a, b) => a - b);
+  const med = sorted[Math.floor(sorted.length / 2)];
+  const warnV = getAuxWarnV();
+  const g = checkAuxGuard(v, "polling");
+  if ($("atrvPill")) {
+    $("atrvPill").textContent = `12V: ${v.toFixed(2)}V`;
+    $("atrvPill").className = "pill " + g.level;
+    $("atrvPill").title = `${g.msg} | Raw: ${rawV.toFixed(2)}V (off ${off >= 0 ? "+" : ""}${off.toFixed(2)}V) | 5-sample median: ${med.toFixed(2)}V`;
+  }
+  const ap = $("auxGuardPill");
+  if (ap) {
+    ap.textContent = g.hard ? `🛑 12V STOP (${v.toFixed(2)}V)` : !g.ok ? `⚠️ 12V PAUSE (${v.toFixed(2)}V)` : `🔋 Aux OK: ${v.toFixed(2)}V (<${warnV.toFixed(2)}/≤${AUX_HARD_STOP_V.toFixed(2)})`;
+    ap.className = "pill " + g.level;
+  }
+  if ($("aaAuxBadge")) { $("aaAuxBadge").textContent = `12V: ${v.toFixed(2)}V`; $("aaAuxBadge").className = "pill " + g.level; }
+  return v;
+}
+
+window.__obdOnKeepAliveAtrv = function(rawStr) {
+  applyAtrvSample(rawStr);
+};
+
 async function readAtrv() {
   if (!transport) return null;
   const r = await transport.send("ATRV", 1600, 20);
-  const m = r.match(/(\d+(?:\.\d+)?)/);
-  if (m) {
-    state.atrv = parseFloat(m[1]);
-    state.atrvHist.push(state.atrv);
-    if (state.atrvHist.length > 5) state.atrvHist.shift();
-    const sorted = [...state.atrvHist].sort((a, b) => a - b);
-    const med = sorted[Math.floor(sorted.length / 2)];
-    if ($("atrvPill")) {
-      $("atrvPill").textContent = `12V: ${state.atrv.toFixed(2)}V`;
-      const g = checkAuxGuard(state.atrv, "polling");
-      $("atrvPill").className = "pill " + g.level;
-      $("atrvPill").title = `${g.msg} | 5-sample median: ${med.toFixed(2)} V`;
+  const v = applyAtrvSample(r);
+  if (v == null) return state.atrv;
+  if (isLiveConn() && (v <= AUX_HARD_STOP_V || v < getAuxWarnV())) {
+    await sleep(300);
+    if (!transport) return v;
+    const r2 = await transport.send("ATRV", 1600, 20);
+    const v2 = applyAtrvSample(r2);
+    if (v2 != null) {
+      if (v2 >= getAuxWarnV()) {
+        state.auxConsecLow = 0;
+        state.auxConsecHard = 0;
+        return v2;
+      }
+      state.auxConsecLow++;
+      state.auxConsecHard = (v2 <= AUX_HARD_STOP_V) ? state.auxConsecHard + 1 : 0;
+      return v2;
     }
-    const ap = $("auxGuardPill");
-    if (ap) {
-      const g = checkAuxGuard(state.atrv, "polling");
-      ap.textContent = g.hard ? `🛑 12V STOP (${state.atrv.toFixed(2)}V)` : !g.ok ? `⚠️ 12V PAUSE (${state.atrv.toFixed(2)}V)` : `🔋 Aux OK: ${state.atrv.toFixed(2)}V (<12.4/≤12.3)`;
-      ap.className = "pill " + g.level;
-    }
+    return v;
   }
-  return state.atrv;
+  state.auxConsecLow = 0;
+  state.auxConsecHard = 0;
+  return v;
 }
 
 async function restoreActiveSession() {
@@ -4020,6 +4206,7 @@ async function doSnapshot() {
   if ($("progTime")) $("progTime").textContent = `Last scan: ${new Date().toTimeString().slice(0,8)}`;
 
   renderAllViews(valMap, wds, health, atrvFinal);
+  syncCarTelemetryToNative();
   state.busy = false;
   updateUiLocks();
 }
@@ -4749,7 +4936,7 @@ window.dlJson = function(snap = state.currentSnap) {
   if (!snap) return;
   const ts = String(snap.isoTime || new Date().toISOString()).replace(/[:.]/g, "-").slice(0, 19);
   const m = getActiveModel();
-  const enriched = { ...snap, appVersion: "5.1.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
+  const enriched = { ...snap, appVersion: "5.2.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
   downloadBlob(JSON.stringify(enriched, null, 2), `PunchEV_Health_${snap.mode}_${ts}.json`, "application/json");
 };
 
@@ -5279,7 +5466,25 @@ async function runMonitorLoop(myRunId = state.mon.runId) {
   let plan = buildMonitorPlan();
   state.mon.p2Total = plan.p2.length;
   while (state.mon.running && transport && myRunId === state.mon.runId) {
-    if (state.mon.paused) { await sleep(200); continue; }
+    if (state.mon.paused) {
+      if (state.auxSoftPaused && isLiveConn()) {
+        await sleep(5000);
+        if (!state.mon.running || !state.mon.paused || !transport || myRunId !== state.mon.runId) continue;
+        const vr = await readAtrv();
+        if (vr != null && vr >= getAuxWarnV() + 0.08) {
+          state.auxSoftPaused = false;
+          state.auxConsecLow = 0;
+          state.auxConsecHard = 0;
+          state.mon.paused = false;
+          logLine(`Aux Battery recovered (${vr.toFixed(2)}V) — auto-resuming Live Monitor!`, "l-rx");
+          showToast(`12V recovered (${vr.toFixed(2)}V) — resuming Monitor`, 2400);
+          updateMonButtons();
+        }
+      } else {
+        await sleep(250);
+      }
+      continue;
+    }
     if (state.mon.planDirty) {
       plan = buildMonitorPlan();
       state.mon.p2Idx = 0; state.mon.sweepNum = 1; state.mon.p2Total = plan.p2.length;
@@ -5302,8 +5507,9 @@ async function runMonitorLoop(myRunId = state.mon.runId) {
       if (isLiveConn()) {
         playAlertBeep(g.hard);
         logLine(`Aux Battery Guard: ${g.msg}`, g.hard ? "l-err" : "l-sys");
-        if (g.hard) { await stopMonitor(true, g.msg); return; }
-        pauseMonitor(g.msg);
+        if (g.hard) { state.auxSoftPaused = false; await stopMonitor(true, g.msg); return; }
+        state.auxSoftPaused = true;
+        pauseMonitor(g.msg + " (will auto-resume when recovered)");
         continue;
       } else if ($("monBanner")) {
         $("monBanner").className = "banner " + g.level;
@@ -6495,6 +6701,11 @@ function onDisconnected(reason) {
   if (state.insp.open) renderInspectorView();
   state.activeEcu = null; state.activeSess = null; state.escalated = false; state.escFailed = false; state.appliedSpeed = null;
   releaseWakeLock();
+  if (state.lastBt && isAndroidNative()) {
+    if ($("btnHdrReconnect")) $("btnHdrReconnect").style.display = "inline-flex";
+    if ($("btnAaReconnect")) $("btnAaReconnect").style.display = "inline-flex";
+  }
+  syncCarTelemetryToNative();
   logLine(reason, "l-sys");
   updateUiLocks();
 }
@@ -6541,7 +6752,7 @@ const COMPANION_MAP = {
   "MCU:0517": ["0510", "0511"]
 };
 const CALC_BMS_DIDS = ["3400", "3401", "3402", "3403", "3415", "3417"];
-const INSP_IDLE_MS = 60000;
+const INSP_IDLE_MS = 900000;
 
 function getSensorPriorityInfo(sensor) {
   const [, , , , ecu, did, , , , , grp] = sensor;
@@ -6904,7 +7115,7 @@ async function runInspectorLoop(myRunId) {
     }
     if (Date.now() >= insp.idleUntil) {
       insp.paused = true;
-      insp._bannerMsg = "Auto-paused after 60 s to protect 12V battery. Tap Start Live or Refresh Now.";
+      insp._bannerMsg = "Auto-paused after 15 min idle. Tap Start Live or Refresh Now.";
       try { await restoreActiveSession(); } catch(_) {}
       renderInspectorView();
       continue;
@@ -7797,7 +8008,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "5.1.0",
+    appVersion: "5.2.0",
     vehicleId: getActiveModel().id,
     vehicleName: getActiveModel().name,
     platform: getActiveModel().platform,
@@ -7988,7 +8199,7 @@ function openSensorInspector(sensorId) {
 
 // Android hardware Back button handler
 window.__onNativeBack = function() {
-  for (const id of ["cmdModal","chargeCalcModal","certModal","garageModal","onboardModal","aiModal","expertModal"]) {
+  for (const id of ["aaCockpitModal","cmdModal","chargeCalcModal","certModal","garageModal","onboardModal","aiModal","expertModal"]) {
     const el = $(id);
     if (el && el.classList.contains("open")) { el.classList.remove("open"); return true; }
   }
@@ -8152,9 +8363,10 @@ function renderPunch360Svg(stMap) {
   const isHl = id => hl === id;
   const isDark = document.documentElement.getAttribute("data-theme") !== "light";
 
-  const bodyBase = isDark ? "#26384f" : "#cbd5e1";
-  const bodySide = isDark ? "#1d2d42" : "#94a3b8";
-  const bodyRoof = isDark ? "#334b68" : "#e2e8f0";
+  const paint = getActivePaint();
+  const bodyBase = "url(#v360PaintMain)";
+  const bodySide = paint.side;
+  const bodyRoof = state.veh360.dualTone ? paint.roof : paint.hi;
   const bodyTrim = isDark ? "#0f172a" : "#334155";
   const glassClr = isDark ? "#0c4a6e" : "#7dd3fc";
   const lineClr  = isDark ? "#475569" : "#64748b";
@@ -8358,7 +8570,7 @@ function renderPunch360Svg(stMap) {
   pushPoly([[-0.22,0.50,ZR-0.03],[0.22,0.50,ZR-0.03],[0.22,0.58,ZR-0.03],[-0.22,0.58,ZR-0.03]], revOn ? "#ffffff" : "#334155", (revOn||isHl("rev_lamp")) ? "#38bdf8" : "#64748b", 1.1, revOn ? ' filter="url(#v360Glow)"' : "", 0.35);
 
   polys.sort((a, b) => a.depth - b.depth);
-  svg.innerHTML = `<defs><filter id="v360Glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  svg.innerHTML = `<defs><linearGradient id="v360PaintMain" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${paint.hi}"/><stop offset="52%" stop-color="${paint.base}"/><stop offset="100%" stop-color="${paint.side}"/></linearGradient><filter id="v360Glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <polygon points="${ringPts.trim()}" fill="none" stroke="rgba(56,189,248,.22)" stroke-width="1.2" stroke-dasharray="4 4"/>
     ${compass}
     ${polys.map(p => p.html).join("")}`;
@@ -8523,6 +8735,279 @@ function renderVeh360Checklist(stMap) {
   });
 }
 
+
+// =========================================================================
+// v5.2.0: EMPOWERED+ LR STUDIO 360° RENDER DECK, PAINT SWATCHES,
+// COOLWALK CAR COCKPIT & ANDROID AUTO TELEMETRY SYNC
+// =========================================================================
+const VEH360_PAINTS = [
+  { id:"oxide",    name:"Empowered Oxide",   base:"#8fa6b0", side:"#6e8590", hi:"#c3d4dc", roof:"#1e293b" },
+  { id:"yellow",   name:"Fearless Yellow",   base:"#eab308", side:"#ca8a04", hi:"#fef08a", roof:"#1e293b" },
+  { id:"copper",   name:"Supernova Copper",  base:"#c26b44", side:"#9a4f30", hi:"#ebb08e", roof:"#1e293b" },
+  { id:"red",      name:"Bengal Rouge",      base:"#b91c1c", side:"#881313", hi:"#f87171", roof:"#1e293b" },
+  { id:"seaweed",  name:"Seaweed Green",     base:"#3f6a5e", side:"#2c4d44", hi:"#7aa89a", roof:"#1e293b" },
+  { id:"daytona",  name:"Daytona Grey",      base:"#4b5563", side:"#374151", hi:"#9ca3af", roof:"#111827" },
+  { id:"puregrey", name:"Pure Grey",         base:"#9ca3af", side:"#6b7280", hi:"#e5e7eb", roof:"#1f2937" },
+  { id:"white",    name:"Pristine White",    base:"#e5e7eb", side:"#cbd5e1", hi:"#ffffff", roof:"#1e293b" }
+];
+const STUDIO_ANGLES = {
+  front34: { src:"car360/front34.webp", label:"3/4 Front · Studio", yaw:32, pitch:20 },
+  front:   { src:"car360/front.webp",   label:"Front · Studio",     yaw:0,  pitch:12 },
+  side_r:  { src:"car360/side_r.webp",  label:"Driver Side · Studio", yaw:90, pitch:12 },
+  top:     { src:"car360/top.webp",     label:"Top 360° · Studio",  yaw:0,  pitch:82 },
+  rear34:  { src:"car360/rear34.webp",  label:"Rear 3/4 · Studio",  yaw:148, pitch:20 }
+};
+
+function getActivePaint() {
+  return VEH360_PAINTS.find(p => p.id === state.veh360.paint) || VEH360_PAINTS[0];
+}
+
+function nearestStudioAngle(deg, pitch) {
+  if (pitch >= 62) return "top";
+  const a = ((deg % 360) + 360) % 360;
+  if (a < 20 || a >= 340) return "front";
+  if (a < 68) return "front34";
+  if (a < 120) return "side_r";
+  if (a < 240) return "rear34";
+  if (a < 295) return "side_r";
+  return "front34";
+}
+
+function buildStudioOverlaySvg(angleKey, stMap) {
+  const drl = !!(stMap.drl_l?.on || stMap.drl_r?.on);
+  const low = !!stMap.low_beam?.on, high = !!stMap.high_beam?.on;
+  const tl = !!stMap.turn_l?.on, tr = !!stMap.turn_r?.on;
+  const bl = !!(stMap.brake_l?.on || stMap.brake_r?.on);
+  const rev = !!stMap.rev_lamp?.on, chg = !!stMap.chg_plug?.on, epb = !!stMap.epb?.on;
+  const dFl = !!stMap.door_fl?.on, dFr = !!stMap.door_fr?.on, dRl = !!stMap.door_rl?.on, dRr = !!stMap.door_rr?.on;
+  const bon = !!stMap.bonnet?.on, boot = !!stMap.boot?.on;
+  const parts = [];
+  const callout = (x, y, txt, clr = "#f97316") => {
+    const w = Math.max(96, Math.round(txt.length * 7.8 + 26));
+    const rx = (x + 12 + w > 952) ? (x - 12 - w) : (x + 12);
+    const tx = rx + 10;
+    return `<g><circle cx="${x}" cy="${y}" r="8" fill="${clr}" fill-opacity="0.92"/><circle cx="${x}" cy="${y}" r="14" fill="none" stroke="${clr}" stroke-width="2" opacity="0.65"/><rect x="${rx}" y="${y - 12}" rx="6" ry="6" width="${w}" height="24" fill="rgba(7,11,20,0.9)" stroke="${clr}" stroke-width="1.4"/><text x="${tx}" y="${y + 4}" font-size="11.5" font-weight="800" fill="#f8fafc" font-family="system-ui,sans-serif">${esc(txt)}</text></g>`;
+  };
+  const glowLine = (x1, y1, x2, y2, clr, w = 8, cls = "") =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${clr}" stroke-width="${w}" stroke-linecap="round" opacity="0.88" filter="url(#stGlow)"${cls ? ` class="${cls}"` : ""}/>`;
+
+  if (angleKey === "front") {
+    if (drl) parts.push(glowLine(272, 206, 688, 206, "#e0f2fe", 10));
+    if (low || high) {
+      parts.push(`<ellipse cx="290" cy="272" rx="46" ry="26" fill="${high ? "#fef9c3" : "#bae6fd"}" opacity="0.48" filter="url(#stGlow)"/>`);
+      parts.push(`<ellipse cx="670" cy="272" rx="46" ry="26" fill="${high ? "#fef9c3" : "#bae6fd"}" opacity="0.48" filter="url(#stGlow)"/>`);
+    }
+    if (tl) parts.push(glowLine(668, 206, 694, 206, "#f59e0b", 12, "v360-blink"));
+    if (tr) parts.push(glowLine(266, 206, 292, 206, "#f59e0b", 12, "v360-blink"));
+    if (chg) parts.push(`<rect x="436" y="230" width="88" height="44" rx="8" fill="#10b981" fill-opacity="0.34" stroke="#34d399" stroke-width="3" filter="url(#stGlow)"/>`, callout(480, 294, "CCS2 CHARGING", "#10b981"));
+    if (bon) parts.push(callout(480, 152, "BONNET OPEN"));
+    if (dFr) parts.push(callout(226, 232, "DRIVER DOOR"));
+    if (dFl) parts.push(callout(700, 232, "PASS DOOR"));
+  } else if (angleKey === "front34") {
+    if (drl) parts.push(glowLine(478, 254, 604, 268, "#e0f2fe", 10), glowLine(604, 268, 774, 262, "#e0f2fe", 10));
+    if (low || high) {
+      parts.push(`<ellipse cx="520" cy="306" rx="40" ry="22" fill="${high ? "#fef9c3" : "#bae6fd"}" opacity="0.48" filter="url(#stGlow)"/>`);
+      parts.push(`<ellipse cx="798" cy="294" rx="22" ry="18" fill="${high ? "#fef9c3" : "#bae6fd"}" opacity="0.42" filter="url(#stGlow)"/>`);
+    }
+    if (tr) parts.push(glowLine(476, 254, 524, 260, "#f59e0b", 11, "v360-blink"));
+    if (tl) parts.push(glowLine(746, 262, 780, 262, "#f59e0b", 11, "v360-blink"));
+    if (chg) parts.push(`<rect x="680" y="280" width="52" height="36" rx="8" fill="#10b981" fill-opacity="0.38" stroke="#34d399" stroke-width="3" filter="url(#stGlow)"/>`, callout(706, 336, "CCS2 PLUGGED", "#10b981"));
+    if (bon) parts.push(callout(638, 224, "BONNET OPEN"));
+    if (dFr) parts.push(callout(286, 246, "DRIVER DOOR"));
+    if (dRr) parts.push(callout(198, 224, "REAR R OPEN"));
+    if (epb) parts.push(`<circle cx="175" cy="350" r="24" fill="none" stroke="#ef4444" stroke-width="4" opacity="0.92"/>`);
+  } else if (angleKey === "side_r") {
+    if (dFr) parts.push(callout(466, 276, "DRIVER DOOR OPEN"));
+    if (dRr) parts.push(callout(284, 266, "REAR R DOOR OPEN"));
+    if (bon) parts.push(callout(756, 266, "BONNET OPEN"));
+    if (boot) parts.push(callout(118, 256, "TAILGATE OPEN"));
+    if (tr) parts.push(`<circle cx="602" cy="238" r="9" fill="#f59e0b" class="v360-blink" filter="url(#stGlow)"/>`);
+    if (epb) parts.push(`<circle cx="228" cy="396" r="28" fill="none" stroke="#ef4444" stroke-width="4.5" opacity="0.92"/>`);
+  } else if (angleKey === "top") {
+    if (drl) parts.push(glowLine(406, 56, 554, 56, "#e0f2fe", 10));
+    if (low || high) parts.push(`<polygon points="418,52 370,6 470,6" fill="#bae6fd" opacity="0.22"/><polygon points="542,52 490,6 590,6" fill="#bae6fd" opacity="0.22"/>`);
+    if (bl) parts.push(glowLine(402, 466, 558, 466, "#ef4444", 10));
+    if (dFr) parts.push(`<path d="M582,190 Q652,216 640,264" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>`, callout(656, 214, "DRIVER OPEN"));
+    if (dFl) parts.push(`<path d="M378,190 Q308,216 320,264" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>`, callout(172, 214, "PASS OPEN"));
+    if (dRr) parts.push(`<path d="M582,290 Q652,318 640,364" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>`, callout(656, 326, "RR OPEN"));
+    if (dRl) parts.push(`<path d="M378,290 Q308,318 320,364" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>`, callout(172, 326, "RL OPEN"));
+    if (bon) parts.push(callout(430, 114, "BONNET OPEN"));
+    if (boot) parts.push(callout(430, 444, "TAILGATE OPEN"));
+    if (chg) parts.push(`<circle cx="480" cy="54" r="16" fill="#10b981" fill-opacity="0.45" stroke="#34d399" stroke-width="3" filter="url(#stGlow)"/>`);
+  } else if (angleKey === "rear34") {
+    if (bl) {
+      parts.push(`<ellipse cx="406" cy="234" rx="58" ry="20" fill="#ef4444" opacity="0.52" filter="url(#stGlow)"/>`);
+      parts.push(`<ellipse cx="164" cy="232" rx="28" ry="18" fill="#ef4444" opacity="0.48" filter="url(#stGlow)"/>`);
+      parts.push(glowLine(258, 126, 336, 126, "#ef4444", 7));
+    }
+    if (rev) parts.push(`<ellipse cx="248" cy="398" rx="22" ry="9" fill="#ffffff" opacity="0.88" filter="url(#stGlow)"/>`, callout(262, 422, "REVERSE LAMP", "#38bdf8"));
+    if (tl) parts.push(`<circle cx="162" cy="232" r="14" fill="#f59e0b" class="v360-blink" filter="url(#stGlow)"/>`);
+    if (tr) parts.push(`<circle cx="436" cy="234" r="14" fill="#f59e0b" class="v360-blink" filter="url(#stGlow)"/>`);
+    if (boot) parts.push(callout(290, 232, "TAILGATE OPEN"));
+    if (dRr) parts.push(callout(576, 242, "REAR R OPEN"));
+    if (dFr) parts.push(callout(684, 246, "DRIVER DOOR"));
+    if (epb) parts.push(`<circle cx="542" cy="388" r="28" fill="none" stroke="#ef4444" stroke-width="4.5" opacity="0.92"/>`);
+  }
+  return `<defs><filter id="stGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${parts.join("")}`;
+}
+
+function renderVeh360Studio(stMap) {
+  const wrap = $("veh360StudioWrap"), img = $("veh360StudioImg"), ov = $("veh360StudioOverlay");
+  const svg3d = $("veh360Svg");
+  const isStudio = state.veh360.mode === "studio";
+  if (wrap) wrap.style.display = isStudio ? "block" : "none";
+  if (svg3d) svg3d.style.display = isStudio ? "none" : "block";
+  $("btnVeh360ModeStudio")?.classList.toggle("act", isStudio);
+  $("btnVeh360Mode3d")?.classList.toggle("act", !isStudio);
+  if (!isStudio) return;
+  const key = state.veh360.studioAngle || nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
+  const spec = STUDIO_ANGLES[key] || STUDIO_ANGLES.front34;
+  if (img && img.getAttribute("src") !== spec.src) img.setAttribute("src", spec.src);
+  if (ov) ov.innerHTML = buildStudioOverlaySvg(key, stMap);
+  if ($("veh360AngleBadge")) $("veh360AngleBadge").textContent = spec.label;
+}
+
+function syncCarTelemetryToNative() {
+  try {
+    if (!isAndroidBridge() || typeof window.AndroidBridge.updateCarTelemetry !== "function") return;
+    const vm = state.currentSnap ? buildValMapFromSnap(state.currentSnap) : new Map();
+    const stMap = getVeh360StateMap();
+    const m = getActiveModel();
+    const soc = gVal(vm, "[BMS 3402]"), soh = gVal(vm, "[BMS 3403]");
+    const vp = gVal(vm, "[BMS 3400]"), ip = gVal(vm, "[BMS 3401]");
+    const pKw = (vp != null && ip != null) ? +(vp * ip / 1000).toFixed(1) : null;
+    const rangeKm = soc != null ? Math.round((m.capKwh * ((soh ?? 100) / 100) * (soc / 100) * 1000) / Math.max(70, state.whPerKm || m.defaultWhKm)) : null;
+    const payload = {
+      connected: !!transport,
+      modelName: m.shortName,
+      socPct: soc ?? NaN,
+      sohPct: soh ?? NaN,
+      packV: vp ?? NaN,
+      powerKw: pKw ?? NaN,
+      auxV: state.atrv ?? NaN,
+      maxTempC: gVal(vm, "[BMS 3409]") ?? NaN,
+      cellSpreadMv: gVal(vm, "[BMS 34D5]") ?? NaN,
+      speedKmh: gVal(vm, "[VECU 3462]") ?? 0,
+      estRangeKm: rangeKm ?? NaN,
+      doorFl: !!stMap.door_fl?.on, doorFr: !!stMap.door_fr?.on,
+      doorRl: !!stMap.door_rl?.on, doorRr: !!stMap.door_rr?.on,
+      bonnet: !!stMap.bonnet?.on, boot: !!stMap.boot?.on,
+      chargePlug: !!stMap.chg_plug?.on,
+      drl: !!(stMap.drl_l?.on || stMap.drl_r?.on),
+      headlamp: !!(stMap.low_beam?.on || stMap.high_beam?.on),
+      brake: !!(stMap.brake_l?.on || stMap.brake_r?.on),
+      reverse: !!stMap.rev_lamp?.on,
+      turnL: !!stMap.turn_l?.on, turnR: !!stMap.turn_r?.on,
+      epb: !!stMap.epb?.on
+    };
+    window.AndroidBridge.updateCarTelemetry(JSON.stringify(payload));
+  } catch(_) {}
+}
+
+function renderAaCockpit() {
+  const modal = $("aaCockpitModal");
+  if (!modal || !modal.classList.contains("open")) return;
+  const vm = state.currentSnap ? buildValMapFromSnap(state.currentSnap) : new Map();
+  const stMap = getVeh360StateMap();
+  const m = getActiveModel();
+  const soc = gVal(vm, "[BMS 3402]"), soh = gVal(vm, "[BMS 3403]");
+  const vp = gVal(vm, "[BMS 3400]"), ip = gVal(vm, "[BMS 3401]");
+  const pKw = (vp != null && ip != null) ? (vp * ip / 1000) : null;
+  const spd = gVal(vm, "[VECU 3462]") ?? 0;
+  const tmax = gVal(vm, "[BMS 3409]"), dv = gVal(vm, "[BMS 34D5]");
+  const rangeKm = soc != null ? Math.round((m.capKwh * ((soh ?? 100) / 100) * (soc / 100) * 1000) / Math.max(70, state.whPerKm || m.defaultWhKm)) : null;
+
+  if ($("aaTitle")) $("aaTitle").textContent = `${state.vehicleNick || m.shortName} · Car Cockpit`;
+  if ($("aaConnDot")) $("aaConnDot").style.background = transport ? "#10b981" : "#64748b";
+  if ($("aaClock")) $("aaClock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if ($("aaDrivingBadge")) $("aaDrivingBadge").classList.toggle("show", spd > 2);
+
+  if ($("aaSocNum")) $("aaSocNum").textContent = soc != null ? `${Math.round(soc)}%` : "--%";
+  if ($("aaSocArc")) {
+    const pct = soc != null ? Math.max(0, Math.min(100, soc)) : 0;
+    $("aaSocArc").setAttribute("stroke-dashoffset", (263.9 * (1 - pct / 100)).toFixed(1));
+    $("aaSocArc").setAttribute("stroke", pct < 20 ? "#ef4444" : pct < 35 ? "#f59e0b" : "#10b981");
+  }
+  if ($("aaRangeTxt")) $("aaRangeTxt").textContent = rangeKm != null ? `~${fmtDist(rangeKm)}` : "--";
+  if ($("aaPackSub")) $("aaPackSub").textContent = `SoH ${soh != null ? soh.toFixed(1) + "%" : "--%"} · Pack ${vp != null ? vp.toFixed(0) + "V" : "--V"}`;
+  if ($("aaPowerVal")) $("aaPowerVal").textContent = pKw != null ? `${pKw >= 0 ? "+" : ""}${pKw.toFixed(1)} kW` : "-- kW";
+  if ($("aaSpeedVal")) $("aaSpeedVal").textContent = fmtSpeed(spd);
+  if ($("aaAuxVal")) $("aaAuxVal").textContent = state.atrv != null ? `${state.atrv.toFixed(2)} V` : "-- V";
+  if ($("aaAuxState")) $("aaAuxState").textContent = state.atrv != null ? checkAuxGuard(state.atrv, "cockpit").level.toUpperCase() : "No read";
+  if ($("aaTempVal")) $("aaTempVal").textContent = tmax != null ? fmtTemp(tmax) : "--";
+  if ($("aaChgState")) $("aaChgState").textContent = stMap.chg_plug?.on ? "CHARGING / PLUGGED" : "Unplugged";
+  if ($("aaDvVal")) $("aaDvVal").textContent = dv != null ? `${Math.round(dv)} mV` : "-- mV";
+  const openCnt = ["door_fl","door_fr","door_rl","door_rr","bonnet","boot"].filter(k => stMap[k]?.on).length;
+  if ($("aaOpenState")) $("aaOpenState").textContent = openCnt ? `${openCnt} Open!` : "All Closed";
+  if ($("btnAaLive")) $("btnAaLive").textContent = state.veh360.live ? "Stop Live" : "Start Live";
+
+  const isStudio = state.veh360.mode === "studio";
+  const aaBox = $("aaMediaBox"), aaImg = $("aaStudioImg"), aaOv = $("aaStudioOverlay"), aaSvg = $("aaSvg3d");
+  if (aaBox) aaBox.style.display = isStudio ? "block" : "none";
+  if (aaSvg) aaSvg.style.display = isStudio ? "none" : "block";
+  if (isStudio) {
+    const key = state.veh360.studioAngle || nearestStudioAngle(state.veh360.angle, state.veh360.pitch);
+    const spec = STUDIO_ANGLES[key] || STUDIO_ANGLES.front34;
+    if (aaImg && aaImg.getAttribute("src") !== spec.src) aaImg.setAttribute("src", spec.src);
+    if (aaOv) aaOv.innerHTML = buildStudioOverlaySvg(key, stMap);
+  } else if (aaSvg && $("veh360Svg")) {
+    aaSvg.innerHTML = $("veh360Svg").innerHTML;
+  }
+
+  const chips = $("aaChips");
+  if (chips) {
+    const mk = (lbl, active, clsOn = "on") => `<div class="aa-chip ${active ? clsOn : ""}">${esc(lbl)}</div>`;
+    chips.innerHTML = [
+      mk(`Driver ${stMap.door_fr?.on ? "OPEN" : "OK"}`, !!stMap.door_fr?.on, "open"),
+      mk(`Pass ${stMap.door_fl?.on ? "OPEN" : "OK"}`, !!stMap.door_fl?.on, "open"),
+      mk(`Rear R ${stMap.door_rr?.on ? "OPEN" : "OK"}`, !!stMap.door_rr?.on, "open"),
+      mk(`Rear L ${stMap.door_rl?.on ? "OPEN" : "OK"}`, !!stMap.door_rl?.on, "open"),
+      mk(`Bonnet ${stMap.bonnet?.on ? "OPEN" : "OK"}`, !!stMap.bonnet?.on, "open"),
+      mk(`Boot ${stMap.boot?.on ? "OPEN" : "OK"}`, !!stMap.boot?.on, "open"),
+      mk(`DRL ${stMap.drl_l?.on || stMap.drl_r?.on ? "ON" : "Off"}`, !!(stMap.drl_l?.on || stMap.drl_r?.on), "on"),
+      mk(`Beam ${stMap.low_beam?.on || stMap.high_beam?.on ? "ON" : "Off"}`, !!(stMap.low_beam?.on || stMap.high_beam?.on), "on"),
+      mk(`EPB ${stMap.epb?.on ? "SET" : "Off"}`, !!stMap.epb?.on, "warn")
+    ].join("");
+  }
+}
+
+async function reconnectLastAdapter() {
+  if (transport) { showToast("Already connected.", 1600); return; }
+  if (!isAndroidNative()) { showToast("Use Classic BT / BLE button to reconnect.", 2000); return; }
+  let info = state.lastBt;
+  if (!info || !info.address) {
+    try {
+      const raw = JSON.parse(window.AndroidObd.getLastDeviceJson?.() || "{}");
+      if (raw && raw.address) info = raw;
+    } catch(_) {}
+  }
+  if (!info || !info.address) { showToast("No previous Bluetooth adapter found — tap Classic BT or BLE.", 2600); return; }
+  const delays = [0, 1500, 3000];
+  for (let i = 0; i < delays.length; i++) {
+    if (delays[i]) await sleep(delays[i]);
+    if (transport) return;
+    try {
+      showToast(`Reconnecting to ${info.name || info.address} (${i + 1}/${delays.length})...`, 2400);
+      const tr = new AndroidObdTransport(info.mode || "classic");
+      const name = await tr.connect(info.address, info.name || "OBD2");
+      transport = tr;
+      state.connType = (info.mode === "ble") ? "android_ble" : "android_bt";
+      state.deviceName = name;
+      state.lastBt = { ...info, name };
+      if ($("btnHdrReconnect")) $("btnHdrReconnect").style.display = "none";
+      if ($("btnAaReconnect")) $("btnAaReconnect").style.display = "none";
+      state.busy = true; updateUiLocks();
+      await initAdapter();
+      state.busy = false; updateUiLocks();
+      showToast(`Reconnected: ${name}!`, 2200);
+      return;
+    } catch (e) {
+      logLine(`Reconnect attempt ${i + 1} failed: ${e.message}`, "l-err");
+    }
+  }
+  showToast("Auto-reconnect failed — ensure car is READY and adapter is powered.", 3500);
+}
+
 function renderVeh360() {
   if ($("btnVeh360DemoScene")) {
     const isDemo = transport instanceof SimObdTransport;
@@ -8531,7 +9016,10 @@ function renderVeh360() {
   }
   const stMap = getVeh360StateMap();
   renderPunch360Svg(stMap);
+  renderVeh360Studio(stMap);
   renderVeh360Checklist(stMap);
+  renderAaCockpit();
+  syncCarTelemetryToNative();
 }
 
 async function refreshVeh360(quiet = false) {
@@ -8590,7 +9078,7 @@ function buildVeh360FeedbackBundle() {
   const stMap = getVeh360StateMap();
   return {
     format: "punchev_visual_feedback_v1",
-    appVersion: "5.1.0",
+    appVersion: "5.2.0",
     vehicleId: getActiveModel().id,
     vehicle: getActiveModel().name + " (RHD India)",
     platform: getActiveModel().platform,
@@ -9203,7 +9691,7 @@ function buildCertSummaryText() {
   const c = buildHealthCertData();
   const name = state.vehicleNick ? `${state.vehicleNick} (${c.m.name})` : c.m.name;
   return [
-    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.1.0`,
+    `EV Battery Diagnostic Summary (Non-OEM) — Punch.ev Care Pro v5.2.0`,
     `Vehicle: ${name}`,
     `Date: ${c.snap?.localTime || new Date().toLocaleString()} | Source: ${c.snap?.source || "No Scan"}`,
     `Overall Grade: ${c.grade} (${c.score ?? "--"}/100)`,
@@ -9342,7 +9830,7 @@ function openCmdPalette() {
 function dlFullAppBackup() {
   const payload = {
     format: "punchev_care_full_backup_v2",
-    appVersion: "5.1.0",
+    appVersion: "5.2.0",
     exportedAt: new Date().toISOString(),
     modelId: state.modelId,
     prefs: (() => { try { return JSON.parse(localStorage.getItem(LS_PREFS) || "{}"); } catch(_) { return {}; } })(),
@@ -9609,6 +10097,7 @@ function initV5Features() {
     state.tempUnit = $("prefTempSel")?.value === "F" ? "F" : "C";
     state.dcTariff = Math.max(0, Math.min(150, parseFloat($("prefDcTariffIn")?.value) || 18));
     state.auxWarnV = Math.max(12.35, Math.min(12.8, parseFloat($("prefAuxWarnIn")?.value) || 12.4));
+    state.auxOffsetV = Math.max(-0.5, Math.min(0.8, parseFloat($("prefAuxOffsetIn")?.value) || 0));
     savePrefs(); syncPrefsForm(); applyModelBranding(); refreshCurrentRender(); renderMonSession(); renderMaintenance();
     showToast("Preferences saved offline!", 2000);
   });
@@ -9666,6 +10155,50 @@ function initV5Features() {
   renderMaintenance();
   renderSessions();
   renderAiCustomReadings();
+  // v5.2.0 Studio 360 swatches & Cockpit wiring
+  const swWrap = $("veh360Swatches");
+  if (swWrap && !swWrap.querySelector("[data-paint]")) {
+    for (const pt of VEH360_PAINTS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "v360-sw" + (pt.id === state.veh360.paint ? " act" : "");
+      b.style.background = pt.base;
+      b.title = pt.name;
+      b.dataset.paint = pt.id;
+      b.setAttribute("aria-label", pt.name);
+      b.addEventListener("click", () => {
+        state.veh360.paint = pt.id;
+        swWrap.querySelectorAll("[data-paint]").forEach(x => x.classList.toggle("act", x.dataset.paint === pt.id));
+        renderVeh360();
+      });
+      swWrap.insertBefore(b, swWrap.firstChild);
+    }
+  }
+  $("chkVeh360DualTone")?.addEventListener("change", () => { state.veh360.dualTone = !!$("chkVeh360DualTone").checked; renderVeh360(); });
+  $("btnVeh360ModeStudio")?.addEventListener("click", () => { state.veh360.mode = "studio"; renderVeh360(); });
+  $("btnVeh360Mode3d")?.addEventListener("click", () => { state.veh360.mode = "3d"; renderVeh360(); });
+  $("btnVeh360F34")?.addEventListener("click", () => { state.veh360.studioAngle = "front34"; state.veh360.angle = 32; state.veh360.pitch = 20; renderVeh360(); });
+  $("btnVeh360Front")?.addEventListener("click", () => { state.veh360.studioAngle = "front"; renderVeh360(); });
+  $("btnVeh360Right")?.addEventListener("click", () => { state.veh360.studioAngle = "side_r"; renderVeh360(); });
+  $("btnVeh360Rear")?.addEventListener("click", () => { state.veh360.studioAngle = "rear34"; renderVeh360(); });
+  $("btnVeh360Left")?.addEventListener("click", () => { state.veh360.studioAngle = "side_r"; renderVeh360(); });
+  $("btnVeh360Top")?.addEventListener("click", () => { state.veh360.studioAngle = "top"; renderVeh360(); });
+  $("veh360Slider")?.addEventListener("input", () => { state.veh360.studioAngle = nearestStudioAngle(Number($("veh360Slider").value), state.veh360.pitch); renderVeh360(); });
+  const openCockpit = () => { $("aaCockpitModal")?.classList.add("open"); renderAaCockpit(); };
+  $("btnOpenCockpit")?.addEventListener("click", openCockpit);
+  $("btnVeh360Cockpit")?.addEventListener("click", openCockpit);
+  $("btnAaClose")?.addEventListener("click", () => $("aaCockpitModal")?.classList.remove("open"));
+  $("btnAaExit")?.addEventListener("click", () => $("aaCockpitModal")?.classList.remove("open"));
+  $("btnAaF34")?.addEventListener("click", () => { state.veh360.studioAngle = "front34"; renderVeh360(); });
+  $("btnAaFront")?.addEventListener("click", () => { state.veh360.studioAngle = "front"; renderVeh360(); });
+  $("btnAaSide")?.addEventListener("click", () => { state.veh360.studioAngle = "side_r"; renderVeh360(); });
+  $("btnAaTop")?.addEventListener("click", () => { state.veh360.studioAngle = "top"; renderVeh360(); });
+  $("btnAaRear")?.addEventListener("click", () => { state.veh360.studioAngle = "rear34"; renderVeh360(); });
+  $("btnAaToggle3d")?.addEventListener("click", () => { state.veh360.mode = state.veh360.mode === "studio" ? "3d" : "studio"; renderVeh360(); });
+  $("btnAaRefresh")?.addEventListener("click", () => refreshVeh360(false));
+  $("btnAaLive")?.addEventListener("click", () => $("btnVeh360Live")?.click());
+  $("btnAaReconnect")?.addEventListener("click", reconnectLastAdapter);
+  $("btnHdrReconnect")?.addEventListener("click", reconnectLastAdapter);
 
   // Auto-open First-Time Setup Wizard ONLY in real browsers/WebViews on first launch (never blocks headless Node CI)
   const isRealBrowser = typeof navigator !== "undefined" && typeof navigator.userAgent === "string" && navigator.userAgent.length > 0;
@@ -9856,12 +10389,7 @@ function init() {
       if ($("btnVeh360Live")) $("btnVeh360Live").textContent = "⏸ Stop Live";
       refreshVeh360(true);
       state.veh360.liveTimer = setInterval(() => {
-        if (Date.now() - state.veh360.liveStart > INSP_IDLE_MS) {
-          stopVeh360Timers();
-          if ($("veh360StatPill")) { $("veh360StatPill").textContent = "Auto-paused (60s)"; $("veh360StatPill").className = "pill warn"; }
-          showToast("360° Live auto-paused after 60s to protect 12V battery.", 3000);
-          return;
-        }
+        if (!transport) { stopVeh360Timers(); return; }
         refreshVeh360(true);
       }, 1500);
     }
@@ -10031,6 +10559,9 @@ function init() {
       transport = tr;
       state.connType = mode === "ble" ? "android_ble" : "android_bt";
       state.deviceName = name;
+      state.lastBt = { mode, address, name };
+      if ($("btnHdrReconnect")) $("btnHdrReconnect").style.display = "none";
+      if ($("btnAaReconnect")) $("btnAaReconnect").style.display = "none";
       state.busy = true; updateUiLocks();
       await initAdapter();
       state.busy = false; updateUiLocks();

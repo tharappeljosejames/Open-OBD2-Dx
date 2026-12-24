@@ -4,6 +4,9 @@
 
     <!-- Zero INTERNET permission: 100% offline, privacy-first EV diagnostics -->
 
+    <!-- Keep CPU awake during active Bluetooth OBD2 polling/keep-alive (normal permission) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- Classic Bluetooth & BLE (Android 8.0 - 11 / API 26-30) -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"

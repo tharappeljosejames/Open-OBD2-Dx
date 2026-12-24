@@ -42,8 +42,9 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Full-screen offline WebView shell for Punch.ev Care Pro v5.1.0.
+ * Full-screen offline WebView shell for Punch.ev Care Pro v5.2.0.
  * Zero INTERNET permission & allowBackup=false; only local assets are loaded.
+ * Shares non-PII live telemetry with Android Auto via VehicleTelemetryState.
  */
 public final class MainActivity extends Activity {
 
@@ -357,7 +358,17 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "5.1.0";
+            return "5.2.0";
+        }
+
+        @JavascriptInterface
+        public void updateCarTelemetry(String json) {
+            VehicleTelemetryState.updateFromJson(json);
+        }
+
+        @JavascriptInterface
+        public String getCarTelemetryJson() {
+            return VehicleTelemetryState.getLatestJson();
         }
 
         @JavascriptInterface
