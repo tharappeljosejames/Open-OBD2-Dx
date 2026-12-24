@@ -109,6 +109,7 @@ function scoreFormulaCandidate(expr, samplePairs, currentRmse, label, isSimpleAd
   return {
     eq: expr,
     family: label,
+    isSimpleAdjust: !!isSimpleAdjust,
     rmse: +rmse.toFixed(4),
     maxErr: +maxErr.toFixed(4),
     r2: +r2.toFixed(4),
@@ -234,11 +235,14 @@ function solveFormulaFromSamples(sensor, rawSamples) {
   const top = candidates.slice(0, 6);
   const best = top[0] || null;
   const alreadyAccurate = oldEval && oldEval.rmse <= Math.max(0.15, span * 0.005);
+  const distinctHexCount = new Set(cleanSamples.map(s => s.hex)).size;
   const minConf = state.autoImprove?.minConf || 92;
   const eligibleAutoApply = !!(
     best &&
+    best.isSimpleAdjust &&
     !alreadyAccurate &&
     cleanSamples.length >= 3 &&
+    distinctHexCount >= 3 &&
     best.confidence >= minConf &&
     best.maxErr <= tol &&
     (!Number.isFinite(oldRmse) || oldRmse === 0 || best.rmse <= oldRmse * 0.5)
@@ -399,21 +403,42 @@ function runLocalAutoAnalysis(opts = {}) {
   for (const h of (state.history || [])) {
     if (!state.currentSnap || h.id !== state.currentSnap.id) snaps.push(h);
   }
-  const allowAuto = !!opts.allowAutoApply && !!state.autoImprove?.autoApply;
+  const allowAuto = false; // Cross-ECU reads are non-atomic across 45s scans; keep review-only.
 
   // 1. Cross-check verified BMS signals vs secondary VECU signals
   for (const cc of AUTO_CROSS_CHECKS) {
     const refS = SENSORS[cc.refId], tgtS = SENSORS[cc.targetId];
     if (!refS || !tgtS) continue;
-    const pairs = [];
+    const allPairs = [];
+    const parkedPairs = [];
     for (const sn of snaps) {
       const vr = sn.values?.find(x => x.id === cc.refId);
       const vt = sn.values?.find(x => x.id === cc.targetId);
       if (vr && vt && Number.isFinite(vr.val) && vt.hex && vt.hex !== "CALC") {
-        pairs.push({ hex: vt.hex, actual: vr.val });
+        const pair = { hex: vt.hex, actual: vr.val };
+        allPairs.push(pair);
+        const cur = sn.values?.find(x => x.id === 1)?.val;
+        const spd = sn.values?.find(x => x.id === 128)?.val;
+        if ((cur == null || Math.abs(cur) <= 5) && (spd == null || spd <= 2)) {
+          parkedPairs.push(pair);
+        }
       }
     }
+    const pairs = parkedPairs.length >= 2 ? parkedPairs : allPairs;
     if (!pairs.length) continue;
+    const distinctHex = new Set(pairs.map(p => p.hex)).size;
+    if (distinctHex < 2) {
+      const curEval = scoreFormulaCandidate(getEffectiveEquation(tgtS), pairs.map(p => ({ hex: p.hex, bytes: hexToBytes(p.hex), actual: p.actual })), Infinity, "Current", false);
+      if (curEval && curEval.rmse > 1.0) {
+        findings.push({
+          kind: "info",
+          sensorId: cc.targetId,
+          title: `${cc.tgtName} stayed constant (0x${pairs[0].hex}) while ${cc.refName} read ${pairs[0].actual}`,
+          detail: `Do not apply a constant offset across unchanging raw hex — treat ${cc.refName} as authoritative.`
+        });
+      }
+      continue;
+    }
     const res = solveFormulaFromSamples(tgtS, pairs);
     if (!res.ok || res.alreadyAccurate || !res.best) continue;
     // Flag only meaningful improvements (> 1.0 absolute RMSE reduction or > 50% relative drop)
@@ -437,7 +462,7 @@ function runLocalAutoAnalysis(opts = {}) {
       kind: "crosscheck",
       sensorId: cc.targetId,
       title: `${cc.tgtName} disagrees with ${cc.refName} (${cc.label})`,
-      detail: `RMSE ${res.oldRmse ?? "?"} → ${res.best.rmse} · ${res.best.sampleCount} scan(s) · Suggested: ${res.best.eq} (${res.best.confidence}% conf)`,
+      detail: `Review only (non-atomic scan) · RMSE ${res.oldRmse ?? "?"} → ${res.best.rmse} · ${res.best.sampleCount} scan(s) · Suggested: ${res.best.eq} (${res.best.confidence}% conf)`,
       candidate: res.best,
       oldRmse: res.oldRmse,
       sampleHex: pairs[0].hex,
@@ -730,7 +755,7 @@ async function runOllamaAutoReview() {
     calDiffs: deriveCalBitHypotheses(),
     activeOverrides: Object.values(state.aiOverrides || {}).map(o => ({ ecu: o.ecu, did: o.did, newEq: o.newEq }))
   };
-  const { clean } = scrubForAi(JSON.stringify(summaryObj, null, 2));
+  const { text: clean } = scrubForAi(JSON.stringify(summaryObj, null, 2));
   const prompt = [
     "You are an EV UDS/OBD2 calibration assistant for Tata.ev vehicles.",
     "Review the scrubbed local auto-analysis findings below and reply STRICTLY with a punchev_ai_patch_v1 JSON object (formulaOverrides, newDids, findings). Never suggest write/flash/reset/security commands.",
