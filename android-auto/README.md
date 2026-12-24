@@ -10,4 +10,4 @@ This directory contains the industry-standard **Android Auto / Android Automotiv
 1. Open the repository in Android Studio with Gradle (`compileSdk 35`, `minSdk 26`).
 2. Include `:android-auto` in your root `settings.gradle` and add `implementation project(':android-auto')` to your app module. *(Note: the core offline `./build.sh` remains zero-Gradle and intentionally omits `androidx.car.app` so APKs compile cleanly in 10 seconds with zero external dependencies.)*
 3. Enable **Android Auto Developer Mode** on your phone (or run Google's **Desktop Head Unit / DHU** on desktop) and launch **Punch.ev Care Pro** under the **IOT** category.
-4. For production Google Play release, replace `HostValidator.ALLOW_ALL_HOSTS_VALIDATOR` in `PunchEvCarAppService.java` with `HostValidator.Builder` using `R.array.hosts_allowlist_sample` (Play Store policy requirement).
+4. `PunchEvCarAppService.java` enforces `HostValidator.Builder` with `androidx.car.app.R.array.hosts_allowlist_sample` in non-debuggable builds and uses `ALLOW_ALL_HOSTS_VALIDATOR` only when `FLAG_DEBUGGABLE` is set. For Google Play production release, extend the allowlist as needed to meet Play Store policy.

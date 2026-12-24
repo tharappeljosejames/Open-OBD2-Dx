@@ -104,13 +104,21 @@ public final class ObdKeepAliveService extends Service {
                 .build();
     }
 
+    public static boolean hasConnectedDevicePermission(Context ctx) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            return ctx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    || ctx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
+        return true;
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         ensureChannels(this);
         String action = intent != null ? intent.getAction() : ACTION_START;
         if (ACTION_STOP.equals(action)) {
             running = false;
-            stopForeground(STOP_FOREGROUND_REMOVE);
+            try { stopForeground(STOP_FOREGROUND_REMOVE); } catch (Throwable ignored) {}
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -125,14 +133,25 @@ public final class ObdKeepAliveService extends Service {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.notify(ID_LOGGER, notif);
         } else {
-            if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(ID_LOGGER, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-            } else {
-                startForeground(ID_LOGGER, notif);
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    if (Build.VERSION.SDK_INT >= 34 && !hasConnectedDevicePermission(this)) {
+                        running = false;
+                        stopSelf();
+                        return START_NOT_STICKY;
+                    }
+                    startForeground(ID_LOGGER, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+                } else {
+                    startForeground(ID_LOGGER, notif);
+                }
+                running = true;
+            } catch (Throwable t) {
+                running = false;
+                stopSelf();
+                return START_NOT_STICKY;
             }
-            running = true;
         }
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
     @Override

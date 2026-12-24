@@ -12,8 +12,11 @@ flowchart LR
     end
 
     subgraph Native["Android Shell (in.punchev.carepro)"]
-      Main["MainActivity.java\nInsets · Dialogs · File Picker\nMediaStore · PrintManager · KeepScreenOn"]
+      Main["MainActivity.java\nInsets · Dialogs · File Picker · TTS\nMediaStore · printPage/printHtml · FGS"]
       Obd["ObdBridge.java\nassertSafeCommand(cmd, expertMode)\nRFCOMM SPP + BLE GATT (MTU 247)"]
+      Svc["ObdKeepAliveService.java\nOpt-in connectedDevice FGS & Alerts"]
+      Tile["PunchEvQuickTileService.java\nQuick Settings Cockpit Tile"]
+      State["VehicleTelemetryState.java\nThread-safe Non-PII Snapshot"]
     end
 
     subgraph Car["Tata Punch.ev CAN Bus (11-bit 500k)"]
@@ -24,6 +27,10 @@ flowchart LR
     Tabs --> Cache
     Tabs --> Dict
     Tabs --> Main
+    Main --> Svc
+    Main --> State
+    Tile --> State
+    Obd --> State
     Obd <-->|"BluetoothSocket SPP\nor BluetoothGatt UART"| ECUs
 ```
 
@@ -41,11 +48,11 @@ flowchart LR
 
 ## 2. Native JS ↔ Java Bridge API
 - **`window.AndroidObd` ([`ObdBridge.java`](../src/in/punchev/carepro/ObdBridge.java)):**
-  `hasBtPermissions()`, `requestBtPermissions()`, `listPairedClassicBt()`, `startBleScan()`, `stopBleScan()`, `connectClassicBt(addr)`, `connectBle(addr)`, `sendCmd(reqId, cmd, timeoutMs)`, `disconnect()`, `setExpertMode(bool)`, `isExpertMode()`.
-  Callbacks: `window.__obdOnResp`, `window.__obdOnConnectResult`, `window.__obdOnBleDevice`, `window.__obdOnPermResult`, `window.__obdOnDisconnect`.
+  `isNativeConnected()`, `getLastDeviceJson()`, `hasBtPermissions()`, `requestBtPermissions()`, `listPairedClassicBt()`, `startBleScan()`, `stopBleScan()`, `connectClassicBt(addr)`, `connectBle(addr)`, `sendCmd(reqId, cmd, timeoutMs)`, `disconnect()`, `setExpertMode(bool)`, `isExpertMode()`.
+  Callbacks: `window.__obdOnResp`, `window.__obdOnConnectResult`, `window.__obdOnBleDevice`, `window.__obdOnPermResult`, `window.__obdOnDisconnect`, `window.__obdOnKeepAliveAtrv`.
 - **`window.AndroidBridge` ([`MainActivity.java`](../src/in/punchev/carepro/MainActivity.java)):**
-  `saveFile(name, mime, content)` (`MediaStore` → `Downloads/PunchEV/` on API 29+, direct file on API 26–28), `copyText(text)`, `printPage(title)`, `setKeepScreenOn(bool)`, `shareText(title, text)` (zero-permission `Intent.ACTION_SEND` chooser for AI Assist handoff).
-  Back navigation: `window.__onNativeBack()`.
+  `saveFile(name, mime, content)` (`MediaStore` → `Downloads/PunchEV/` on API 29+ with leaked-row cleanup, permission-checked file write on API 26–28), `copyText(text)`, `printPage(title)`, `printHtml(title, html)`, `setKeepScreenOn(bool)`, `setTheme(isLight)`, `getAppVersion()`, `speakAlert(text)`, `setKeepAliveService(bool)` (returns `boolean`, checks API 34+ BT permission), `updateLiveNotification(text)`, `notifyChargeAlert(title, body)`, `isKeepAliveRunning()`, `updateCarTelemetry(json)`, `getCarTelemetryJson()`, `shareText(title, text)` (zero-permission `Intent.ACTION_SEND` chooser), `openExternalUrl(url)`.
+  Hooks: `window.__onNativeBack()`, `window.__v54HandleLaunch(target)`.
 
 ## 3. Supported BLE GATT Profiles (Auto-Matched + Dynamic Fallback)
 1. `vLinker MC-IOS`: Service `18F0` · TX `2AF1` · RX `2AF0`
@@ -55,10 +62,11 @@ flowchart LR
 5. Dynamic fallback matching first service with writable + notifiable/indicatable characteristics.
 
 ## 4. Offline Android Build Pipeline (`build.sh`)
-Zero Gradle, zero Maven, zero third-party dependencies — compiles in ~8 seconds:
+Zero Gradle, zero Maven, zero third-party dependencies — compiles in ~10 seconds:
+0. `python3 scripts/bundle_web.py` (bundles modular `src/web/*.css` + `src/web/*.js` into `assets/index.html`)
 1. `aapt2 compile` (`res/`)
-2. `aapt2 link` (`AndroidManifest.xml`, `assets/index.html`, `android-35/android.jar`)
-3. `javac --release 11` (`src/` + generated `R.java`) — **0 warnings, 0 errors**
+2. `aapt2 link` (`AndroidManifest.xml`, `assets/`, `android-35/android.jar`)
+3. `javac --release 11 -Xlint:deprecation` (`src/` + generated `R.java`) — **0 warnings, 0 errors**
 4. `d8 --min-api 26` → `classes.dex`
 5. Package `classes.dex` via Python `zipfile` + `zipalign -f -p 4`
 6. Sign with `apksigner` (v1/v2/v3) & `apksigner verify --verbose`
@@ -67,4 +75,6 @@ Zero Gradle, zero Maven, zero third-party dependencies — compiles in ~8 second
 1. **Built-in JS Unit Suite (`57` tests):** ISO-TP `0x22` & `0x19` parsers (incl. `ATH1` & 20-frame wrap-around), read-only & Expert safety allowlists, AI redaction & `punchev_ai_patch_v1` validation/rollback, 879-sensor catalog integrity, 12-model `TATA_EV_MODELS` catalog & 6 body-style 360° SVG checks, `matchesSensorQuery`, 360° read-only safety & feedback bundle checks, equation cache, calibration privacy scrub, real-car `2026-12-23` regressions, watchdogs, Aux Guard, history guards.
 2. **Integration Scenarios (`10` scenarios):** Healthy READY, 12V pause/hard-stop, sleeping BMS, fast-frame caching, 2-strike `NRC 0x31`, `NRC 0x21` retry, `1001 → 7F → 1003` escalation, fault injection, 6 demo presets.
 3. **Safety Fuzz Suite (`36` vectors):** 256-SID exhaustive sweep + 16 Expert Mode permanent hard-block checks.
-4. **JVM Security Test (`53` vectors):** Verifies `ObdBridge.assertSafeCommand(cmd, expert)` directly on JVM.
+4. **Built-in Fixture Self-Tests (`7` checks) & Audit Regressions:** `ATRV`, Auto-Hold `0→2`, adapter fingerprinting, clone repair, CSV `0x22` gate, `copyText`/`copyTextSafe`, `renderAllViews` hook, spaced JSON `scrubForAi`, `computeAux12vVerdict`, `v54EstimateRealisticRange`, `parseCustomPidCsv`.
+5. **JVM Security & Telemetry Tests:** Verifies `ObdBridge.assertSafeCommand(cmd, expert)` (`53` vectors), `ObdBridge.parseAtrvVoltage` (`11` vectors), and `VehicleTelemetryState` disconnect race guard directly on JVM.
+6. **Branch Privacy Guard (`scripts/check_branch_sync.py`):** Verifies zero `INTERNET` permission, `allowBackup="false"`, and absence of private-only online files on `main`.

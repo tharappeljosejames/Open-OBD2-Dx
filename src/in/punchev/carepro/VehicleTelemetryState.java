@@ -119,22 +119,30 @@ public final class VehicleTelemetryState {
         if (l != null) LISTENERS.remove(l);
     }
 
+    private static double finiteOrNaN(JSONObject o, String key, double fallback) {
+        if (o.isNull(key)) return fallback;
+        double v = o.optDouble(key, fallback);
+        return Double.isFinite(v) ? v : fallback;
+    }
+
     public static void updateFromJson(String json) {
         if (json == null || json.trim().isEmpty()) return;
         try {
             JSONObject o = new JSONObject(json);
+            String modelName = o.isNull("modelName") ? "Punch.ev LR" : o.optString("modelName", "Punch.ev LR");
+            if (modelName == null || modelName.trim().isEmpty()) modelName = "Punch.ev LR";
             Snapshot s = new Snapshot(
                     o.optBoolean("connected", false),
-                    o.optString("modelName", "Punch.ev LR"),
-                    o.optDouble("socPct", Double.NaN),
-                    o.optDouble("sohPct", Double.NaN),
-                    o.optDouble("packV", Double.NaN),
-                    o.optDouble("powerKw", Double.NaN),
-                    o.optDouble("auxV", Double.NaN),
-                    o.optDouble("maxTempC", Double.NaN),
-                    o.optDouble("cellSpreadMv", Double.NaN),
-                    o.optDouble("speedKmh", 0.0),
-                    o.optDouble("estRangeKm", Double.NaN),
+                    modelName,
+                    finiteOrNaN(o, "socPct", Double.NaN),
+                    finiteOrNaN(o, "sohPct", Double.NaN),
+                    finiteOrNaN(o, "packV", Double.NaN),
+                    finiteOrNaN(o, "powerKw", Double.NaN),
+                    finiteOrNaN(o, "auxV", Double.NaN),
+                    finiteOrNaN(o, "maxTempC", Double.NaN),
+                    finiteOrNaN(o, "cellSpreadMv", Double.NaN),
+                    finiteOrNaN(o, "speedKmh", 0.0),
+                    finiteOrNaN(o, "estRangeKm", Double.NaN),
                     o.optBoolean("doorFl", false),
                     o.optBoolean("doorFr", false),
                     o.optBoolean("doorRl", false),
@@ -153,15 +161,14 @@ public final class VehicleTelemetryState {
             );
             latest = s;
             latestRawJson = json;
-            for (Listener l : LISTENERS) {
-                try { l.onTelemetryUpdated(s); } catch (Throwable ignored) {}
-            }
+            notifyListeners(s);
         } catch (Throwable ignored) {}
     }
 
     public static void updateAuxVoltage(double auxV) {
-        if (Double.isNaN(auxV) || auxV < 6.0 || auxV > 18.0) return;
+        if (!Double.isFinite(auxV) || auxV < 6.0 || auxV > 18.0) return;
         Snapshot p = latest;
+        if (!p.connected) return;
         Snapshot s = new Snapshot(
                 true, p.modelName, p.socPct, p.sohPct, p.packV, p.powerKw, auxV,
                 p.maxTempC, p.cellSpreadMv, p.speedKmh, p.estRangeKm,
@@ -170,6 +177,12 @@ public final class VehicleTelemetryState {
                 System.currentTimeMillis()
         );
         latest = s;
+        try {
+            JSONObject o = new JSONObject(latestRawJson);
+            o.put("auxV", auxV);
+            latestRawJson = o.toString();
+        } catch (Throwable ignored) {}
+        notifyListeners(s);
     }
 
     public static void markDisconnected() {
@@ -182,6 +195,18 @@ public final class VehicleTelemetryState {
                 System.currentTimeMillis()
         );
         latest = s;
+        try {
+            JSONObject o = new JSONObject(latestRawJson);
+            o.put("connected", false);
+            o.put("speedKmh", 0.0);
+            latestRawJson = o.toString();
+        } catch (Throwable ignored) {
+            latestRawJson = "{\"connected\":false,\"speedKmh\":0}";
+        }
+        notifyListeners(s);
+    }
+
+    private static void notifyListeners(Snapshot s) {
         for (Listener l : LISTENERS) {
             try { l.onTelemetryUpdated(s); } catch (Throwable ignored) {}
         }

@@ -20,7 +20,13 @@ public final class PunchEvCarAppService extends CarAppService {
     @NonNull
     @Override
     public HostValidator createHostValidator() {
-        return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR;
+        boolean debuggable = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (debuggable) {
+            return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR;
+        }
+        return new HostValidator.Builder(getApplicationContext())
+                .addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample)
+                .build();
     }
 
     @NonNull

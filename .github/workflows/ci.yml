@@ -47,7 +47,7 @@ jobs:
               classList: { add: x => c.add(x), remove: x => c.delete(x), toggle: (x, f) => f === undefined ? (c.has(x) ? c.delete(x) : c.add(x)) : (f ? c.add(x) : c.delete(x)), contains: x => c.has(x) },
               addEventListener() {}, appendChild(x) { this.childNodes.push(x); if (!this.firstChild) this.firstChild = x; }, removeChild() {}, remove() {},
               insertBefore(x) { this.childNodes.push(x); if (!this.firstChild) this.firstChild = x; }, replaceChild() {}, cloneNode() { return makeEl(id); },
-              querySelector() { return { addEventListener() {}, textContent: '', insertBefore() {}, lastElementChild: null, appendChild() {} }; }, querySelectorAll() { return []; }, add(o) { this.options.push(o); }, click() {}, setAttribute() {}, getAttribute() { return ''; }
+              querySelector() { return makeEl('qs'); }, querySelectorAll() { return []; }, add(o) { this.options.push(o); }, click() {}, setAttribute() {}, getAttribute() { return ''; }
             };
           };
           const store = new Map();
@@ -78,7 +78,16 @@ jobs:
             const fxOk = fx.filter(x => x.ok).length;
             console.log(`Fixtures: ${fxOk}/${fx.length}`);
             if (fxOk !== fx.length) process.exit(1);
-          })();
+            if (typeof sb.copyText !== 'function' || typeof sb.copyTextSafe !== 'function') throw new Error('copyText/copyTextSafe missing');
+            if (!sb.renderAllViews._v54Wrapped) throw new Error('renderAllViews not wrapped by v5.4 suite');
+            const scr = sb.scrubForAi('{\n  "did": "F190",\n  "hex": "1234"\n}');
+            if (scr.counts.secretDids !== 1 || scr.text.includes('F190')) throw new Error('scrubForAi missed spaced JSON secret DID');
+            if (sb.computeAux12vVerdict('12.62', '', '').tier !== 'ok') throw new Error('computeAux12vVerdict false alarm without readyV');
+            if (sb.v54EstimateRealisticRange(null).km !== null) throw new Error('v54EstimateRealisticRange fabricated null SoC');
+            const csvZero = sb.parseCustomPidCsv('Z,Z,223400,A,-10,0,C,785');
+            if (csvZero.imported[0].max !== 0) throw new Error('parseCustomPidCsv coerced max=0');
+            console.log('Audit regression checks: PASSED');
+          })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
       - name: Build & Verify Offline Android APK (Zero INTERNET Permission)

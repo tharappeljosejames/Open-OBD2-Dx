@@ -8,6 +8,9 @@ const LS_V54_MINHIST   = "punchev_v54_min_hist";
 
 const v54State = {
   lastEcu12v: [],
+  lastDeltaSnapId: null,
+  lastDeltaResult: null,
+  lastDemoScan: null,
   rolling60m: { soc: [], packV: [], kw: [], auxV: [], tempC: [], dv: [] },
   activeCurve: [],
   adapterInfo: { tier: "ok", name: "Not fingerprinted yet", delayMs: 55, mtu: 128, warn: "" },
@@ -18,18 +21,32 @@ const v54State = {
 };
 
 function v54LoadStores() {
-  try { v54State.insulHistory = JSON.parse(localStorage.getItem(LS_V54_INSUL_LOG) || "[]"); } catch (_) {}
-  try { v54State.fwSnapshots = JSON.parse(localStorage.getItem(LS_V54_FW_LOG) || "[]"); } catch (_) {}
-  try { v54State.chgSessions = JSON.parse(localStorage.getItem(LS_V54_CHG_LOG) || "[]"); } catch (_) {}
+  try {
+    const ih = JSON.parse(localStorage.getItem(LS_V54_INSUL_LOG) || "[]");
+    v54State.insulHistory = Array.isArray(ih) ? ih : [];
+  } catch (_) {}
+  try {
+    const fw = JSON.parse(localStorage.getItem(LS_V54_FW_LOG) || "[]");
+    v54State.fwSnapshots = Array.isArray(fw) ? fw : [];
+  } catch (_) {}
+  try {
+    const cs = JSON.parse(localStorage.getItem(LS_V54_CHG_LOG) || "[]");
+    v54State.chgSessions = Array.isArray(cs) ? cs : [];
+  } catch (_) {}
   try {
     const mh = JSON.parse(localStorage.getItem(LS_V54_MINHIST) || "null");
-    if (mh && typeof mh === "object") Object.assign(v54State.rolling60m, mh);
+    if (mh && typeof mh === "object" && !Array.isArray(mh)) {
+      for (const k of ["soc", "packV", "kw", "auxV", "tempC", "dv"]) {
+        if (Array.isArray(mh[k])) v54State.rolling60m[k] = mh[k];
+      }
+    }
   } catch (_) {}
 }
 
 // #6 Record 1-hour rolling min/max samples (max 60 minute buckets)
-function v54RecordRollingSample(snap) {
+function v54RecordRollingSample(snap, persistOverride) {
   if (!snap) return;
+  const shouldPersist = persistOverride !== undefined ? !!persistOverride : (typeof isLiveConn === "function" && isLiveConn() && !snap._isReplay);
   const minKey = Math.floor(Date.now() / 60000);
   const push = (arr, val) => {
     if (val == null || !Number.isFinite(Number(val))) return;
@@ -44,22 +61,22 @@ function v54RecordRollingSample(snap) {
       if (arr.length > 60) arr.shift();
     }
   };
-  const vm = typeof buildValMapFromSnap === "function" ? buildValMapFromSnap(snap) : new Map();
-  const soc = snap.socPct ?? vm.get("DISPLAY_SOC") ?? null;
-  const pv = snap.packV ?? null;
-  const kw = snap.powerKw ?? null;
-  const tc = snap.maxTempC ?? null;
-  const dv = snap.cellSpreadMv ?? null;
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
+  const soc = t.socPct ?? null;
+  const pv = t.packV ?? null;
+  const kw = t.powerKw ?? null;
+  const tc = t.maxTempC ?? null;
+  const dv = t.cellSpreadMv ?? null;
   push(v54State.rolling60m.soc, soc);
   push(v54State.rolling60m.packV, pv);
   push(v54State.rolling60m.kw, kw);
-  push(v54State.rolling60m.auxV, state.atrv);
+  push(v54State.rolling60m.auxV, t.auxV ?? state.atrv);
   push(v54State.rolling60m.tempC, tc);
   push(v54State.rolling60m.dv, dv);
 
-  // #10 Track charging curve points when charging (negative kW or plugged)
-  if (kw != null && kw < -0.8 && soc != null) {
-    const cap = getActiveModel().maxDcKw || 50;
+  // #10 Track charging curve points when charging (negative kW)
+  if (kw != null && Number.isFinite(kw) && kw < -0.8 && soc != null && Number.isFinite(soc) && !snap._isReplay) {
+    const cap = getActiveModel().dcKw || getActiveModel().maxDcKw || 50;
     const estLimit = soc < 55 ? cap : soc < 80 ? cap * 0.72 : soc < 90 ? cap * 0.42 : cap * 0.2;
     const lastC = v54State.activeCurve[v54State.activeCurve.length - 1];
     if (!lastC || Math.abs(lastC.soc - soc) >= 1 || Math.abs(lastC.kw - Math.abs(kw)) >= 0.8) {
@@ -67,33 +84,56 @@ function v54RecordRollingSample(snap) {
       if (v54State.activeCurve.length > 180) v54State.activeCurve.shift();
     }
   }
-  try { localStorage.setItem(LS_V54_MINHIST, JSON.stringify(v54State.rolling60m)); } catch (_) {}
+  if (shouldPersist) {
+    try { localStorage.setItem(LS_V54_MINHIST, JSON.stringify(v54State.rolling60m)); } catch (_) {}
+  }
 }
 
-// #4 Post-Scan Delta vs Last Scan
+// #4 Post-Scan Delta vs Last Scan (deduplicated per scan snapshot ID)
 function v54ComputeScanDelta(snap) {
-  if (!snap) return null;
+  if (!snap || snap._isReplay) return v54State.lastDeltaResult;
+  const snapId = snap.id ?? null;
+  if (snapId != null && snapId === v54State.lastDeltaSnapId && v54State.lastDeltaResult) {
+    return v54State.lastDeltaResult;
+  }
+  const live = typeof isLiveConn === "function" && isLiveConn();
   let prev = null;
-  try { prev = JSON.parse(localStorage.getItem(LS_V54_LAST_SCAN) || "null"); } catch (_) {}
+  if (live) {
+    try { prev = JSON.parse(localStorage.getItem(LS_V54_LAST_SCAN) || "null"); } catch (_) {}
+  } else {
+    prev = v54State.lastDemoScan;
+  }
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
+  const vm = typeof buildValMapFromSnap === "function" ? buildValMapFromSnap(snap) : new Map();
+  const insulK = snap.insulationKOhm ?? (typeof gVal === "function" ? gVal(vm, "[BMS 3413]") : null) ?? null;
   const cur = {
     ts: Date.now(),
-    soh: snap.sohPct ?? null,
-    soc: snap.socPct ?? null,
-    dv: snap.cellSpreadMv ?? null,
-    auxV: state.atrv ?? null,
-    insulK: snap.insulationKOhm ?? null,
+    soh: t.sohPct ?? null,
+    soc: t.socPct ?? null,
+    dv: t.cellSpreadMv ?? null,
+    auxV: t.auxV ?? state.atrv ?? null,
+    insulK,
     actDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length
   };
-  try { localStorage.setItem(LS_V54_LAST_SCAN, JSON.stringify(cur)); } catch (_) {}
-  if (cur.insulK != null && Number.isFinite(cur.insulK)) {
-    v54State.insulHistory.push({ ts: cur.ts, kOhm: cur.insulK });
-    if (v54State.insulHistory.length > 60) v54State.insulHistory.shift();
-    try { localStorage.setItem(LS_V54_INSUL_LOG, JSON.stringify(v54State.insulHistory)); } catch (_) {}
+  if (live) {
+    try { localStorage.setItem(LS_V54_LAST_SCAN, JSON.stringify(cur)); } catch (_) {}
+    if (cur.insulK != null && Number.isFinite(cur.insulK)) {
+      v54State.insulHistory.push({ ts: cur.ts, kOhm: cur.insulK });
+      if (v54State.insulHistory.length > 60) v54State.insulHistory.shift();
+      try { localStorage.setItem(LS_V54_INSUL_LOG, JSON.stringify(v54State.insulHistory)); } catch (_) {}
+    }
+  } else {
+    v54State.lastDemoScan = cur;
   }
-  if (!prev) return { first: true, cur };
-  const diff = (a, b) => (a != null && b != null) ? Number((a - b).toFixed(2)) : null;
-  return {
+  v54State.lastDeltaSnapId = snapId;
+  if (!prev) {
+    v54State.lastDeltaResult = { first: true, cur, live };
+    return v54State.lastDeltaResult;
+  }
+  const diff = (a, b) => (a != null && b != null && Number.isFinite(a) && Number.isFinite(b)) ? Number((a - b).toFixed(2)) : null;
+  v54State.lastDeltaResult = {
     first: false,
+    live,
     cur,
     prev,
     dSoh: diff(cur.soh, prev.soh),
@@ -102,6 +142,7 @@ function v54ComputeScanDelta(snap) {
     dInsul: diff(cur.insulK, prev.insulK),
     dDtc: cur.actDtcs - (prev.actDtcs || 0)
   };
+  return v54State.lastDeltaResult;
 }
 
 // #3 Fair Health Score: Incomplete ≠ Failed (never penalizes unpolled/sleeping checks)
@@ -110,28 +151,28 @@ function computeFairHealthScore(opts) {
   const checks = [];
   const add = (label, val, status, weight, detail) => checks.push({ label, val, status, weight, detail });
 
-  if (o.soh != null) {
+  if (o.soh != null && Number.isFinite(o.soh)) {
     const st = o.soh >= 90 ? "pass" : o.soh >= 80 ? "warn" : "fail";
     add("Battery SoH", `${o.soh.toFixed(1)}%`, st, 35, o.soh >= 70 ? "Above 70% warranty floor" : "Below 70% floor");
   } else add("Battery SoH", "Not read", "incomplete", 35, "Incomplete — not penalized");
 
-  if (o.insulK != null) {
+  if (o.insulK != null && Number.isFinite(o.insulK)) {
     const st = o.insulK >= 1000 ? "pass" : o.insulK >= 500 ? "warn" : "fail";
     add("HV Insulation", `${Math.round(o.insulK)} kΩ`, st, 25, st === "pass" ? "Healthy isolation" : "Check PTC/AC drain");
   } else add("HV Insulation", "Not read", "incomplete", 25, "Incomplete — not penalized");
 
-  if (o.auxV != null) {
+  if (o.auxV != null && Number.isFinite(o.auxV)) {
     const st = o.auxV >= 12.5 ? "pass" : o.auxV >= 12.35 ? "warn" : "fail";
     add("12V Aux Battery", `${o.auxV.toFixed(2)} V`, st, 20, st === "pass" ? "Healthy" : "Check resting/DC-DC");
   } else add("12V Aux Battery", "Not read", "incomplete", 20, "Incomplete — not penalized");
 
-  if (o.activeDtcs != null) {
+  if (o.activeDtcs != null && Number.isFinite(o.activeDtcs)) {
     const st = o.activeDtcs === 0 ? "pass" : o.activeDtcs <= 1 ? "warn" : "fail";
     add("Active Faults (DTC)", String(o.activeDtcs), st, 20, o.activeDtcs === 0 ? "Zero active faults" : "Inspect DTC tab");
   } else add("Active Faults (DTC)", "Not scanned", "incomplete", 20, "Incomplete — not penalized");
 
   // Cell balance without timing context is INFORMATIONAL ONLY (never lowers grade!)
-  if (o.dv != null) {
+  if (o.dv != null && Number.isFinite(o.dv)) {
     add("Cell Spread ΔV (Info)", `${Math.round(o.dv)} mV`, "info", 0, o.hasTimingContext ? "Timed load/rest sample" : "Informational only (no timing context)");
   }
 
@@ -168,7 +209,8 @@ async function runCrossEcu12vCheck() {
         const ok = await selectAndPingEcu(e, false);
         if (!ok) { rows.push({ ecu: e, v: null, status: "warn", source: "sleeping" }); continue; }
         const v = await readAtrv();
-        rows.push({ ecu: e, v: v ?? refV, status: (v ?? refV) >= 12.45 ? "ok" : "warn", source: "ATRV" });
+        const rv = v ?? refV;
+        rows.push({ ecu: e, v: rv, status: rv == null ? "warn" : rv >= 12.45 ? "ok" : rv >= 12.2 ? "warn" : "bad", source: "ATRV" });
       }
     } finally {
       try { await restoreActiveSession(); } catch (_) {}
@@ -177,7 +219,7 @@ async function runCrossEcu12vCheck() {
   }
   v54State.lastEcu12v = rows;
   renderV54Ecu12v();
-  const vs = rows.map(r => r.v).filter(v => typeof v === "number");
+  const vs = rows.map(r => r.v).filter(v => typeof v === "number" && Number.isFinite(v));
   const spread = vs.length >= 2 ? (Math.max(...vs) - Math.min(...vs)) : 0;
   showToast(spread > 0.35 ? `⚠️ ECU voltage spread ${spread.toFixed(2)} V — check ground/fuse!` : `Cross-ECU 12V spread OK (${spread.toFixed(2)} V)`, 2600);
 }
@@ -187,6 +229,7 @@ async function runSmartDtcClear() {
   const dirty = [...new Set((state.scannedDtcs || []).filter(d => !d.isEmpty).map(d => d.ecu))];
   if (!dirty.length) { showToast("No fault-bearing ECUs found in last scan — nothing to clear.", 2400); return; }
   if (!state.expertMode) { showToast("Unlock Expert Mode (🔒 Read-Only) first to clear DTCs.", 3000); return; }
+  if (state.busy || state.mon?.running) { showToast("Stop active scan/monitor before running Smart Clear.", 2600); return; }
   const ok = confirm(`Smart Clear will archive ${state.scannedDtcs.length} record(s) and clear ONLY ${dirty.length} ECU(s) with faults:\n\n${dirty.join(", ")}\n\nProceed?`);
   if (!ok) return;
   try {
@@ -196,17 +239,42 @@ async function runSmartDtcClear() {
   if (!transport) { showToast(`Demo: Smart Clear would send 14FFFFFF to ${dirty.join(", ")}`, 2600); return; }
   state.busy = true; updateUiLocks();
   let cleared = 0;
+  const clearedEcus = new Set();
   try {
+    const v12 = await readAtrv();
+    const g = checkAuxGuard(v12, "Smart Clear");
+    if (!g.ok && isLiveConn()) {
+      playAlertBeep(g.hard);
+      showToast(g.msg, 3500);
+      return;
+    }
     for (const ecu of dirty) {
       const awake = await selectAndPingEcu(ecu, false);
       if (!awake) continue;
-      await transport.send("14FFFFFF", 3000, 5);
-      cleared++;
+      const resp = await transport.send("14FFFFFF", 3000, 15);
+      const lines = String(resp || "").replace(/\r/g, "\n").split("\n").map(l => l.replace(/\s+/g, "").toUpperCase()).filter(l => l && l !== ">");
+      const hasNeg = lines.some(l => /7F14/.test(l));
+      const hasPos = !hasNeg && lines.some(l => {
+        let s = l;
+        if (s.length % 2 === 1 && /^7[0-9A-E][0-9A-F]/.test(s)) s = s.slice(3);
+        return /^(?:0[1-7])?54(?:(?:00|55|AA|CC|FF)*)$/.test(s);
+      });
+      if (hasPos) {
+        cleared++;
+        clearedEcus.add(ecu);
+      } else {
+        logLine(`[SMART CLEAR ${ecu}] Rejected/unexpected response: ${String(resp || "").trim()}`, "l-err");
+      }
+    }
+    if (clearedEcus.size) {
+      state.scannedDtcs = (state.scannedDtcs || []).filter(d => !clearedEcus.has(d.ecu));
+      if (typeof renderDtcs === "function") renderDtcs();
     }
     showToast(`Smart Clear done: ${cleared}/${dirty.length} ECU(s) cleared.`, 2800);
   } catch (e) {
     showToast(`Smart Clear error: ${e.message}`, 3200);
   } finally {
+    try { await restoreActiveSession(); } catch (_) {}
     state.busy = false; updateUiLocks();
   }
 }
@@ -225,48 +293,101 @@ function analyzeInsulationTrend() {
   return { status: "ok", msg: `Stable: ${Math.round(latest)} kΩ (${pct >= 0 ? "+" : ""}${pct.toFixed(0)}% vs baseline).` };
 }
 
-// #12 ECU Firmware Diff Tracker (non-PII F187/F188 only — NEVER F190 VIN)
-function v54CaptureFirmwareSnapshot(ids) {
-  const rec = ids || {
-    ts: new Date().toISOString(),
-    BMS_SW: "BMS_DEMO_R14",
-    VECU_SW: "VECU_DEMO_R22",
-    DCDC_SW: "DCDC_DEMO_R05",
-    BCM_SW: "BCM_DEMO_R19"
-  };
+function v54HexToPrintableAscii(hex) {
+  const bytes = typeof hexToBytes === "function" ? hexToBytes(hex) : [];
+  let out = "";
+  for (const b of bytes) {
+    if (b >= 32 && b <= 126) out += String.fromCharCode(b);
+  }
+  return out.trim().slice(0, 48);
+}
+
+// #12 ECU Firmware Diff Tracker (non-PII F187/F188 only — NEVER F190 VIN or F18C Serial)
+async function v54CaptureFirmwareSnapshot(ids) {
+  let rec = ids || null;
+  if (!rec) {
+    if (transport && typeof isLiveConn === "function" && isLiveConn()) {
+      if (state.busy || state.mon?.running) {
+        return { rec: null, diffs: [], error: "Stop active scan/monitor before reading ECU software IDs." };
+      }
+      rec = { ts: new Date().toISOString() };
+      const cfg = TIMINGS[$("speedSel")?.value || "balanced"] || TIMINGS.balanced;
+      state.busy = true; updateUiLocks();
+      try {
+        for (const ecu of ["BMS", "VECU", "DCDC", "BCM"]) {
+          const awake = await selectAndPingEcu(ecu, true);
+          if (!awake) continue;
+          const p = await readDidSmart(ecu, "F188", cfg, true);
+          if (p.ok && p.hex) {
+            const txt = v54HexToPrintableAscii(p.hex);
+            rec[`${ecu}_SW`] = txt || p.hex.slice(0, 24);
+          } else {
+            const p2 = await readDidSmart(ecu, "F187", cfg, true);
+            if (p2.ok && p2.hex) {
+              const txt2 = v54HexToPrintableAscii(p2.hex);
+              rec[`${ecu}_HW`] = txt2 || p2.hex.slice(0, 24);
+            }
+          }
+        }
+      } finally {
+        try { await restoreActiveSession(); } catch (_) {}
+        state.busy = false; updateUiLocks();
+      }
+      if (Object.keys(rec).length <= 1) {
+        return { rec, diffs: [], error: "No ECUs returned non-PII F188/F187 software IDs." };
+      }
+    } else {
+      rec = {
+        ts: new Date().toISOString(),
+        source: "demo",
+        BMS_SW: "BMS_DEMO_R14",
+        VECU_SW: "VECU_DEMO_R22",
+        DCDC_SW: "DCDC_DEMO_R05",
+        BCM_SW: "BCM_DEMO_R19"
+      };
+    }
+  }
   const prev = v54State.fwSnapshots[v54State.fwSnapshots.length - 1];
   const diffs = [];
   if (prev) {
     for (const [k, v] of Object.entries(rec)) {
-      if (k === "ts") continue;
+      if (k === "ts" || k === "source") continue;
       if (prev[k] && prev[k] !== v) diffs.push(`${k}: ${prev[k]} → ${v}`);
     }
   }
   v54State.fwSnapshots.push(rec);
   if (v54State.fwSnapshots.length > 20) v54State.fwSnapshots.shift();
   try { localStorage.setItem(LS_V54_FW_LOG, JSON.stringify(v54State.fwSnapshots)); } catch (_) {}
-  return { rec, diffs };
+  return { rec, diffs, error: null };
 }
 
-// #14 12V Parasitic Drain & Load Verdict
+// #14 12V Parasitic Drain & Load Verdict (readyV is optional — only evaluated when explicitly measured in READY mode)
 function computeAux12vVerdict(restingV, loadV, readyV) {
-  const r = Number(restingV), l = Number(loadV), d = Number(readyV);
+  const hasR = restingV !== "" && restingV != null;
+  const hasL = loadV !== "" && loadV != null;
+  const hasD = readyV !== "" && readyV != null;
+  const r = hasR ? Number(restingV) : NaN;
+  const l = hasL ? Number(loadV) : NaN;
+  const d = hasD ? Number(readyV) : NaN;
   if (!Number.isFinite(r) || r <= 0) return { tier: "incomplete", text: "Enter resting 12V voltage first." };
   if (Number.isFinite(d) && d > 0 && d < 13.4) return { tier: "bad", text: `DC-DC Weak (${d.toFixed(2)} V in READY, expected 13.8–14.5 V).` };
-  if (r < 12.2 || (Number.isFinite(l) && l > 0 && l < 11.4)) return { tier: "bad", text: `WEAK 12V (${r.toFixed(2)} V rest${l ? ` / ${l.toFixed(2)} V load` : ""}) — replace before phantom HV alerts!` };
+  if (r < 12.2 || (Number.isFinite(l) && l > 0 && l < 11.4)) return { tier: "bad", text: `WEAK 12V (${r.toFixed(2)} V rest${Number.isFinite(l) && l > 0 ? ` / ${l.toFixed(2)} V load` : ""}) — replace before phantom HV alerts!` };
   if (r < 12.5 || (Number.isFinite(l) && l > 0 && l < 11.9)) return { tier: "warn", text: `MONITOR (${r.toFixed(2)} V rest) — leave car in READY mode 40 min & check 10 mm negative bolt.` };
-  return { tier: "ok", text: `GOOD (${r.toFixed(2)} V rest${d ? ` · DC-DC ${d.toFixed(2)} V` : ""}).` };
+  return { tier: "ok", text: `GOOD (${r.toFixed(2)} V rest${Number.isFinite(d) && d > 0 ? ` · DC-DC ${d.toFixed(2)} V` : ""}).` };
 }
 
 // #15 One-Tap Service Visit PDF Pack (print-optimized HTML window)
 function exportServiceVisitPdfPack() {
   const m = getActiveModel();
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(state.currentSnap) : (state.currentSnap || {});
+  const vm = typeof buildValMapFromSnap === "function" ? buildValMapFromSnap(state.currentSnap) : new Map();
+  const insulK = state.currentSnap?.insulationKOhm ?? (typeof gVal === "function" ? gVal(vm, "[BMS 3413]") : null) ?? null;
   const fair = computeFairHealthScore({
-    soh: state.currentSnap?.sohPct ?? null,
-    insulK: state.currentSnap?.insulationKOhm ?? null,
-    auxV: state.atrv ?? null,
+    soh: t.sohPct ?? null,
+    insulK,
+    auxV: t.auxV ?? state.atrv ?? null,
     activeDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length,
-    dv: state.currentSnap?.cellSpreadMv ?? null
+    dv: t.cellSpreadMv ?? null
   });
   const ins = analyzeInsulationTrend();
   const dtcLines = (state.scannedDtcs || []).filter(d => !d.isEmpty)
@@ -291,7 +412,7 @@ function exportServiceVisitPdfPack() {
   ].join("\n");
   if (isAndroidBridge() && typeof window.AndroidBridge.printHtml === "function") {
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;}pre{white-space:pre-wrap;background:#f8fafc;border:1px solid #cbd5e1;padding:14px;border-radius:10px;font-size:12px;}</style></head><body><h2>Service Visit Diagnostic Pack (Non-OEM)</h2><pre>${esc(txt)}</pre></body></html>`;
-    window.AndroidBridge.printHtml("EV Service Visit Pack (Non-OEM)", html);
+    window.AndroidBridge.printHtml("EV_Service_Visit_Pack", html);
   } else {
     copyText(txt, "Service Visit Pack copied (print/PDF ready)");
   }
@@ -299,13 +420,17 @@ function exportServiceVisitPdfPack() {
 
 // SVG Charging Curve Renderer (#10)
 function buildChargingCurveSvg(pts) {
-  const data = (pts && pts.length >= 2) ? pts : [
+  const valid = (Array.isArray(pts) ? pts : [])
+    .filter(p => p && Number.isFinite(Number(p.soc)) && Number.isFinite(Number(p.kw)))
+    .map(p => ({ soc: Math.max(0, Math.min(100, Number(p.soc))), kw: Math.max(0, Number(p.kw)), limitKw: Math.max(0, Number(p.limitKw ?? p.kw)) }))
+    .sort((a, b) => a.soc - b.soc);
+  const isDemo = valid.length < 2;
+  const data = isDemo ? [
     { soc: 20, kw: 46, limitKw: 50 },
     { soc: 50, kw: 44, limitKw: 47 },
     { soc: 80, kw: 30, limitKw: 33 },
     { soc: 95, kw: 11, limitKw: 14 }
-  ];
-  const isDemo = !(pts && pts.length >= 2);
+  ] : valid;
   const maxKw = Math.max(10, ...data.map(p => Math.max(p.kw, p.limitKw || 0))) * 1.1;
   const sx = s => 36 + (s / 100) * 388;
   const sy = k => 126 - (k / maxKw) * 104;

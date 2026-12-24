@@ -61,6 +61,7 @@ public final class MainActivity extends Activity {
 
     private FrameLayout root;
     private WebView webView;
+    private WebView printWebView;
     private ObdBridge obdBridge;
     private ValueCallback<Uri[]> filePathCallback;
     private OnBackInvokedCallback backCallback;
@@ -201,6 +202,10 @@ public final class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                if (isFinishing() || isDestroyed()) {
+                    result.cancel();
+                    return true;
+                }
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle("Punch.ev Care Pro")
                         .setMessage(message)
@@ -212,6 +217,10 @@ public final class MainActivity extends Activity {
 
             @Override
             public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                if (isFinishing() || isDestroyed()) {
+                    result.cancel();
+                    return true;
+                }
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle("Confirm")
                         .setMessage(message)
@@ -224,6 +233,10 @@ public final class MainActivity extends Activity {
 
             @Override
             public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
+                if (isFinishing() || isDestroyed()) {
+                    result.cancel();
+                    return true;
+                }
                 EditText input = new EditText(MainActivity.this);
                 input.setText(defaultValue == null ? "" : defaultValue);
                 input.setSelection(input.getText().length());
@@ -289,11 +302,11 @@ public final class MainActivity extends Activity {
 
     private void handleBackAction() {
         if (webView == null) {
-            finish();
+            if (!isFinishing() && !isDestroyed()) finish();
             return;
         }
         webView.evaluateJavascript("window.__onNativeBack ? window.__onNativeBack() : false", value -> {
-            if (!"true".equals(value)) {
+            if (!"true".equals(value) && !isFinishing() && !isDestroyed()) {
                 finish();
             }
         });
@@ -323,6 +336,10 @@ public final class MainActivity extends Activity {
             tts = null;
             ttsReady = false;
         }
+        if (printWebView != null) {
+            try { printWebView.destroy(); } catch (Throwable ignored) {}
+            printWebView = null;
+        }
         if (webView != null) {
             if (root != null) root.removeView(webView);
             webView.destroy();
@@ -338,7 +355,7 @@ public final class MainActivity extends Activity {
         public boolean saveFile(String filename, String mime, String content) {
             try {
                 String safeName = sanitizeFilename(filename);
-                String safeMime = (mime == null || mime.trim().isEmpty()) ? "application/octet-stream" : mime;
+                String safeMime = (mime == null || mime.trim().isEmpty()) ? "application/octet-stream" : mime.trim();
                 byte[] bytes = (content == null ? "" : content).getBytes(StandardCharsets.UTF_8);
 
                 if (Build.VERSION.SDK_INT >= 29) {
@@ -351,14 +368,23 @@ public final class MainActivity extends Activity {
                     Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                     if (uri == null) return false;
                     try (OutputStream out = resolver.openOutputStream(uri)) {
-                        if (out == null) return false;
+                        if (out == null) {
+                            try { resolver.delete(uri, null, null); } catch (Throwable ignored) {}
+                            return false;
+                        }
                         out.write(bytes);
+                    } catch (Throwable writeErr) {
+                        try { resolver.delete(uri, null, null); } catch (Throwable ignored) {}
+                        return false;
                     }
                     values.clear();
                     values.put(MediaStore.Downloads.IS_PENDING, 0);
                     resolver.update(uri, values, null, null);
                     return true;
                 } else {
+                    if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                        return false;
+                    }
                     File dir = new File(
                             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
                             "PunchEV"
@@ -391,12 +417,53 @@ public final class MainActivity extends Activity {
         public void printPage(String jobName) {
             runOnUiThread(() -> {
                 try {
-                    if (webView == null) return;
+                    if (webView == null || isFinishing() || isDestroyed()) return;
                     PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                     if (pm == null) return;
-                    String title = (jobName == null || jobName.trim().isEmpty()) ? "PunchEV_Health_Report" : jobName;
+                    String title = sanitizeFilename(jobName == null || jobName.trim().isEmpty() ? "PunchEV_Health_Report" : jobName.trim());
                     PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(title);
                     pm.print(title, adapter, new PrintAttributes.Builder().build());
+                } catch (Throwable ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void printHtml(String jobName, String htmlContent) {
+            if (htmlContent == null || htmlContent.trim().isEmpty()) return;
+            final String title = sanitizeFilename(jobName == null || jobName.trim().isEmpty() ? "PunchEV_Service_Pack" : jobName.trim());
+            final String html = htmlContent;
+            runOnUiThread(() -> {
+                try {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (printWebView != null) {
+                        try { printWebView.destroy(); } catch (Throwable ignored) {}
+                        printWebView = null;
+                    }
+                    WebView pv = new WebView(MainActivity.this);
+                    WebSettings pws = pv.getSettings();
+                    pws.setJavaScriptEnabled(false);
+                    pws.setAllowFileAccess(false);
+                    pws.setAllowContentAccess(false);
+                    pv.setWebViewClient(new WebViewClient() {
+                        @Override
+                        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                            return true;
+                        }
+
+                        @Override
+                        public void onPageFinished(WebView view, String url) {
+                            try {
+                                if (isFinishing() || isDestroyed()) return;
+                                PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                                if (pm != null) {
+                                    PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(title);
+                                    pm.print(title, adapter, new PrintAttributes.Builder().build());
+                                }
+                            } catch (Throwable ignored) {}
+                        }
+                    });
+                    printWebView = pv;
+                    pv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
                 } catch (Throwable ignored) {}
             });
         }
@@ -428,16 +495,18 @@ public final class MainActivity extends Activity {
             final String msg = text.trim();
             runOnUiThread(() -> {
                 try {
+                    if (isFinishing() || isDestroyed()) return;
                     if (tts == null) {
                         pendingSpeakText = msg;
                         tts = new TextToSpeech(MainActivity.this, status -> {
-                            if (status == TextToSpeech.SUCCESS && tts != null) {
-                                try { tts.setLanguage(Locale.getDefault()); } catch (Throwable ignored) {}
+                            TextToSpeech engine = tts;
+                            if (status == TextToSpeech.SUCCESS && engine != null && !isFinishing() && !isDestroyed()) {
+                                try { engine.setLanguage(Locale.getDefault()); } catch (Throwable ignored) {}
                                 ttsReady = true;
                                 String queued = pendingSpeakText;
                                 pendingSpeakText = null;
                                 if (queued != null && !queued.isEmpty()) {
-                                    tts.speak(queued, TextToSpeech.QUEUE_FLUSH, null, "v54");
+                                    try { engine.speak(queued, TextToSpeech.QUEUE_FLUSH, null, "v54"); } catch (Throwable ignored) {}
                                 }
                             }
                         });
@@ -451,7 +520,18 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void setKeepAliveService(boolean enable) {
+        public boolean setKeepAliveService(boolean enable) {
+            if (enable && Build.VERSION.SDK_INT >= 34 && !ObdKeepAliveService.hasConnectedDevicePermission(MainActivity.this)) {
+                runOnUiThread(() -> {
+                    try {
+                        requestPermissions(new String[]{
+                                Manifest.permission.BLUETOOTH_CONNECT,
+                                Manifest.permission.BLUETOOTH_SCAN
+                        }, ObdBridge.REQ_BT_PERMS);
+                    } catch (Throwable ignored) {}
+                });
+                return false;
+            }
             runOnUiThread(() -> {
                 try {
                     if (enable && Build.VERSION.SDK_INT >= 33
@@ -472,6 +552,7 @@ public final class MainActivity extends Activity {
                     }
                 } catch (Throwable ignored) {}
             });
+            return true;
         }
 
         @JavascriptInterface
@@ -538,7 +619,9 @@ public final class MainActivity extends Activity {
                 if (url == null) return false;
                 String u = url.trim();
                 boolean ok = u.startsWith("mailto:")
+                        || u.equals("https://github.com/tharappeljosejames/punchev-care-pro")
                         || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro/")
+                        || u.equals("https://github.com/tharappeljosejames/punchev-care-pro-ai")
                         || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro-ai/");
                 if (!ok) return false;
                 Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
@@ -555,7 +638,8 @@ public final class MainActivity extends Activity {
         private String sanitizeFilename(String raw) {
             String base = raw == null ? "PunchEV_Export.txt" : raw.replace("\\", "_").replace("/", "_");
             base = base.replace("..", "_").replaceAll("[^A-Za-z0-9._-]", "_");
-            if (base.isEmpty() || base.equals(".")) base = "PunchEV_Export.txt";
+            while (base.startsWith(".")) base = base.substring(1);
+            if (base.isEmpty()) base = "PunchEV_Export.txt";
             return base.length() > 120 ? base.substring(0, 120) : base;
         }
     }

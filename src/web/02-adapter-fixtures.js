@@ -54,6 +54,11 @@ function parseCustomPidCsv(csvText) {
       rejected.push({ line: i + 1, name, cmd, reason: "Only read-only 0x22XXXX DIDs accepted" });
       continue;
     }
+    const did = cmd.slice(2);
+    if (typeof CAL_PRIVACY_EXCLUDE_DIDS !== "undefined" && CAL_PRIVACY_EXCLUDE_DIDS.has(did)) {
+      rejected.push({ line: i + 1, name, cmd, reason: `Secret/privacy DID ${did} blocked` });
+      continue;
+    }
     const eqClean = String(eqRaw || "A").trim();
     try {
       const testVal = evalEquationSafe(eqClean, [10, 20, 30, 40]);
@@ -63,14 +68,16 @@ function parseCustomPidCsv(csvText) {
       continue;
     }
     const ecuKey = Object.keys(ECUS).find(k => String(ECUS[k].tx || "").toUpperCase() === String(header || "").toUpperCase()) || "BMS";
+    const parsedMin = minS !== undefined && minS !== "" && Number.isFinite(Number(minS)) ? Number(minS) : 0;
+    const parsedMax = maxS !== undefined && maxS !== "" && Number.isFinite(Number(maxS)) ? Number(maxS) : 100;
     imported.push({
       ecu: ecuKey,
-      did: cmd.slice(2),
+      did,
       name: name || shortName || `DID ${cmd}`,
       eq: eqClean,
       unit: unit || "",
-      min: Number(minS) || 0,
-      max: Number(maxS) || 100,
+      min: parsedMin,
+      max: parsedMax,
       source: "csv_import"
     });
   }

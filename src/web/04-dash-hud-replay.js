@@ -66,8 +66,9 @@ function v54PostNativeAlert(tag, title, body, active) {
   }
   if (v54DashState.alertFired[tag]) return false;
   v54DashState.alertFired[tag] = true;
+  const live = typeof isLiveConn === "function" && isLiveConn();
   try {
-    if (isAndroidBridge() && typeof window.AndroidBridge.notifyChargeAlert === "function") {
+    if (live && isAndroidBridge() && typeof window.AndroidBridge.notifyChargeAlert === "function") {
       window.AndroidBridge.notifyChargeAlert(title, body);
     } else if (typeof showToast === "function") {
       showToast(`${title}: ${body}`, 3500);
@@ -77,24 +78,26 @@ function v54PostNativeAlert(tag, title, body, active) {
 }
 
 function v54PushLiveNotif(snap, force = false) {
-  if (!snap) return;
+  if (!snap || snap._isReplay || (typeof isLiveConn === "function" && !isLiveConn())) return;
   const now = Date.now();
   if (!force && now - v54DashState.lastNotifAt < 5000) return;
   v54DashState.lastNotifAt = now;
   try {
     if (isAndroidBridge() && typeof window.AndroidBridge.updateLiveNotification === "function") {
+      const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
       const parts = [];
-      if (snap.socPct != null) parts.push(`SoC ${Math.round(snap.socPct)}%`);
-      if (snap.powerKw != null) parts.push(`${snap.powerKw > 0 ? "+" : ""}${snap.powerKw.toFixed(1)} kW`);
-      if (state.atrv != null) parts.push(`12V ${state.atrv.toFixed(2)}V`);
-      if (snap.maxTempC != null) parts.push(`${Math.round(snap.maxTempC)}°C`);
+      if (t.socPct != null) parts.push(`SoC ${Math.round(t.socPct)}%`);
+      if (t.powerKw != null) parts.push(`${t.powerKw > 0 ? "+" : ""}${t.powerKw.toFixed(1)} kW`);
+      if (t.auxV != null) parts.push(`12V ${t.auxV.toFixed(2)}V`);
+      if (t.maxTempC != null) parts.push(`${Math.round(t.maxTempC)}°C`);
       if (parts.length) window.AndroidBridge.updateLiveNotification(parts.join(" · "));
     }
   } catch (_) {}
 }
 
 function v54TestChargeAlert() {
-  const soc = state.currentSnap?.socPct != null ? Math.round(state.currentSnap.socPct) : v54DashState.socTarget;
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(state.currentSnap) : (state.currentSnap || {});
+  const soc = t.socPct != null ? Math.round(t.socPct) : v54DashState.socTarget;
   const title = `Target SoC Reached (${soc}%)`;
   const body = `Test alert — Punch.ev Care Pro will notify you when charging hits ${v54DashState.socTarget}%.`;
   try {
@@ -107,27 +110,33 @@ function v54TestChargeAlert() {
 }
 
 function v54CheckVoiceAlarms(snap) {
-  if (!snap) return;
+  if (!snap || snap._isReplay) return;
   v54PushLiveNotif(snap);
-  const auxLow = state.atrv != null && state.atrv < (state.auxWarnV || 12.4);
-  const tempHi = snap.maxTempC != null && snap.maxTempC > 45;
-  const socLow = snap.socPct != null && snap.socPct <= 15 && !(snap.powerKw != null && snap.powerKw < -0.5);
-  const charging = snap.powerKw != null && snap.powerKw < -0.5 && (snap.speedKmh == null || snap.speedKmh < 2);
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
+  const live = typeof isLiveConn === "function" && isLiveConn();
+  const auxV = t.auxV ?? state.atrv;
+  const auxLow = auxV != null && auxV < (state.auxWarnV || 12.4);
+  const tempHi = t.maxTempC != null && t.maxTempC > 45;
+  const socLow = t.socPct != null && t.socPct <= 15 && !(t.powerKw != null && t.powerKw < -0.5);
+  const charging = t.powerKw != null && t.powerKw < -0.5 && (t.speedKmh == null || t.speedKmh < 2);
   const tgt = Number(v54DashState.socTarget) || 80;
-  const socHit = snap.socPct != null && charging && snap.socPct >= tgt;
-  const socReset = !charging || (snap.socPct != null && snap.socPct < tgt - 2);
+  const socHit = t.socPct != null && charging && t.socPct >= tgt;
+  const socReset = !charging || (t.socPct != null && t.socPct < tgt - 2);
 
-  if (auxLow) v54SpeakOnce("aux_low", v54T("auxLowWarn"), 90000);
-  v54PostNativeAlert("aux_low", "Low 12V Aux Battery", `12V battery reads ${state.atrv != null ? state.atrv.toFixed(2) : "--"} V. Check READY/DC-DC.`, auxLow);
+  if (auxLow && live) v54SpeakOnce("aux_low", v54T("auxLowWarn"), 90000);
+  if (live) {
+    v54PostNativeAlert("aux_low", "Low 12V Aux Battery", `12V battery reads ${auxV != null ? auxV.toFixed(2) : "--"} V. Check READY/DC-DC.`, auxLow);
+  }
 
-  if (tempHi) v54SpeakOnce("temp_hi", v54T("tempHighWarn"), 90000);
-  v54PostNativeAlert("temp_hi", "High Pack Temperature", `Max cell temp reached ${snap.maxTempC != null ? snap.maxTempC.toFixed(1) : "--"} °C.`, tempHi);
+  if (tempHi && live) v54SpeakOnce("temp_hi", v54T("tempHighWarn"), 90000);
+  if (live) {
+    v54PostNativeAlert("temp_hi", "High Pack Temperature", `Max cell temp reached ${t.maxTempC != null ? t.maxTempC.toFixed(1) : "--"} °C.`, tempHi);
+    v54PostNativeAlert("soc_low", "Low HV Battery", `SoC is ${t.socPct != null ? Math.round(t.socPct) : "--"}%. Plan a charge stop.`, socLow);
+  }
 
-  v54PostNativeAlert("soc_low", "Low HV Battery", `SoC is ${snap.socPct != null ? Math.round(snap.socPct) : "--"}%. Plan a charge stop.`, socLow);
-
-  if (socHit) {
-    v54SpeakOnce("soc_tgt", `${v54T("socTargetWarn")} ${Math.round(snap.socPct)} percent.`, 180000);
-    v54PostNativeAlert("soc_tgt", `Charge Target Reached (${Math.round(snap.socPct)}%)`, `Reached your ${tgt}% target while charging. Stop charging to preserve LFP/NMC longevity.`, true);
+  if (socHit && live) {
+    v54SpeakOnce("soc_tgt", `${v54T("socTargetWarn")} ${Math.round(t.socPct)} percent.`, 180000);
+    v54PostNativeAlert("soc_tgt", `Charge Target Reached (${Math.round(t.socPct)}%)`, `Reached your ${tgt}% target while charging. Stop charging to preserve LFP/NMC longevity.`, true);
   } else if (socReset) {
     v54DashState.alertFired["soc_tgt"] = false;
   }
@@ -135,24 +144,30 @@ function v54CheckVoiceAlarms(snap) {
 
 function v54EstimateRealisticRange(socPct) {
   const m = getActiveModel();
-  const baseWhKm = m.effWhKm || 115;
+  const baseWhKm = m.defaultWhKm || m.effWhKm || 122;
   const cf = CLIMATE_FACTORS[v54DashState.climateMode] || CLIMATE_FACTORS.city_ac;
-  const effWhKm = Math.round(baseWhKm * cf.mult);
-  const availWh = (m.capKwh || 35) * 1000 * ((socPct ?? 78) / 100) * 0.92;
+  const effWhKm = Math.max(60, Math.round(baseWhKm * cf.mult));
+  if (socPct == null || !Number.isFinite(Number(socPct))) {
+    return { km: null, effWhKm, modeName: cf.name };
+  }
+  const availWh = (m.capKwh || 35) * 1000 * (Math.max(0, Math.min(100, Number(socPct))) / 100) * 0.92;
   return { km: Math.round(availWh / effWhKm), effWhKm, modeName: cf.name };
 }
 
 function v54ResolvePinValue(pin) {
-  const snap = state.currentSnap || {};
-  if (pin.key === "SOC") return { val: snap.socPct != null ? `${Math.round(snap.socPct)}%` : "--%", sub: "Battery" };
-  if (pin.key === "PACK_V") return { val: snap.packV != null ? `${snap.packV.toFixed(1)} V` : "-- V", sub: "HV Pack" };
-  if (pin.key === "AUX_V") return { val: state.atrv != null ? `${state.atrv.toFixed(2)} V` : "-- V", sub: "12V Aux" };
-  if (pin.key === "CELL_DV") return { val: snap.cellSpreadMv != null ? `${Math.round(snap.cellSpreadMv)} mV` : "-- mV", sub: "Balance ΔV" };
-  if (pin.key === "KW") return { val: snap.powerKw != null ? `${snap.powerKw > 0 ? "+" : ""}${snap.powerKw.toFixed(1)} kW` : "-- kW", sub: "Power/Regen" };
-  if (pin.key === "TEMP") return { val: snap.maxTempC != null ? `${snap.maxTempC.toFixed(1)} °C` : "-- °C", sub: "Max Temp" };
-  if (pin.key === "SPEED") return { val: snap.speedKmh != null ? `${Math.round(snap.speedKmh)} km/h` : "0 km/h", sub: "Speed" };
-  if (pin.key === "SOH") return { val: snap.sohPct != null ? `${snap.sohPct.toFixed(1)}%` : "--%", sub: "Health" };
-  if (pin.key === "RANGE") return { val: `~${v54EstimateRealisticRange(snap.socPct).km} km`, sub: "Est. Range" };
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(state.currentSnap) : (state.currentSnap || {});
+  if (pin.key === "SOC") return { val: t.socPct != null ? `${Math.round(t.socPct)}%` : "--%", sub: "Battery" };
+  if (pin.key === "PACK_V") return { val: t.packV != null ? `${t.packV.toFixed(1)} V` : "-- V", sub: "HV Pack" };
+  if (pin.key === "AUX_V") return { val: t.auxV != null ? `${t.auxV.toFixed(2)} V` : "-- V", sub: "12V Aux" };
+  if (pin.key === "CELL_DV") return { val: t.cellSpreadMv != null ? `${Math.round(t.cellSpreadMv)} mV` : "-- mV", sub: "Balance ΔV" };
+  if (pin.key === "KW") return { val: t.powerKw != null ? `${t.powerKw > 0 ? "+" : ""}${t.powerKw.toFixed(1)} kW` : "-- kW", sub: "Power/Regen" };
+  if (pin.key === "TEMP") return { val: t.maxTempC != null ? `${t.maxTempC.toFixed(1)} °C` : "-- °C", sub: "Max Temp" };
+  if (pin.key === "SPEED") return { val: t.speedKmh != null ? `${Math.round(t.speedKmh)} km/h` : "0 km/h", sub: "Speed" };
+  if (pin.key === "SOH") return { val: t.sohPct != null ? `${t.sohPct.toFixed(1)}%` : "--%", sub: "Health" };
+  if (pin.key === "RANGE") {
+    const est = v54EstimateRealisticRange(t.socPct);
+    return { val: est.km != null ? `~${est.km} km` : "-- km", sub: "Est. Range" };
+  }
   // Direct sensor lookup by ECU:DID
   const s = typeof FIRST_SENSOR_BY_KEY !== "undefined" ? FIRST_SENSOR_BY_KEY.get(pin.key) : null;
   if (s && state.currentDecoded && state.currentDecoded[s[0]]?.status === "OK") {
@@ -164,7 +179,7 @@ function v54ResolvePinValue(pin) {
 
 function v54UpdatePerfTimer(speedKmh, powerKw) {
   const p = v54DashState.perf;
-  if (powerKw != null && powerKw < p.regenPeak) p.regenPeak = powerKw;
+  if (powerKw != null && Number.isFinite(powerKw) && powerKw < p.regenPeak) p.regenPeak = powerKw;
   if (p.state !== "armed" && p.state !== "running") return;
   const spd = Number(speedKmh) || 0;
   if (p.state === "armed" && spd >= 2) { p.state = "running"; p.t0 = performance.now(); }
@@ -193,8 +208,8 @@ function v54StartDemoReplay() {
     const f = frames[v54DashState.replayIdx % frames.length];
     v54DashState.replayIdx++;
     state.atrv = f.auxV;
-    state.currentSnap = Object.assign({}, state.currentSnap || {}, f);
-    v54RecordRollingSample(state.currentSnap);
+    state.currentSnap = Object.assign({}, state.currentSnap || {}, f, { _isReplay: true });
+    v54RecordRollingSample(state.currentSnap, false);
     if (typeof renderAaCockpit === "function") renderAaCockpit();
     if (typeof renderV54All === "function") renderV54All();
     const stEl = $("v54ReplayStatus");

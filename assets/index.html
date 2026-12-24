@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <title>Punch.ev Care Pro v5.4.0 — Independent EV Diagnostics (Offline)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M36 10L16 36h14l-2 18 20-26H34z%27 fill=%27%23fff%27/%3E%3C/svg%3E" />
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.2.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Punch.ev%20Care%20Pro%20v5.4.0%22%2C%22short_name%22%3A%22PunchCare%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070b14%22%2C%22theme_color%22%3A%22%23070b14%22%7D" />
 <style>
 :root{
   color-scheme:dark;
@@ -2412,7 +2412,7 @@ tr.tappable-row:hover{background:var(--info-bg);}
         <svg width="78" height="78" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(148,163,184,.2)" stroke-width="9"/>
           <circle id="aaSocArc" cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/>
-          <text id="aaSocNum" x="50" y="55" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="800">--%</text>
+          <text id="aaSocNum" x="50" y="55" text-anchor="middle" fill="currentColor" font-size="22" font-weight="800">--%</text>
         </svg>
         <div>
           <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px;">Estimated Range</div>
@@ -2937,6 +2937,35 @@ function playAlertBeep(high = false) {
 
 const $ = (id) => (typeof document !== "undefined" ? document.getElementById(id) : null);
 const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+async function copyTextSafe(text) {
+  const s = String(text ?? "");
+  if (isAndroidBridge() && typeof window.AndroidBridge.copyText === "function") {
+    try { window.AndroidBridge.copyText(s); return true; } catch (_) {}
+  }
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(s);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    if (ta.style) { ta.style.position = "fixed"; ta.style.opacity = "0"; }
+    document.body.appendChild(ta);
+    ta.select?.();
+    const ok = typeof document.execCommand === "function" ? document.execCommand("copy") : false;
+    ta.remove?.();
+    if (ok) return true;
+  } catch (_) {}
+  return false;
+}
+function copyText(text, toastMsg = "Copied to clipboard") {
+  copyTextSafe(text).then(ok => {
+    if (ok) { if (typeof showToast === "function") showToast(toastMsg, 2200); }
+    else { try { alert(String(text ?? "")); } catch (_) {} }
+  });
+}
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const nowTs = () => { const d = new Date(); return d.toTimeString().slice(0,8) + "." + String(d.getMilliseconds()).padStart(3,"0"); };
 
@@ -3340,7 +3369,8 @@ const _eqShortSigned = (a, b) => { const v = ((a & 255) << 8) | (b & 255); retur
 
 function evalEquation(expr, bytes, calcMap) {
   let e = String(expr || "");
-  if (calcMap && e.includes("{")) {
+  const hasRef = !!(calcMap && e.includes("{"));
+  if (hasRef) {
     e = e.replace(/\{([^}]+)\}/g, (_, ref) => {
       const v = calcMap.get(ref);
       if (v === undefined || v === null || Number.isNaN(v)) throw new Error("MISSING_REF");
@@ -3351,10 +3381,13 @@ function evalEquation(expr, bytes, calcMap) {
   const need = /\bD\b/.test(e) ? 4 : /\bC\b/.test(e) ? 3 : /\bB\b/.test(e) ? 2 : /\bA\b/.test(e) ? 1 : 0;
   if (bytes.length < need) throw new Error("SHORT_DATA");
   const A = bytes[0] ?? 0, B = bytes[1] ?? 0, C = bytes[2] ?? 0, D = bytes[3] ?? 0;
-  let fn = _eqCache.get(e);
+  let fn = hasRef ? null : _eqCache.get(e);
   if (!fn) {
     fn = new Function("A","B","C","D","GetBit","And","ShortSigned", `"use strict"; return (${e});`);
-    _eqCache.set(e, fn);
+    if (!hasRef) {
+      if (_eqCache.size >= 512) _eqCache.clear();
+      _eqCache.set(e, fn);
+    }
   }
   const out = Number(fn(A, B, C, D, _eqGetBit, _eqAnd, _eqShortSigned));
   if (!Number.isFinite(out)) throw new Error("NAN");
@@ -3647,6 +3680,7 @@ class BleObdTransport {
 
   _onNotify(ev) {
     const chunk = new TextDecoder().decode(ev.target.value).replace(/\0/g, "");
+    if (this.buf.length + chunk.length > 65536) this.buf = this.buf.slice(-16384);
     this.buf += chunk;
     const pIdx = this.buf.indexOf(">");
     if (pIdx !== -1 && this.waiter) {
@@ -3791,7 +3825,9 @@ class SerialObdTransport {
         const { value, done } = await this.reader.read();
         if (done) break;
         if (value) {
-          this.buf += this.decoder.decode(value, { stream: true }).replace(/\0/g, "");
+          const chunk = this.decoder.decode(value, { stream: true }).replace(/\0/g, "");
+          if (this.buf.length + chunk.length > 65536) this.buf = this.buf.slice(-16384);
+          this.buf += chunk;
           const pIdx = this.buf.indexOf(">");
           if (pIdx !== -1 && this.waiter) {
             const resp = this.buf.slice(0, pIdx).trim();
@@ -4015,6 +4051,7 @@ class AndroidObdTransport {
         });
       }
       if (paceMs > 0) await sleep(paceMs);
+      state.lastCmdTime = Date.now();
       return res.resp;
     };
     const next = this.queue.then(task, task);
@@ -5384,7 +5421,7 @@ window.dlJson = function(snap = state.currentSnap) {
   if (!snap) return;
   const ts = String(snap.isoTime || new Date().toISOString()).replace(/[:.]/g, "-").slice(0, 19);
   const m = getActiveModel();
-  const enriched = { ...snap, appVersion: "5.3.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
+  const enriched = { ...snap, appVersion: "5.4.0", model: { id: m.id, name: m.name, capKwh: m.capKwh, platform: m.platform, nickname: state.vehicleNick || "" }, readings: (snap.values || []).filter(v => sensorMapEntry(v?.id)).map(v => { const s = SENSORS[v.id]; return { plainName: s[2], value: v.val, display: formatHumanValue(s, v.val).text, unit: s[9], ecu: s[4], did: s[5], hex: v.hex, description: s[12] }; }) };
   downloadBlob(JSON.stringify(enriched, null, 2), `PunchEV_Health_${snap.mode}_${ts}.json`, "application/json");
 };
 
@@ -7693,7 +7730,8 @@ function parseUds19(rawText, expectSub = "02") {
       }
       if (!okSeq) return { ok: false, status: "PARSE_ERR", nrc: null, hex: "", raw: cleanText };
       let payload = frames.map(f => f.data).join("");
-      if (expectedLen != null && expectedLen > 0 && payload.length >= expectedLen * 2) {
+      if (expectedLen != null && expectedLen > 0) {
+        if (payload.length < expectedLen * 2) return { ok: false, status: "PARSE_ERR", nrc: null, hex: payload, raw: cleanText };
         payload = payload.slice(0, expectedLen * 2);
       }
       if (payload.startsWith(marker)) return { ok: true, status: "OK", nrc: null, hex: payload, raw: cleanText };
@@ -7707,9 +7745,13 @@ function parseUds19(rawText, expectSub = "02") {
   for (const rawLine of lines) {
     let h = rawLine.replace(/[^0-9A-Fa-f]/g, "").toUpperCase();
     if (!h) continue;
-    h = h.replace(/^(?:[0-9A-F]{3})?(?:03)?7F1978(?:[CF]{2,})?/i, "");
+    h = h.replace(/^(?:[0-9A-F]{3})?(?:03)?7F1978(?:00|55|AA|CC|FF)*/i, "");
     if (!h || h === "7F1978") continue;
-    if (h.length % 2 === 1 && /^[0-9A-F]{3}(?:[0-7][0-9A-F])?(?:59|7F19)/.test(h)) h = h.slice(3);
+    if (h.length % 2 === 1 && /^[0-9A-F]{3}(?:[0-7][0-9A-F])?(?:59|7F19)/.test(h)) {
+      h = h.slice(3);
+      const sf = h.match(/^0([1-7])((?:59|7F19)[0-9A-F]+)$/);
+      if (sf) h = sf[2].slice(0, parseInt(sf[1], 16) * 2);
+    }
     if (h.startsWith("7F19") && h.length >= 6) {
       const nrc = h.slice(4, 6);
       if (nrc === "78") continue;
@@ -7733,7 +7775,10 @@ function parseUds19(rawText, expectSub = "02") {
       asm += ffMatch[i].slice(5);
     }
     if (seqOk && asm.startsWith(marker)) {
-      if (expLen > 0 && asm.length >= expLen * 2) asm = asm.slice(0, expLen * 2);
+      if (expLen > 0) {
+        if (asm.length < expLen * 2) return { ok: false, status: "PARSE_ERR", nrc: null, hex: asm, raw: cleanText };
+        asm = asm.slice(0, expLen * 2);
+      }
       return { ok: true, status: "OK", nrc: null, hex: asm, raw: cleanText };
     }
   }
@@ -8359,8 +8404,14 @@ async function clearEcuDtcs(ecuKey) {
     }
     await selectAndPingEcu(ecuKey, false);
     const resp = await transport.send("14FFFFFF", 3500, 15);
-    const up = resp.replace(/\s+/g, "").toUpperCase();
-    if (up.includes("54")) {
+    const up = String(resp || "").replace(/\s+/g, "").toUpperCase();
+    const cLines = String(resp || "").replace(/\r/g, "\n").split("\n").map(l => l.replace(/\s+/g, "").toUpperCase()).filter(l => l && l !== ">");
+    const ok54 = !cLines.some(l => /7F14/.test(l)) && cLines.some(l => {
+      let s = l;
+      if (s.length % 2 === 1 && /^7[0-9A-E][0-9A-F]/.test(s)) s = s.slice(3);
+      return /^(?:0[1-7])?54(?:(?:00|55|AA|CC|FF)*)$/.test(s);
+    });
+    if (ok54) {
       state.scannedDtcs = state.scannedDtcs.filter(x => x.ecu !== ecuKey);
       renderDtcs();
       if ($("dtcStatusBanner")) $("dtcStatusBanner").textContent = `${ecuKey} DTCs cleared (54 OK). Re-scan to verify.`;
@@ -8487,7 +8538,7 @@ function buildCalBundle(scenarioId = state.cal.scenario) {
 
   return {
     format: "punchev_calibration_bundle_v1",
-    appVersion: "5.3.0",
+    appVersion: "5.4.0",
     vehicleId: getActiveModel().id,
     vehicleName: getActiveModel().name,
     platform: getActiveModel().platform,
@@ -9571,7 +9622,7 @@ function buildVeh360FeedbackBundle() {
   const stMap = getVeh360StateMap();
   return {
     format: "punchev_visual_feedback_v1",
-    appVersion: "5.3.0",
+    appVersion: "5.4.0",
     vehicleId: getActiveModel().id,
     vehicle: getActiveModel().name + " (RHD India)",
     platform: getActiveModel().platform,
@@ -9660,7 +9711,7 @@ function scrubForAi(raw) {
 
   // Remove JSON objects or lines referencing VIN/serial/secret-key DIDs
   const excl = [...CAL_PRIVACY_EXCLUDE_DIDS];
-  const exclRe = new RegExp(`"did"\s*:\s*"(?:${excl.join("|")})"`, "i");
+  const exclRe = new RegExp(`"did"\\s*:\\s*"(?:${excl.join("|")})"`, "i");
   text = text.split("\n").filter(ln => {
     if (exclRe.test(ln)) { bump("secretDids", 1); return false; }
     return true;
@@ -10325,7 +10376,7 @@ function openCmdPalette() {
 function dlFullAppBackup() {
   const payload = {
     format: "punchev_care_full_backup_v2",
-    appVersion: "5.3.0",
+    appVersion: "5.4.0",
     exportedAt: new Date().toISOString(),
     modelId: state.modelId,
     prefs: (() => { try { return JSON.parse(localStorage.getItem(LS_PREFS) || "{}"); } catch(_) { return {}; } })(),
@@ -10345,7 +10396,7 @@ function eraseAllLocalData() {
     LS_ONBOARD, LS_GARAGE, LS_MAINT, LS_SESSIONS, LS_USER_OVR, LS_DEV_FB, LS_DEV_EMAIL,
     "punchev_v54_last_scan", "punchev_v54_insul_log", "punchev_v54_fw_log", "punchev_v54_chg_log",
     "punchev_v54_aux_log", "punchev_v54_min_hist", "punchev_v54_dash_pins",
-    "punchev_v54_climate_mode", "punchev_v54_voice_alerts", "punchev_v54_soc_target", "punchev_v54_lang"
+    "punchev_v54_climate_mode", "punchev_v54_voice_alerts", "punchev_v54_soc_target", "punchev_v54_lang", "punchev_care_v54_lang"
   ];
   for (const k of keys) { try { localStorage.removeItem(k); } catch(_) {} }
   state.history = [];
@@ -10400,6 +10451,7 @@ function eraseAllLocalData() {
   renderAiCustomReadings();
   renderAiActiveList();
   renderVeh360();
+  if (typeof window.v54ResetMemoryState === "function") window.v54ResetMemoryState();
   updateLearnPills();
   updateUiLocks();
   showToast("All local app data permanently erased.", 2600);
@@ -10593,9 +10645,12 @@ function initV5Features() {
     state.currency = $("prefCurrSel")?.value || "₹";
     state.distUnit = $("prefDistSel")?.value === "mi" ? "mi" : "km";
     state.tempUnit = $("prefTempSel")?.value === "F" ? "F" : "C";
-    state.dcTariff = Math.max(0, Math.min(150, parseFloat($("prefDcTariffIn")?.value) || 18));
-    state.auxWarnV = Math.max(12.35, Math.min(12.8, parseFloat($("prefAuxWarnIn")?.value) || 12.4));
-    state.auxOffsetV = Math.max(-0.5, Math.min(0.8, parseFloat($("prefAuxOffsetIn")?.value) || 0));
+    const rawDc = parseFloat($("prefDcTariffIn")?.value);
+    const rawAw = parseFloat($("prefAuxWarnIn")?.value);
+    const rawAo = parseFloat($("prefAuxOffsetIn")?.value);
+    state.dcTariff = Math.max(0, Math.min(150, Number.isFinite(rawDc) ? rawDc : 18));
+    state.auxWarnV = Math.max(12.35, Math.min(12.8, Number.isFinite(rawAw) ? rawAw : 12.4));
+    state.auxOffsetV = Math.max(-0.5, Math.min(0.8, Number.isFinite(rawAo) ? rawAo : 0));
     savePrefs(); syncPrefsForm(); applyModelBranding(); refreshCurrentRender(); renderMonSession(); renderMaintenance();
     showToast("Preferences saved offline!", 2000);
   });
@@ -10684,6 +10739,7 @@ function initV5Features() {
     renderVeh360();
   });
   const openCockpit = () => { $("aaCockpitModal")?.classList.add("open"); renderAaCockpit(); };
+  window.openCockpit = openCockpit;
   $("btnOpenCockpit")?.addEventListener("click", openCockpit);
   $("btnVeh360Cockpit")?.addEventListener("click", openCockpit);
   $("btnAaClose")?.addEventListener("click", () => $("aaCockpitModal")?.classList.remove("open"));
@@ -11032,7 +11088,7 @@ function saveInspectorEditorChanges() {
   document.querySelectorAll("#inspVmapList .vmap-row").forEach(row => {
     const k = row.querySelector(".vm-k")?.value?.trim();
     const v = row.querySelector(".vm-v")?.value?.trim();
-    if (k !== "" && k !== undefined && v) valueMap[k] = v;
+    if (k !== "" && k !== undefined && v && !["__proto__", "constructor", "prototype"].includes(k)) valueMap[k] = v;
   });
 
   if (!Object.keys(valueMap).length && !eqIn && !unitIn && !actualIn && !noteIn) {
@@ -11058,7 +11114,7 @@ function saveInspectorEditorChanges() {
   if (eqIn && state.insp.lastHex) {
     try { state.insp.lastVal = evalEquation(eqIn, hexToBytes(state.insp.lastHex), getLatestValMap()); } catch(_) {}
   }
-  if (state.currentSnap) { try { renderAll(state.currentSnap); } catch(_) {} }
+  if (state.currentSnap) { try { refreshCurrentRender(); } catch(_) {} }
   renderInspectorView();
   showToast(`Saved "${plainTitle}" — applied & queued for dev feedback`, 2600);
 }
@@ -11071,7 +11127,7 @@ function resetInspectorOverride() {
   if (state.insp.lastHex) {
     try { state.insp.lastVal = evalEquation(getEffectiveEquation(s), hexToBytes(state.insp.lastHex), getLatestValMap()); } catch(_) {}
   }
-  if (state.currentSnap) { try { renderAll(state.currentSnap); } catch(_) {} }
+  if (state.currentSnap) { try { refreshCurrentRender(); } catch(_) {} }
   renderInspectorView();
   showToast(`Reset "${s[2]}" to built-in definition`, 2000);
 }
@@ -11085,7 +11141,7 @@ function buildDevFeedbackPayload() {
     .map(([id, v]) => ({ id, ecu: v.ecu, did: v.did, bit: v.bit, obdState: v.obdState, actual: v.actual, note: v.note, obdHex: v.obdHex }));
   const raw = {
     schema: "punchev_antigravity_feedback_v1",
-    appVersion: "5.3.0",
+    appVersion: "5.4.0",
     type: fbType,
     generatedAt: new Date().toISOString(),
     vehicle: { id: m.id, name: m.name, platform: m.platform, capKwh: m.capKwh },
@@ -11096,7 +11152,7 @@ function buildDevFeedbackPayload() {
     antigravityHint: "Apply verified valueMap entries to ENUM_MAP and validated equations to SENSORS in assets/index.html after confirming ECU:DID and rawHex."
   };
   const scrub = scrubForAi(JSON.stringify(raw, null, 2));
-  return { text: scrub.text, redactions: scrub.count, count: (state.devFeedback?.length || 0) + veh360Mismatches.length + (state.errLog?.length || 0) };
+  return { text: scrub.text, redactions: scrub.total, count: (state.devFeedback?.length || 0) + veh360Mismatches.length + (state.errLog?.length || 0) };
 }
 
 function renderDevFeedbackCard() {
@@ -11128,7 +11184,9 @@ function openExternalSafe(url) {
   if (isAndroidBridge() && typeof window.AndroidBridge.openExternalUrl === "function") {
     return window.AndroidBridge.openExternalUrl(url);
   }
-  try { window.open(url, "_blank", "noopener,noreferrer"); return true; } catch(_) { return false; }
+  const u = String(url || "").trim();
+  if (!u.startsWith("https://") && !u.startsWith("mailto:")) return false;
+  try { window.open(u, "_blank", "noopener,noreferrer"); return true; } catch(_) { return false; }
 }
 
 function initV530Features() {
@@ -11384,6 +11442,11 @@ function parseCustomPidCsv(csvText) {
       rejected.push({ line: i + 1, name, cmd, reason: "Only read-only 0x22XXXX DIDs accepted" });
       continue;
     }
+    const did = cmd.slice(2);
+    if (typeof CAL_PRIVACY_EXCLUDE_DIDS !== "undefined" && CAL_PRIVACY_EXCLUDE_DIDS.has(did)) {
+      rejected.push({ line: i + 1, name, cmd, reason: `Secret/privacy DID ${did} blocked` });
+      continue;
+    }
     const eqClean = String(eqRaw || "A").trim();
     try {
       const testVal = evalEquationSafe(eqClean, [10, 20, 30, 40]);
@@ -11393,14 +11456,16 @@ function parseCustomPidCsv(csvText) {
       continue;
     }
     const ecuKey = Object.keys(ECUS).find(k => String(ECUS[k].tx || "").toUpperCase() === String(header || "").toUpperCase()) || "BMS";
+    const parsedMin = minS !== undefined && minS !== "" && Number.isFinite(Number(minS)) ? Number(minS) : 0;
+    const parsedMax = maxS !== undefined && maxS !== "" && Number.isFinite(Number(maxS)) ? Number(maxS) : 100;
     imported.push({
       ecu: ecuKey,
-      did: cmd.slice(2),
+      did,
       name: name || shortName || `DID ${cmd}`,
       eq: eqClean,
       unit: unit || "",
-      min: Number(minS) || 0,
-      max: Number(maxS) || 100,
+      min: parsedMin,
+      max: parsedMax,
       source: "csv_import"
     });
   }
@@ -11443,6 +11508,9 @@ const LS_V54_MINHIST   = "punchev_v54_min_hist";
 
 const v54State = {
   lastEcu12v: [],
+  lastDeltaSnapId: null,
+  lastDeltaResult: null,
+  lastDemoScan: null,
   rolling60m: { soc: [], packV: [], kw: [], auxV: [], tempC: [], dv: [] },
   activeCurve: [],
   adapterInfo: { tier: "ok", name: "Not fingerprinted yet", delayMs: 55, mtu: 128, warn: "" },
@@ -11453,18 +11521,32 @@ const v54State = {
 };
 
 function v54LoadStores() {
-  try { v54State.insulHistory = JSON.parse(localStorage.getItem(LS_V54_INSUL_LOG) || "[]"); } catch (_) {}
-  try { v54State.fwSnapshots = JSON.parse(localStorage.getItem(LS_V54_FW_LOG) || "[]"); } catch (_) {}
-  try { v54State.chgSessions = JSON.parse(localStorage.getItem(LS_V54_CHG_LOG) || "[]"); } catch (_) {}
+  try {
+    const ih = JSON.parse(localStorage.getItem(LS_V54_INSUL_LOG) || "[]");
+    v54State.insulHistory = Array.isArray(ih) ? ih : [];
+  } catch (_) {}
+  try {
+    const fw = JSON.parse(localStorage.getItem(LS_V54_FW_LOG) || "[]");
+    v54State.fwSnapshots = Array.isArray(fw) ? fw : [];
+  } catch (_) {}
+  try {
+    const cs = JSON.parse(localStorage.getItem(LS_V54_CHG_LOG) || "[]");
+    v54State.chgSessions = Array.isArray(cs) ? cs : [];
+  } catch (_) {}
   try {
     const mh = JSON.parse(localStorage.getItem(LS_V54_MINHIST) || "null");
-    if (mh && typeof mh === "object") Object.assign(v54State.rolling60m, mh);
+    if (mh && typeof mh === "object" && !Array.isArray(mh)) {
+      for (const k of ["soc", "packV", "kw", "auxV", "tempC", "dv"]) {
+        if (Array.isArray(mh[k])) v54State.rolling60m[k] = mh[k];
+      }
+    }
   } catch (_) {}
 }
 
 // #6 Record 1-hour rolling min/max samples (max 60 minute buckets)
-function v54RecordRollingSample(snap) {
+function v54RecordRollingSample(snap, persistOverride) {
   if (!snap) return;
+  const shouldPersist = persistOverride !== undefined ? !!persistOverride : (typeof isLiveConn === "function" && isLiveConn() && !snap._isReplay);
   const minKey = Math.floor(Date.now() / 60000);
   const push = (arr, val) => {
     if (val == null || !Number.isFinite(Number(val))) return;
@@ -11479,22 +11561,22 @@ function v54RecordRollingSample(snap) {
       if (arr.length > 60) arr.shift();
     }
   };
-  const vm = typeof buildValMapFromSnap === "function" ? buildValMapFromSnap(snap) : new Map();
-  const soc = snap.socPct ?? vm.get("DISPLAY_SOC") ?? null;
-  const pv = snap.packV ?? null;
-  const kw = snap.powerKw ?? null;
-  const tc = snap.maxTempC ?? null;
-  const dv = snap.cellSpreadMv ?? null;
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
+  const soc = t.socPct ?? null;
+  const pv = t.packV ?? null;
+  const kw = t.powerKw ?? null;
+  const tc = t.maxTempC ?? null;
+  const dv = t.cellSpreadMv ?? null;
   push(v54State.rolling60m.soc, soc);
   push(v54State.rolling60m.packV, pv);
   push(v54State.rolling60m.kw, kw);
-  push(v54State.rolling60m.auxV, state.atrv);
+  push(v54State.rolling60m.auxV, t.auxV ?? state.atrv);
   push(v54State.rolling60m.tempC, tc);
   push(v54State.rolling60m.dv, dv);
 
-  // #10 Track charging curve points when charging (negative kW or plugged)
-  if (kw != null && kw < -0.8 && soc != null) {
-    const cap = getActiveModel().maxDcKw || 50;
+  // #10 Track charging curve points when charging (negative kW)
+  if (kw != null && Number.isFinite(kw) && kw < -0.8 && soc != null && Number.isFinite(soc) && !snap._isReplay) {
+    const cap = getActiveModel().dcKw || getActiveModel().maxDcKw || 50;
     const estLimit = soc < 55 ? cap : soc < 80 ? cap * 0.72 : soc < 90 ? cap * 0.42 : cap * 0.2;
     const lastC = v54State.activeCurve[v54State.activeCurve.length - 1];
     if (!lastC || Math.abs(lastC.soc - soc) >= 1 || Math.abs(lastC.kw - Math.abs(kw)) >= 0.8) {
@@ -11502,33 +11584,56 @@ function v54RecordRollingSample(snap) {
       if (v54State.activeCurve.length > 180) v54State.activeCurve.shift();
     }
   }
-  try { localStorage.setItem(LS_V54_MINHIST, JSON.stringify(v54State.rolling60m)); } catch (_) {}
+  if (shouldPersist) {
+    try { localStorage.setItem(LS_V54_MINHIST, JSON.stringify(v54State.rolling60m)); } catch (_) {}
+  }
 }
 
-// #4 Post-Scan Delta vs Last Scan
+// #4 Post-Scan Delta vs Last Scan (deduplicated per scan snapshot ID)
 function v54ComputeScanDelta(snap) {
-  if (!snap) return null;
+  if (!snap || snap._isReplay) return v54State.lastDeltaResult;
+  const snapId = snap.id ?? null;
+  if (snapId != null && snapId === v54State.lastDeltaSnapId && v54State.lastDeltaResult) {
+    return v54State.lastDeltaResult;
+  }
+  const live = typeof isLiveConn === "function" && isLiveConn();
   let prev = null;
-  try { prev = JSON.parse(localStorage.getItem(LS_V54_LAST_SCAN) || "null"); } catch (_) {}
+  if (live) {
+    try { prev = JSON.parse(localStorage.getItem(LS_V54_LAST_SCAN) || "null"); } catch (_) {}
+  } else {
+    prev = v54State.lastDemoScan;
+  }
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
+  const vm = typeof buildValMapFromSnap === "function" ? buildValMapFromSnap(snap) : new Map();
+  const insulK = snap.insulationKOhm ?? (typeof gVal === "function" ? gVal(vm, "[BMS 3413]") : null) ?? null;
   const cur = {
     ts: Date.now(),
-    soh: snap.sohPct ?? null,
-    soc: snap.socPct ?? null,
-    dv: snap.cellSpreadMv ?? null,
-    auxV: state.atrv ?? null,
-    insulK: snap.insulationKOhm ?? null,
+    soh: t.sohPct ?? null,
+    soc: t.socPct ?? null,
+    dv: t.cellSpreadMv ?? null,
+    auxV: t.auxV ?? state.atrv ?? null,
+    insulK,
     actDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length
   };
-  try { localStorage.setItem(LS_V54_LAST_SCAN, JSON.stringify(cur)); } catch (_) {}
-  if (cur.insulK != null && Number.isFinite(cur.insulK)) {
-    v54State.insulHistory.push({ ts: cur.ts, kOhm: cur.insulK });
-    if (v54State.insulHistory.length > 60) v54State.insulHistory.shift();
-    try { localStorage.setItem(LS_V54_INSUL_LOG, JSON.stringify(v54State.insulHistory)); } catch (_) {}
+  if (live) {
+    try { localStorage.setItem(LS_V54_LAST_SCAN, JSON.stringify(cur)); } catch (_) {}
+    if (cur.insulK != null && Number.isFinite(cur.insulK)) {
+      v54State.insulHistory.push({ ts: cur.ts, kOhm: cur.insulK });
+      if (v54State.insulHistory.length > 60) v54State.insulHistory.shift();
+      try { localStorage.setItem(LS_V54_INSUL_LOG, JSON.stringify(v54State.insulHistory)); } catch (_) {}
+    }
+  } else {
+    v54State.lastDemoScan = cur;
   }
-  if (!prev) return { first: true, cur };
-  const diff = (a, b) => (a != null && b != null) ? Number((a - b).toFixed(2)) : null;
-  return {
+  v54State.lastDeltaSnapId = snapId;
+  if (!prev) {
+    v54State.lastDeltaResult = { first: true, cur, live };
+    return v54State.lastDeltaResult;
+  }
+  const diff = (a, b) => (a != null && b != null && Number.isFinite(a) && Number.isFinite(b)) ? Number((a - b).toFixed(2)) : null;
+  v54State.lastDeltaResult = {
     first: false,
+    live,
     cur,
     prev,
     dSoh: diff(cur.soh, prev.soh),
@@ -11537,6 +11642,7 @@ function v54ComputeScanDelta(snap) {
     dInsul: diff(cur.insulK, prev.insulK),
     dDtc: cur.actDtcs - (prev.actDtcs || 0)
   };
+  return v54State.lastDeltaResult;
 }
 
 // #3 Fair Health Score: Incomplete ≠ Failed (never penalizes unpolled/sleeping checks)
@@ -11545,28 +11651,28 @@ function computeFairHealthScore(opts) {
   const checks = [];
   const add = (label, val, status, weight, detail) => checks.push({ label, val, status, weight, detail });
 
-  if (o.soh != null) {
+  if (o.soh != null && Number.isFinite(o.soh)) {
     const st = o.soh >= 90 ? "pass" : o.soh >= 80 ? "warn" : "fail";
     add("Battery SoH", `${o.soh.toFixed(1)}%`, st, 35, o.soh >= 70 ? "Above 70% warranty floor" : "Below 70% floor");
   } else add("Battery SoH", "Not read", "incomplete", 35, "Incomplete — not penalized");
 
-  if (o.insulK != null) {
+  if (o.insulK != null && Number.isFinite(o.insulK)) {
     const st = o.insulK >= 1000 ? "pass" : o.insulK >= 500 ? "warn" : "fail";
     add("HV Insulation", `${Math.round(o.insulK)} kΩ`, st, 25, st === "pass" ? "Healthy isolation" : "Check PTC/AC drain");
   } else add("HV Insulation", "Not read", "incomplete", 25, "Incomplete — not penalized");
 
-  if (o.auxV != null) {
+  if (o.auxV != null && Number.isFinite(o.auxV)) {
     const st = o.auxV >= 12.5 ? "pass" : o.auxV >= 12.35 ? "warn" : "fail";
     add("12V Aux Battery", `${o.auxV.toFixed(2)} V`, st, 20, st === "pass" ? "Healthy" : "Check resting/DC-DC");
   } else add("12V Aux Battery", "Not read", "incomplete", 20, "Incomplete — not penalized");
 
-  if (o.activeDtcs != null) {
+  if (o.activeDtcs != null && Number.isFinite(o.activeDtcs)) {
     const st = o.activeDtcs === 0 ? "pass" : o.activeDtcs <= 1 ? "warn" : "fail";
     add("Active Faults (DTC)", String(o.activeDtcs), st, 20, o.activeDtcs === 0 ? "Zero active faults" : "Inspect DTC tab");
   } else add("Active Faults (DTC)", "Not scanned", "incomplete", 20, "Incomplete — not penalized");
 
   // Cell balance without timing context is INFORMATIONAL ONLY (never lowers grade!)
-  if (o.dv != null) {
+  if (o.dv != null && Number.isFinite(o.dv)) {
     add("Cell Spread ΔV (Info)", `${Math.round(o.dv)} mV`, "info", 0, o.hasTimingContext ? "Timed load/rest sample" : "Informational only (no timing context)");
   }
 
@@ -11603,7 +11709,8 @@ async function runCrossEcu12vCheck() {
         const ok = await selectAndPingEcu(e, false);
         if (!ok) { rows.push({ ecu: e, v: null, status: "warn", source: "sleeping" }); continue; }
         const v = await readAtrv();
-        rows.push({ ecu: e, v: v ?? refV, status: (v ?? refV) >= 12.45 ? "ok" : "warn", source: "ATRV" });
+        const rv = v ?? refV;
+        rows.push({ ecu: e, v: rv, status: rv == null ? "warn" : rv >= 12.45 ? "ok" : rv >= 12.2 ? "warn" : "bad", source: "ATRV" });
       }
     } finally {
       try { await restoreActiveSession(); } catch (_) {}
@@ -11612,7 +11719,7 @@ async function runCrossEcu12vCheck() {
   }
   v54State.lastEcu12v = rows;
   renderV54Ecu12v();
-  const vs = rows.map(r => r.v).filter(v => typeof v === "number");
+  const vs = rows.map(r => r.v).filter(v => typeof v === "number" && Number.isFinite(v));
   const spread = vs.length >= 2 ? (Math.max(...vs) - Math.min(...vs)) : 0;
   showToast(spread > 0.35 ? `⚠️ ECU voltage spread ${spread.toFixed(2)} V — check ground/fuse!` : `Cross-ECU 12V spread OK (${spread.toFixed(2)} V)`, 2600);
 }
@@ -11622,6 +11729,7 @@ async function runSmartDtcClear() {
   const dirty = [...new Set((state.scannedDtcs || []).filter(d => !d.isEmpty).map(d => d.ecu))];
   if (!dirty.length) { showToast("No fault-bearing ECUs found in last scan — nothing to clear.", 2400); return; }
   if (!state.expertMode) { showToast("Unlock Expert Mode (🔒 Read-Only) first to clear DTCs.", 3000); return; }
+  if (state.busy || state.mon?.running) { showToast("Stop active scan/monitor before running Smart Clear.", 2600); return; }
   const ok = confirm(`Smart Clear will archive ${state.scannedDtcs.length} record(s) and clear ONLY ${dirty.length} ECU(s) with faults:\n\n${dirty.join(", ")}\n\nProceed?`);
   if (!ok) return;
   try {
@@ -11631,17 +11739,42 @@ async function runSmartDtcClear() {
   if (!transport) { showToast(`Demo: Smart Clear would send 14FFFFFF to ${dirty.join(", ")}`, 2600); return; }
   state.busy = true; updateUiLocks();
   let cleared = 0;
+  const clearedEcus = new Set();
   try {
+    const v12 = await readAtrv();
+    const g = checkAuxGuard(v12, "Smart Clear");
+    if (!g.ok && isLiveConn()) {
+      playAlertBeep(g.hard);
+      showToast(g.msg, 3500);
+      return;
+    }
     for (const ecu of dirty) {
       const awake = await selectAndPingEcu(ecu, false);
       if (!awake) continue;
-      await transport.send("14FFFFFF", 3000, 5);
-      cleared++;
+      const resp = await transport.send("14FFFFFF", 3000, 15);
+      const lines = String(resp || "").replace(/\r/g, "\n").split("\n").map(l => l.replace(/\s+/g, "").toUpperCase()).filter(l => l && l !== ">");
+      const hasNeg = lines.some(l => /7F14/.test(l));
+      const hasPos = !hasNeg && lines.some(l => {
+        let s = l;
+        if (s.length % 2 === 1 && /^7[0-9A-E][0-9A-F]/.test(s)) s = s.slice(3);
+        return /^(?:0[1-7])?54(?:(?:00|55|AA|CC|FF)*)$/.test(s);
+      });
+      if (hasPos) {
+        cleared++;
+        clearedEcus.add(ecu);
+      } else {
+        logLine(`[SMART CLEAR ${ecu}] Rejected/unexpected response: ${String(resp || "").trim()}`, "l-err");
+      }
+    }
+    if (clearedEcus.size) {
+      state.scannedDtcs = (state.scannedDtcs || []).filter(d => !clearedEcus.has(d.ecu));
+      if (typeof renderDtcs === "function") renderDtcs();
     }
     showToast(`Smart Clear done: ${cleared}/${dirty.length} ECU(s) cleared.`, 2800);
   } catch (e) {
     showToast(`Smart Clear error: ${e.message}`, 3200);
   } finally {
+    try { await restoreActiveSession(); } catch (_) {}
     state.busy = false; updateUiLocks();
   }
 }
@@ -11660,48 +11793,101 @@ function analyzeInsulationTrend() {
   return { status: "ok", msg: `Stable: ${Math.round(latest)} kΩ (${pct >= 0 ? "+" : ""}${pct.toFixed(0)}% vs baseline).` };
 }
 
-// #12 ECU Firmware Diff Tracker (non-PII F187/F188 only — NEVER F190 VIN)
-function v54CaptureFirmwareSnapshot(ids) {
-  const rec = ids || {
-    ts: new Date().toISOString(),
-    BMS_SW: "BMS_DEMO_R14",
-    VECU_SW: "VECU_DEMO_R22",
-    DCDC_SW: "DCDC_DEMO_R05",
-    BCM_SW: "BCM_DEMO_R19"
-  };
+function v54HexToPrintableAscii(hex) {
+  const bytes = typeof hexToBytes === "function" ? hexToBytes(hex) : [];
+  let out = "";
+  for (const b of bytes) {
+    if (b >= 32 && b <= 126) out += String.fromCharCode(b);
+  }
+  return out.trim().slice(0, 48);
+}
+
+// #12 ECU Firmware Diff Tracker (non-PII F187/F188 only — NEVER F190 VIN or F18C Serial)
+async function v54CaptureFirmwareSnapshot(ids) {
+  let rec = ids || null;
+  if (!rec) {
+    if (transport && typeof isLiveConn === "function" && isLiveConn()) {
+      if (state.busy || state.mon?.running) {
+        return { rec: null, diffs: [], error: "Stop active scan/monitor before reading ECU software IDs." };
+      }
+      rec = { ts: new Date().toISOString() };
+      const cfg = TIMINGS[$("speedSel")?.value || "balanced"] || TIMINGS.balanced;
+      state.busy = true; updateUiLocks();
+      try {
+        for (const ecu of ["BMS", "VECU", "DCDC", "BCM"]) {
+          const awake = await selectAndPingEcu(ecu, true);
+          if (!awake) continue;
+          const p = await readDidSmart(ecu, "F188", cfg, true);
+          if (p.ok && p.hex) {
+            const txt = v54HexToPrintableAscii(p.hex);
+            rec[`${ecu}_SW`] = txt || p.hex.slice(0, 24);
+          } else {
+            const p2 = await readDidSmart(ecu, "F187", cfg, true);
+            if (p2.ok && p2.hex) {
+              const txt2 = v54HexToPrintableAscii(p2.hex);
+              rec[`${ecu}_HW`] = txt2 || p2.hex.slice(0, 24);
+            }
+          }
+        }
+      } finally {
+        try { await restoreActiveSession(); } catch (_) {}
+        state.busy = false; updateUiLocks();
+      }
+      if (Object.keys(rec).length <= 1) {
+        return { rec, diffs: [], error: "No ECUs returned non-PII F188/F187 software IDs." };
+      }
+    } else {
+      rec = {
+        ts: new Date().toISOString(),
+        source: "demo",
+        BMS_SW: "BMS_DEMO_R14",
+        VECU_SW: "VECU_DEMO_R22",
+        DCDC_SW: "DCDC_DEMO_R05",
+        BCM_SW: "BCM_DEMO_R19"
+      };
+    }
+  }
   const prev = v54State.fwSnapshots[v54State.fwSnapshots.length - 1];
   const diffs = [];
   if (prev) {
     for (const [k, v] of Object.entries(rec)) {
-      if (k === "ts") continue;
+      if (k === "ts" || k === "source") continue;
       if (prev[k] && prev[k] !== v) diffs.push(`${k}: ${prev[k]} → ${v}`);
     }
   }
   v54State.fwSnapshots.push(rec);
   if (v54State.fwSnapshots.length > 20) v54State.fwSnapshots.shift();
   try { localStorage.setItem(LS_V54_FW_LOG, JSON.stringify(v54State.fwSnapshots)); } catch (_) {}
-  return { rec, diffs };
+  return { rec, diffs, error: null };
 }
 
-// #14 12V Parasitic Drain & Load Verdict
+// #14 12V Parasitic Drain & Load Verdict (readyV is optional — only evaluated when explicitly measured in READY mode)
 function computeAux12vVerdict(restingV, loadV, readyV) {
-  const r = Number(restingV), l = Number(loadV), d = Number(readyV);
+  const hasR = restingV !== "" && restingV != null;
+  const hasL = loadV !== "" && loadV != null;
+  const hasD = readyV !== "" && readyV != null;
+  const r = hasR ? Number(restingV) : NaN;
+  const l = hasL ? Number(loadV) : NaN;
+  const d = hasD ? Number(readyV) : NaN;
   if (!Number.isFinite(r) || r <= 0) return { tier: "incomplete", text: "Enter resting 12V voltage first." };
   if (Number.isFinite(d) && d > 0 && d < 13.4) return { tier: "bad", text: `DC-DC Weak (${d.toFixed(2)} V in READY, expected 13.8–14.5 V).` };
-  if (r < 12.2 || (Number.isFinite(l) && l > 0 && l < 11.4)) return { tier: "bad", text: `WEAK 12V (${r.toFixed(2)} V rest${l ? ` / ${l.toFixed(2)} V load` : ""}) — replace before phantom HV alerts!` };
+  if (r < 12.2 || (Number.isFinite(l) && l > 0 && l < 11.4)) return { tier: "bad", text: `WEAK 12V (${r.toFixed(2)} V rest${Number.isFinite(l) && l > 0 ? ` / ${l.toFixed(2)} V load` : ""}) — replace before phantom HV alerts!` };
   if (r < 12.5 || (Number.isFinite(l) && l > 0 && l < 11.9)) return { tier: "warn", text: `MONITOR (${r.toFixed(2)} V rest) — leave car in READY mode 40 min & check 10 mm negative bolt.` };
-  return { tier: "ok", text: `GOOD (${r.toFixed(2)} V rest${d ? ` · DC-DC ${d.toFixed(2)} V` : ""}).` };
+  return { tier: "ok", text: `GOOD (${r.toFixed(2)} V rest${Number.isFinite(d) && d > 0 ? ` · DC-DC ${d.toFixed(2)} V` : ""}).` };
 }
 
 // #15 One-Tap Service Visit PDF Pack (print-optimized HTML window)
 function exportServiceVisitPdfPack() {
   const m = getActiveModel();
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(state.currentSnap) : (state.currentSnap || {});
+  const vm = typeof buildValMapFromSnap === "function" ? buildValMapFromSnap(state.currentSnap) : new Map();
+  const insulK = state.currentSnap?.insulationKOhm ?? (typeof gVal === "function" ? gVal(vm, "[BMS 3413]") : null) ?? null;
   const fair = computeFairHealthScore({
-    soh: state.currentSnap?.sohPct ?? null,
-    insulK: state.currentSnap?.insulationKOhm ?? null,
-    auxV: state.atrv ?? null,
+    soh: t.sohPct ?? null,
+    insulK,
+    auxV: t.auxV ?? state.atrv ?? null,
     activeDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length,
-    dv: state.currentSnap?.cellSpreadMv ?? null
+    dv: t.cellSpreadMv ?? null
   });
   const ins = analyzeInsulationTrend();
   const dtcLines = (state.scannedDtcs || []).filter(d => !d.isEmpty)
@@ -11726,7 +11912,7 @@ function exportServiceVisitPdfPack() {
   ].join("\n");
   if (isAndroidBridge() && typeof window.AndroidBridge.printHtml === "function") {
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;}pre{white-space:pre-wrap;background:#f8fafc;border:1px solid #cbd5e1;padding:14px;border-radius:10px;font-size:12px;}</style></head><body><h2>Service Visit Diagnostic Pack (Non-OEM)</h2><pre>${esc(txt)}</pre></body></html>`;
-    window.AndroidBridge.printHtml("EV Service Visit Pack (Non-OEM)", html);
+    window.AndroidBridge.printHtml("EV_Service_Visit_Pack", html);
   } else {
     copyText(txt, "Service Visit Pack copied (print/PDF ready)");
   }
@@ -11734,13 +11920,17 @@ function exportServiceVisitPdfPack() {
 
 // SVG Charging Curve Renderer (#10)
 function buildChargingCurveSvg(pts) {
-  const data = (pts && pts.length >= 2) ? pts : [
+  const valid = (Array.isArray(pts) ? pts : [])
+    .filter(p => p && Number.isFinite(Number(p.soc)) && Number.isFinite(Number(p.kw)))
+    .map(p => ({ soc: Math.max(0, Math.min(100, Number(p.soc))), kw: Math.max(0, Number(p.kw)), limitKw: Math.max(0, Number(p.limitKw ?? p.kw)) }))
+    .sort((a, b) => a.soc - b.soc);
+  const isDemo = valid.length < 2;
+  const data = isDemo ? [
     { soc: 20, kw: 46, limitKw: 50 },
     { soc: 50, kw: 44, limitKw: 47 },
     { soc: 80, kw: 30, limitKw: 33 },
     { soc: 95, kw: 11, limitKw: 14 }
-  ];
-  const isDemo = !(pts && pts.length >= 2);
+  ] : valid;
   const maxKw = Math.max(10, ...data.map(p => Math.max(p.kw, p.limitKw || 0))) * 1.1;
   const sx = s => 36 + (s / 100) * 388;
   const sy = k => 126 - (k / maxKw) * 104;
@@ -11842,8 +12032,9 @@ function v54PostNativeAlert(tag, title, body, active) {
   }
   if (v54DashState.alertFired[tag]) return false;
   v54DashState.alertFired[tag] = true;
+  const live = typeof isLiveConn === "function" && isLiveConn();
   try {
-    if (isAndroidBridge() && typeof window.AndroidBridge.notifyChargeAlert === "function") {
+    if (live && isAndroidBridge() && typeof window.AndroidBridge.notifyChargeAlert === "function") {
       window.AndroidBridge.notifyChargeAlert(title, body);
     } else if (typeof showToast === "function") {
       showToast(`${title}: ${body}`, 3500);
@@ -11853,24 +12044,26 @@ function v54PostNativeAlert(tag, title, body, active) {
 }
 
 function v54PushLiveNotif(snap, force = false) {
-  if (!snap) return;
+  if (!snap || snap._isReplay || (typeof isLiveConn === "function" && !isLiveConn())) return;
   const now = Date.now();
   if (!force && now - v54DashState.lastNotifAt < 5000) return;
   v54DashState.lastNotifAt = now;
   try {
     if (isAndroidBridge() && typeof window.AndroidBridge.updateLiveNotification === "function") {
+      const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
       const parts = [];
-      if (snap.socPct != null) parts.push(`SoC ${Math.round(snap.socPct)}%`);
-      if (snap.powerKw != null) parts.push(`${snap.powerKw > 0 ? "+" : ""}${snap.powerKw.toFixed(1)} kW`);
-      if (state.atrv != null) parts.push(`12V ${state.atrv.toFixed(2)}V`);
-      if (snap.maxTempC != null) parts.push(`${Math.round(snap.maxTempC)}°C`);
+      if (t.socPct != null) parts.push(`SoC ${Math.round(t.socPct)}%`);
+      if (t.powerKw != null) parts.push(`${t.powerKw > 0 ? "+" : ""}${t.powerKw.toFixed(1)} kW`);
+      if (t.auxV != null) parts.push(`12V ${t.auxV.toFixed(2)}V`);
+      if (t.maxTempC != null) parts.push(`${Math.round(t.maxTempC)}°C`);
       if (parts.length) window.AndroidBridge.updateLiveNotification(parts.join(" · "));
     }
   } catch (_) {}
 }
 
 function v54TestChargeAlert() {
-  const soc = state.currentSnap?.socPct != null ? Math.round(state.currentSnap.socPct) : v54DashState.socTarget;
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(state.currentSnap) : (state.currentSnap || {});
+  const soc = t.socPct != null ? Math.round(t.socPct) : v54DashState.socTarget;
   const title = `Target SoC Reached (${soc}%)`;
   const body = `Test alert — Punch.ev Care Pro will notify you when charging hits ${v54DashState.socTarget}%.`;
   try {
@@ -11883,27 +12076,33 @@ function v54TestChargeAlert() {
 }
 
 function v54CheckVoiceAlarms(snap) {
-  if (!snap) return;
+  if (!snap || snap._isReplay) return;
   v54PushLiveNotif(snap);
-  const auxLow = state.atrv != null && state.atrv < (state.auxWarnV || 12.4);
-  const tempHi = snap.maxTempC != null && snap.maxTempC > 45;
-  const socLow = snap.socPct != null && snap.socPct <= 15 && !(snap.powerKw != null && snap.powerKw < -0.5);
-  const charging = snap.powerKw != null && snap.powerKw < -0.5 && (snap.speedKmh == null || snap.speedKmh < 2);
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
+  const live = typeof isLiveConn === "function" && isLiveConn();
+  const auxV = t.auxV ?? state.atrv;
+  const auxLow = auxV != null && auxV < (state.auxWarnV || 12.4);
+  const tempHi = t.maxTempC != null && t.maxTempC > 45;
+  const socLow = t.socPct != null && t.socPct <= 15 && !(t.powerKw != null && t.powerKw < -0.5);
+  const charging = t.powerKw != null && t.powerKw < -0.5 && (t.speedKmh == null || t.speedKmh < 2);
   const tgt = Number(v54DashState.socTarget) || 80;
-  const socHit = snap.socPct != null && charging && snap.socPct >= tgt;
-  const socReset = !charging || (snap.socPct != null && snap.socPct < tgt - 2);
+  const socHit = t.socPct != null && charging && t.socPct >= tgt;
+  const socReset = !charging || (t.socPct != null && t.socPct < tgt - 2);
 
-  if (auxLow) v54SpeakOnce("aux_low", v54T("auxLowWarn"), 90000);
-  v54PostNativeAlert("aux_low", "Low 12V Aux Battery", `12V battery reads ${state.atrv != null ? state.atrv.toFixed(2) : "--"} V. Check READY/DC-DC.`, auxLow);
+  if (auxLow && live) v54SpeakOnce("aux_low", v54T("auxLowWarn"), 90000);
+  if (live) {
+    v54PostNativeAlert("aux_low", "Low 12V Aux Battery", `12V battery reads ${auxV != null ? auxV.toFixed(2) : "--"} V. Check READY/DC-DC.`, auxLow);
+  }
 
-  if (tempHi) v54SpeakOnce("temp_hi", v54T("tempHighWarn"), 90000);
-  v54PostNativeAlert("temp_hi", "High Pack Temperature", `Max cell temp reached ${snap.maxTempC != null ? snap.maxTempC.toFixed(1) : "--"} °C.`, tempHi);
+  if (tempHi && live) v54SpeakOnce("temp_hi", v54T("tempHighWarn"), 90000);
+  if (live) {
+    v54PostNativeAlert("temp_hi", "High Pack Temperature", `Max cell temp reached ${t.maxTempC != null ? t.maxTempC.toFixed(1) : "--"} °C.`, tempHi);
+    v54PostNativeAlert("soc_low", "Low HV Battery", `SoC is ${t.socPct != null ? Math.round(t.socPct) : "--"}%. Plan a charge stop.`, socLow);
+  }
 
-  v54PostNativeAlert("soc_low", "Low HV Battery", `SoC is ${snap.socPct != null ? Math.round(snap.socPct) : "--"}%. Plan a charge stop.`, socLow);
-
-  if (socHit) {
-    v54SpeakOnce("soc_tgt", `${v54T("socTargetWarn")} ${Math.round(snap.socPct)} percent.`, 180000);
-    v54PostNativeAlert("soc_tgt", `Charge Target Reached (${Math.round(snap.socPct)}%)`, `Reached your ${tgt}% target while charging. Stop charging to preserve LFP/NMC longevity.`, true);
+  if (socHit && live) {
+    v54SpeakOnce("soc_tgt", `${v54T("socTargetWarn")} ${Math.round(t.socPct)} percent.`, 180000);
+    v54PostNativeAlert("soc_tgt", `Charge Target Reached (${Math.round(t.socPct)}%)`, `Reached your ${tgt}% target while charging. Stop charging to preserve LFP/NMC longevity.`, true);
   } else if (socReset) {
     v54DashState.alertFired["soc_tgt"] = false;
   }
@@ -11911,24 +12110,30 @@ function v54CheckVoiceAlarms(snap) {
 
 function v54EstimateRealisticRange(socPct) {
   const m = getActiveModel();
-  const baseWhKm = m.effWhKm || 115;
+  const baseWhKm = m.defaultWhKm || m.effWhKm || 122;
   const cf = CLIMATE_FACTORS[v54DashState.climateMode] || CLIMATE_FACTORS.city_ac;
-  const effWhKm = Math.round(baseWhKm * cf.mult);
-  const availWh = (m.capKwh || 35) * 1000 * ((socPct ?? 78) / 100) * 0.92;
+  const effWhKm = Math.max(60, Math.round(baseWhKm * cf.mult));
+  if (socPct == null || !Number.isFinite(Number(socPct))) {
+    return { km: null, effWhKm, modeName: cf.name };
+  }
+  const availWh = (m.capKwh || 35) * 1000 * (Math.max(0, Math.min(100, Number(socPct))) / 100) * 0.92;
   return { km: Math.round(availWh / effWhKm), effWhKm, modeName: cf.name };
 }
 
 function v54ResolvePinValue(pin) {
-  const snap = state.currentSnap || {};
-  if (pin.key === "SOC") return { val: snap.socPct != null ? `${Math.round(snap.socPct)}%` : "--%", sub: "Battery" };
-  if (pin.key === "PACK_V") return { val: snap.packV != null ? `${snap.packV.toFixed(1)} V` : "-- V", sub: "HV Pack" };
-  if (pin.key === "AUX_V") return { val: state.atrv != null ? `${state.atrv.toFixed(2)} V` : "-- V", sub: "12V Aux" };
-  if (pin.key === "CELL_DV") return { val: snap.cellSpreadMv != null ? `${Math.round(snap.cellSpreadMv)} mV` : "-- mV", sub: "Balance ΔV" };
-  if (pin.key === "KW") return { val: snap.powerKw != null ? `${snap.powerKw > 0 ? "+" : ""}${snap.powerKw.toFixed(1)} kW` : "-- kW", sub: "Power/Regen" };
-  if (pin.key === "TEMP") return { val: snap.maxTempC != null ? `${snap.maxTempC.toFixed(1)} °C` : "-- °C", sub: "Max Temp" };
-  if (pin.key === "SPEED") return { val: snap.speedKmh != null ? `${Math.round(snap.speedKmh)} km/h` : "0 km/h", sub: "Speed" };
-  if (pin.key === "SOH") return { val: snap.sohPct != null ? `${snap.sohPct.toFixed(1)}%` : "--%", sub: "Health" };
-  if (pin.key === "RANGE") return { val: `~${v54EstimateRealisticRange(snap.socPct).km} km`, sub: "Est. Range" };
+  const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(state.currentSnap) : (state.currentSnap || {});
+  if (pin.key === "SOC") return { val: t.socPct != null ? `${Math.round(t.socPct)}%` : "--%", sub: "Battery" };
+  if (pin.key === "PACK_V") return { val: t.packV != null ? `${t.packV.toFixed(1)} V` : "-- V", sub: "HV Pack" };
+  if (pin.key === "AUX_V") return { val: t.auxV != null ? `${t.auxV.toFixed(2)} V` : "-- V", sub: "12V Aux" };
+  if (pin.key === "CELL_DV") return { val: t.cellSpreadMv != null ? `${Math.round(t.cellSpreadMv)} mV` : "-- mV", sub: "Balance ΔV" };
+  if (pin.key === "KW") return { val: t.powerKw != null ? `${t.powerKw > 0 ? "+" : ""}${t.powerKw.toFixed(1)} kW` : "-- kW", sub: "Power/Regen" };
+  if (pin.key === "TEMP") return { val: t.maxTempC != null ? `${t.maxTempC.toFixed(1)} °C` : "-- °C", sub: "Max Temp" };
+  if (pin.key === "SPEED") return { val: t.speedKmh != null ? `${Math.round(t.speedKmh)} km/h` : "0 km/h", sub: "Speed" };
+  if (pin.key === "SOH") return { val: t.sohPct != null ? `${t.sohPct.toFixed(1)}%` : "--%", sub: "Health" };
+  if (pin.key === "RANGE") {
+    const est = v54EstimateRealisticRange(t.socPct);
+    return { val: est.km != null ? `~${est.km} km` : "-- km", sub: "Est. Range" };
+  }
   // Direct sensor lookup by ECU:DID
   const s = typeof FIRST_SENSOR_BY_KEY !== "undefined" ? FIRST_SENSOR_BY_KEY.get(pin.key) : null;
   if (s && state.currentDecoded && state.currentDecoded[s[0]]?.status === "OK") {
@@ -11940,7 +12145,7 @@ function v54ResolvePinValue(pin) {
 
 function v54UpdatePerfTimer(speedKmh, powerKw) {
   const p = v54DashState.perf;
-  if (powerKw != null && powerKw < p.regenPeak) p.regenPeak = powerKw;
+  if (powerKw != null && Number.isFinite(powerKw) && powerKw < p.regenPeak) p.regenPeak = powerKw;
   if (p.state !== "armed" && p.state !== "running") return;
   const spd = Number(speedKmh) || 0;
   if (p.state === "armed" && spd >= 2) { p.state = "running"; p.t0 = performance.now(); }
@@ -11969,8 +12174,8 @@ function v54StartDemoReplay() {
     const f = frames[v54DashState.replayIdx % frames.length];
     v54DashState.replayIdx++;
     state.atrv = f.auxV;
-    state.currentSnap = Object.assign({}, state.currentSnap || {}, f);
-    v54RecordRollingSample(state.currentSnap);
+    state.currentSnap = Object.assign({}, state.currentSnap || {}, f, { _isReplay: true });
+    v54RecordRollingSample(state.currentSnap, false);
     if (typeof renderAaCockpit === "function") renderAaCockpit();
     if (typeof renderV54All === "function") renderV54All();
     const stEl = $("v54ReplayStatus");
@@ -12110,6 +12315,7 @@ function upgradeAaCockpitDom() {
   if (aaStage) {
     let dr = false, lx = 0, ly = 0;
     aaStage.addEventListener("pointerdown", e => {
+      if (e.target && e.target.closest && e.target.closest("button,input,select,a")) return;
       dr = true; lx = e.clientX; ly = e.clientY;
       if (state.veh360.spinTimer) { clearInterval(state.veh360.spinTimer); state.veh360.spinTimer = null; state.veh360.spinning = false; }
       aaStage.setPointerCapture?.(e.pointerId);
@@ -12147,11 +12353,11 @@ function upgradeAaCockpitDom() {
       `<div class="v54-grid">` +
       `<div class="aa-tile"><span>Pack Health (SoH)</span><strong id="aaBatSoh">--%</strong><small>70% warranty floor</small></div>` +
       `<div class="aa-tile"><span>Cell Balance ΔV</span><strong id="aaBatDv">-- mV</strong><small>Informational unless timed</small></div>` +
-      `<div class="aa-tile"><span>HV Pack Voltage</span><strong id="aaBatV">-- V</strong><small>Nominal ${getActiveModel().packVNom || 330} V</small></div>` +
+      `<div class="aa-tile"><span>HV Pack Voltage</span><strong id="aaBatV">-- V</strong><small id="aaBatVNom">Nominal ${getActiveModel().packVNom || 330} V</small></div>` +
       `<div class="aa-tile"><span>12V Aux Battery</span><strong id="aaBatAux">-- V</strong><small>DC-DC OK 13.8–14.5 V</small></div>` +
       `</div>` +
       `<div class="aa-tile"><span>Thermal Map (12 Sensors)</span><div id="aaBatHeat"></div></div>` +
-      `<div class="aa-tile"><span>1-Hour Rolling Min/Max (Pack V &amp; 12V)</span><div id="aaBatRoll"></div></div>`
+      `<div class="aa-tile"><span>1-Hour Rolling Min/Max (12V Aux)</span><div id="aaBatRoll"></div></div>`
     );
     mk("aaPanelCharge",
       `<div class="aa-tile"><span>CCS2 / AC Charging Curve &amp; BMS Limit</span><div id="aaChgCurveWrap"></div></div>` +
@@ -12197,7 +12403,7 @@ function renderV54CockpitPanels() {
 
   // Switch visible grid/panels
   const grid = modal.querySelector(".aa-grid");
-  if (grid) grid.style.display = _v54CockpitMode === "drive" ? "grid" : "none";
+  if (grid && grid.style) grid.style.display = _v54CockpitMode === "drive" ? "grid" : "none";
   $("aaPanelBattery")?.classList.toggle("act", _v54CockpitMode === "battery");
   $("aaPanelCharge")?.classList.toggle("act", _v54CockpitMode === "charge");
   $("aaPanelHud")?.classList.toggle("act", _v54CockpitMode === "hud");
@@ -12219,6 +12425,7 @@ function renderV54CockpitPanels() {
   if ($("aaBatSoh")) $("aaBatSoh").textContent = t.sohPct != null ? `${t.sohPct.toFixed(1)}%` : "--%";
   if ($("aaBatDv")) $("aaBatDv").textContent = t.cellSpreadMv != null ? `${Math.round(t.cellSpreadMv)} mV` : "-- mV";
   if ($("aaBatV")) $("aaBatV").textContent = t.packV != null ? `${t.packV.toFixed(1)} V` : "-- V";
+  if ($("aaBatVNom")) $("aaBatVNom").textContent = `Nominal ${getActiveModel().packVNom || 330} V`;
   if ($("aaBatAux")) $("aaBatAux").textContent = auxV != null ? `${auxV.toFixed(2)} V` : "-- V";
   if ($("aaBatHeat")) $("aaBatHeat").innerHTML = buildThermalStripHtml(t.maxTempC);
   if ($("aaBatRoll")) $("aaBatRoll").innerHTML = buildRolling60mSvg(v54State.rolling60m.auxV, "#10b981", "V");
@@ -12252,7 +12459,7 @@ function mountV54SuiteCard() {
     `<div class="chead">` +
     `<h2 class="ctitle" id="v54SuiteHeading">⚡ Pro EV Diagnostic Suite (v5.4.0)</h2>` +
     `<select id="v54LangSel" aria-label="Language" style="font-size:11px;padding:3px 7px;">` +
-    Object.entries(V54_I18N).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("") +
+    Object.entries(V54_I18N).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join("") +
     `</select></div>` +
     `<div id="v54DeltaBar" class="v54-delta-bar">Run a scan (or Try Demo Car) to see <strong>Delta vs Last Scan</strong> &amp; Fair Health Score.</div>` +
     `<div class="v54-pill-tabs" id="v54SuiteTabs">` +
@@ -12275,6 +12482,7 @@ function mountV54SuiteCard() {
     `<div class="field-grid" style="margin-top:6px;">` +
     `<label class="field-lbl">Resting 12V (V)<input id="v54AuxRestIn" type="number" step="0.01" placeholder="e.g. 12.62"/></label>` +
     `<label class="field-lbl">Load 12V (V)<input id="v54AuxLoadIn" type="number" step="0.01" placeholder="e.g. 12.15"/></label>` +
+    `<label class="field-lbl">READY 12V (Optional)<input id="v54AuxReadyIn" type="number" step="0.01" placeholder="e.g. 13.85"/></label>` +
     `</div><div class="btn-row" style="margin-top:6px;"><button id="btnV54AuxVerdict" type="button" class="btn xs">Check 12V Verdict</button><span id="v54AuxVerdictOut" style="font-size:11.4px;color:var(--dim);"></span></div>` +
     `<div id="v54FwOut" style="font-size:11px;color:var(--dim);margin-top:6px;"></div>` +
     `<details style="margin-top:9px;border:1px solid var(--border);border-radius:10px;padding:7px 9px;background:var(--card2);">` +
@@ -12290,7 +12498,7 @@ function mountV54SuiteCard() {
     `<div id="v54PaneCharge" style="display:none;">` +
     `<div id="v54ChargeCurveBox"></div>` +
     `<div class="field-grid" style="margin-top:8px;">` +
-    `<label class="field-lbl">Climate / Driving Profile<select id="v54ClimateSel">${Object.entries(CLIMATE_FACTORS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></label>` +
+    `<label class="field-lbl">Climate / Driving Profile<select id="v54ClimateSel">${Object.entries(CLIMATE_FACTORS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join("")}</select></label>` +
     `<label class="field-lbl">SoC Target Alert (%)<input id="v54SocTgtIn" type="number" min="40" max="100" value="80"/></label>` +
     `</div>` +
     `<div class="btn-row" style="margin-top:6px;">` +
@@ -12342,9 +12550,14 @@ function mountV54SuiteCard() {
   $("btnV54Ecu12v")?.addEventListener("click", runCrossEcu12vCheck);
   $("btnV54SmartClr")?.addEventListener("click", runSmartDtcClear);
   $("btnV54PdfPack")?.addEventListener("click", exportServiceVisitPdfPack);
-  $("btnV54FwSnap")?.addEventListener("click", () => {
-    const res = v54CaptureFirmwareSnapshot();
-    if ($("v54FwOut")) $("v54FwOut").textContent = res.diffs.length ? `Firmware CHANGED: ${res.diffs.join(" · ")}` : `Saved baseline (${v54State.fwSnapshots.length} snapshot(s), non-PII).`;
+  $("btnV54FwSnap")?.addEventListener("click", async () => {
+    if ($("v54FwOut")) $("v54FwOut").textContent = "Reading non-PII ECU software IDs (F188/F187)...";
+    const res = await v54CaptureFirmwareSnapshot();
+    if ($("v54FwOut")) {
+      if (res.error) $("v54FwOut").textContent = res.error;
+      else if (res.diffs.length) $("v54FwOut").textContent = `Firmware CHANGED: ${res.diffs.join(" · ")}`;
+      else $("v54FwOut").textContent = `Saved ${res.rec?.source === "demo" ? "demo " : ""}baseline (${v54State.fwSnapshots.length} snapshot(s), non-PII).`;
+    }
   });
   $("btnV54Voice")?.addEventListener("click", () => {
     v54DashState.voiceOn = !v54DashState.voiceOn;
@@ -12353,16 +12566,18 @@ function mountV54SuiteCard() {
     if (v54DashState.voiceOn) v54SpeakOnce("test", "Voice alerts enabled.", 0);
   });
   $("btnV54AuxVerdict")?.addEventListener("click", () => {
-    const v = computeAux12vVerdict($("v54AuxRestIn")?.value, $("v54AuxLoadIn")?.value, state.atrv);
+    const v = computeAux12vVerdict($("v54AuxRestIn")?.value, $("v54AuxLoadIn")?.value, $("v54AuxReadyIn")?.value);
     if ($("v54AuxVerdictOut")) $("v54AuxVerdictOut").textContent = v.text;
   });
   $("v54ClimateSel")?.addEventListener("change", e => {
+    if (!CLIMATE_FACTORS[e.target.value]) return;
     v54DashState.climateMode = e.target.value;
     try { localStorage.setItem(LS_V54_CLIMATE, e.target.value); } catch (_) {}
     renderV54All();
   });
   $("v54SocTgtIn")?.addEventListener("change", e => {
     v54DashState.socTarget = Math.max(40, Math.min(100, Number(e.target.value) || 80));
+    e.target.value = String(v54DashState.socTarget);
     try { localStorage.setItem(LS_V54_SOC_TGT, String(v54DashState.socTarget)); } catch (_) {}
     renderV54CockpitPanels();
   });
@@ -12401,21 +12616,46 @@ function mountV54SuiteCard() {
     const btn = $("btnV54FgToggle");
     const wantOn = btn.textContent.includes("OFF");
     if (isAndroidBridge() && typeof window.AndroidBridge.setKeepAliveService === "function") {
-      window.AndroidBridge.setKeepAliveService(wantOn);
+      const ok = window.AndroidBridge.setKeepAliveService(wantOn);
+      if (wantOn && ok === false) {
+        btn.textContent = "BG Logging Service: OFF";
+        showToast("Grant Bluetooth permission first to start background logging.", 3000);
+        return;
+      }
+      setTimeout(syncV54FgToggleLabel, 350);
+      showToast(wantOn ? "Background trip logging service requested" : "Background logging service stopped", 2000);
+    } else {
+      showToast("Background foreground service is available in the Android APK.", 2400);
     }
-    btn.textContent = wantOn ? "BG Logging Service: ON" : "BG Logging Service: OFF";
-    showToast(wantOn ? "Background trip logging service requested" : "Background logging service stopped", 2000);
   });
   $("btnV54CsvImport")?.addEventListener("click", () => {
     const res = parseCustomPidCsv($("v54CsvIn")?.value || "");
     if (res.imported.length) {
-      state.aiCustomDids = (state.aiCustomDids || []).concat(res.imported);
+      const list = Array.isArray(state.aiCustomDids) ? [...state.aiCustomDids] : [];
+      for (const nd of res.imported) {
+        const idx = list.findIndex(x => x && x.ecu === nd.ecu && String(x.did).toUpperCase() === nd.did);
+        if (idx >= 0) list[idx] = nd;
+        else list.push(nd);
+      }
+      state.aiCustomDids = list;
       try { localStorage.setItem(LS_AI_NEW, JSON.stringify(state.aiCustomDids)); } catch (_) {}
+      if (typeof renderAiCustomReadings === "function") renderAiCustomReadings();
+      if (typeof renderAiActiveList === "function") renderAiActiveList();
     }
     if ($("v54CsvOut")) $("v54CsvOut").textContent = `Imported ${res.imported.length} · Rejected ${res.rejected.length}` + (res.rejected[0] ? ` (${res.rejected[0].reason})` : "");
   });
   $("v54PhotoIn")?.addEventListener("change", e => {
     const file = e.target.files?.[0]; if (!file) return;
+    if (!String(file.type || "").startsWith("image/")) {
+      showToast("Please select a PNG, JPEG, or WebP image file.", 2400);
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast("Image must be 10 MB or smaller.", 2600);
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = ev => {
       v54DashState.customPhotoUrl = ev.target.result;
@@ -12425,6 +12665,16 @@ function mountV54SuiteCard() {
     };
     reader.readAsDataURL(file);
   });
+}
+
+function syncV54FgToggleLabel() {
+  const btn = $("btnV54FgToggle");
+  if (!btn) return;
+  try {
+    if (isAndroidBridge() && typeof window.AndroidBridge.isKeepAliveRunning === "function") {
+      btn.textContent = window.AndroidBridge.isKeepAliveRunning() ? "BG Logging Service: ON" : "BG Logging Service: OFF";
+    }
+  } catch (_) {}
 }
 
 function renderV54CustomPhotoMarkers() {
@@ -12445,6 +12695,7 @@ function renderV54CustomPhotoMarkers() {
       el.style.left = m.x + "%"; el.style.top = m.y + "%";
     });
     el.addEventListener("pointerup", () => { drag = false; });
+    el.addEventListener("pointercancel", () => { drag = false; });
     wrap.appendChild(el);
   }
 }
@@ -12464,12 +12715,25 @@ function renderV54SuiteLabels() {
   if ($("btnV54Voice")) $("btnV54Voice").textContent = v54DashState.voiceOn ? v54T("voiceOn") : v54T("voiceOff");
 }
 
+function renderV54DeltaBar(dl) {
+  if (!dl || !$("v54DeltaBar")) return;
+  if (dl.first) {
+    $("v54DeltaBar").innerHTML = `<strong>${esc(v54T("scanDelta"))}:</strong> Baseline saved${dl.live ? "" : " (demo)"}! Run another scan to track changes.`;
+  } else {
+    const fmt = (v, u) => v == null ? "--" : `${v > 0 ? "+" : ""}${v}${u}`;
+    $("v54DeltaBar").innerHTML = `<strong>${esc(v54T("scanDelta"))}:</strong> SoH <code>${fmt(dl.dSoh, "%")}</code> · ΔV <code>${fmt(dl.dDv, " mV")}</code> · 12V <code>${fmt(dl.dAux, " V")}</code> · Active DTCs <code>${fmt(dl.dDtc, "")}</code>`;
+  }
+}
+
 function renderV54All() {
   renderV54SuiteLabels();
+  syncV54FgToggleLabel();
   const snap = v54ResolveTelemetry(state.currentSnap);
+  const vm = (state.currentSnap && typeof buildValMapFromSnap === "function") ? buildValMapFromSnap(state.currentSnap) : new Map();
+  const insulK = state.currentSnap?.insulationKOhm ?? (typeof gVal === "function" ? gVal(vm, "[BMS 3413]") : null) ?? null;
   const fair = computeFairHealthScore({
     soh: snap.sohPct ?? null,
-    insulK: state.currentSnap?.insulationKOhm ?? null,
+    insulK,
     auxV: snap.auxV ?? null,
     activeDtcs: (state.scannedDtcs || []).filter(d => !d.isEmpty && (d.st & 0x05)).length,
     dv: snap.cellSpreadMv ?? null
@@ -12483,7 +12747,8 @@ function renderV54All() {
   if ($("v54ChargeCurveBox")) $("v54ChargeCurveBox").innerHTML = buildChargingCurveSvg(v54State.activeCurve);
   if ($("v54RangeEstOut")) {
     const est = v54EstimateRealisticRange(snap.socPct);
-    $("v54RangeEstOut").innerHTML = `Realistic Range (${esc(est.modeName)}): <strong>~${est.km} km</strong> @ <code>${est.effWhKm} Wh/km</code>`;
+    const rngStr = est.km != null ? `~${est.km} km` : "-- km";
+    $("v54RangeEstOut").innerHTML = `Realistic Range (${esc(est.modeName)}): <strong>${rngStr}</strong> @ <code>${est.effWhKm} Wh/km</code>`;
   }
   if ($("v54MinMaxOut")) $("v54MinMaxOut").innerHTML = buildRolling60mSvg(v54State.rolling60m.soc, "#38bdf8", "%");
   if ($("v54DashGrid")) {
@@ -12504,57 +12769,97 @@ function renderV54All() {
   renderV54CockpitPanels();
 }
 
+window.v54ResetMemoryState = function () {
+  v54StopReplay();
+  v54State.lastEcu12v = [];
+  v54State.lastDeltaSnapId = null;
+  v54State.lastDeltaResult = null;
+  v54State.lastDemoScan = null;
+  v54State.rolling60m = { soc: [], packV: [], kw: [], auxV: [], tempC: [], dv: [] };
+  v54State.activeCurve = [];
+  v54State.fwSnapshots = [];
+  v54State.insulHistory = [];
+  v54State.chgSessions = [];
+  v54DashState.pins = [
+    { key: "SOC", label: "Battery SoC" },
+    { key: "PACK_V", label: "Pack Voltage" },
+    { key: "AUX_V", label: "12V Aux" },
+    { key: "CELL_DV", label: "Cell Spread ΔV" }
+  ];
+  v54DashState.voiceOn = false;
+  v54DashState.socTarget = 80;
+  v54DashState.climateMode = "city_ac";
+  v54DashState.lastSpokenAt = {};
+  v54DashState.alertFired = {};
+  v54DashState.customPhotoUrl = null;
+  v54DashState.perf = { state: "idle", t0: 0, t60: null, t100: null, regenPeak: 0 };
+  if ($("v54PhotoWrap")) $("v54PhotoWrap").style.display = "none";
+  if ($("v54PhotoImg")) $("v54PhotoImg").removeAttribute?.("src");
+  if ($("v54Ecu12vOut")) $("v54Ecu12vOut").innerHTML = "";
+  if ($("v54FwOut")) $("v54FwOut").textContent = "";
+  if ($("v54LangSel")) $("v54LangSel").value = "en";
+  if ($("v54ClimateSel")) $("v54ClimateSel").value = "city_ac";
+  if ($("v54SocTgtIn")) $("v54SocTgtIn").value = "80";
+  if ($("v54DeltaBar")) $("v54DeltaBar").innerHTML = "Run a scan (or Try Demo Car) to see <strong>Delta vs Last Scan</strong> &amp; Fair Health Score.";
+  renderV54All();
+};
+
 function initV54Suite() {
   v54LoadStores();
-  try { const ps = JSON.parse(localStorage.getItem(LS_V54_DASH_PINS) || "null"); if (Array.isArray(ps) && ps.length) v54DashState.pins = ps; } catch (_) {}
-  try { v54DashState.climateMode = localStorage.getItem(LS_V54_CLIMATE) || "city_ac"; } catch (_) {}
+  try { const ps = JSON.parse(localStorage.getItem(LS_V54_DASH_PINS) || "null"); if (Array.isArray(ps) && ps.length) v54DashState.pins = ps.filter(p => p && typeof p.key === "string" && typeof p.label === "string"); } catch (_) {}
+  try {
+    const cm = localStorage.getItem(LS_V54_CLIMATE) || "city_ac";
+    v54DashState.climateMode = CLIMATE_FACTORS[cm] ? cm : "city_ac";
+  } catch (_) {}
   try { v54DashState.voiceOn = localStorage.getItem(LS_V54_VOICE) === "1"; } catch (_) {}
-  try { v54DashState.socTarget = Number(localStorage.getItem(LS_V54_SOC_TGT)) || 80; } catch (_) {}
+  try {
+    const st = Number(localStorage.getItem(LS_V54_SOC_TGT));
+    v54DashState.socTarget = Number.isFinite(st) && st >= 40 && st <= 100 ? Math.round(st) : 80;
+  } catch (_) {}
   if ($("v54LangSel")) $("v54LangSel").value = v54Lang();
   upgradeAaCockpitDom();
   mountV54SuiteCard();
   if ($("v54SocTgtIn")) $("v54SocTgtIn").value = String(v54DashState.socTarget);
   if ($("v54ClimateSel")) $("v54ClimateSel").value = v54DashState.climateMode;
-  try {
-    if (isAndroidBridge() && typeof window.AndroidBridge.isKeepAliveRunning === "function" && window.AndroidBridge.isKeepAliveRunning()) {
-      if ($("btnV54FgToggle")) $("btnV54FgToggle").textContent = "BG Logging Service: ON";
-    }
-  } catch (_) {}
+  syncV54FgToggleLabel();
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncV54FgToggleLabel(); });
+  }
 
   window.__v54HandleLaunch = function (target) {
     try {
       if (target === "cockpit") {
-        if (typeof openCockpit === "function") openCockpit();
+        if (typeof window.openCockpit === "function") window.openCockpit();
+        else { $("aaCockpitModal")?.classList.add("open"); renderAaCockpit(); }
       } else if (target === "demo") {
         $("btnSim")?.click();
-      } else if (target && target.startsWith("tab")) {
-        document.querySelector(`.nav-btn[data-tab="${target}"]`)?.click();
+      } else if (target && target.startsWith("tab") && $(target)) {
+        if (typeof switchTab === "function") switchTab(target);
+        else document.querySelector(`.bnav button[data-tab="${target}"]`)?.click();
       }
     } catch (_) {}
   };
 
-  // Wrap renderAll & renderAaCockpit non-destructively so every scan/tick updates v5.4.0 modules!
-  if (typeof renderAll === "function" && !renderAll._v54Wrapped) {
-    const origRenderAll = renderAll;
-    renderAll = function (snap) {
-      const res = origRenderAll.apply(this, arguments);
+  // Wrap renderAllViews & renderAaCockpit non-destructively so every scan/tick updates v5.4.0 modules!
+  if (typeof renderAllViews === "function" && !renderAllViews._v54Wrapped) {
+    const origRenderAllViews = renderAllViews;
+    renderAllViews = function (valMap, wds, health, atrv) {
+      const res = origRenderAllViews.apply(this, arguments);
       try {
-        v54RecordRollingSample(snap);
-        v54CheckVoiceAlarms(snap);
-        v54UpdatePerfTimer(snap?.speedKmh, snap?.powerKw);
-        const dl = v54ComputeScanDelta(snap);
-        if (dl && $("v54DeltaBar")) {
-          if (dl.first) $("v54DeltaBar").innerHTML = `<strong>${v54T("scanDelta")}:</strong> Baseline saved! Run another scan to track changes.`;
-          else {
-            const fmt = (v, u) => v == null ? "--" : `${v > 0 ? "+" : ""}${v}${u}`;
-            $("v54DeltaBar").innerHTML = `<strong>${v54T("scanDelta")}:</strong> SoH <code>${fmt(dl.dSoh, "%")}</code> · ΔV <code>${fmt(dl.dDv, " mV")}</code> · 12V <code>${fmt(dl.dAux, " V")}</code> · Active DTCs <code>${fmt(dl.dDtc, "")}</code>`;
-          }
+        const snap = state.currentSnap;
+        if (snap) {
+          const t = v54ResolveTelemetry(snap);
+          v54RecordRollingSample(snap);
+          v54CheckVoiceAlarms(snap);
+          v54UpdatePerfTimer(t.speedKmh, t.powerKw);
+          const dl = v54ComputeScanDelta(snap);
+          renderV54DeltaBar(dl);
         }
         renderV54All();
       } catch (_) {}
       return res;
     };
-    renderAll._v54Wrapped = true;
+    renderAllViews._v54Wrapped = true;
   }
   if (typeof renderAaCockpit === "function" && !renderAaCockpit._v54Wrapped) {
     const origAa = renderAaCockpit;

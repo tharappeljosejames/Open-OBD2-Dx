@@ -39,16 +39,18 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Native Classic Bluetooth (SPP RFCOMM) and Bluetooth Low Energy (GATT UART)
- * bridge for Punch.ev Care Pro v5.2.0 WebView.
+ * bridge for Punch.ev Care Pro v5.4.0 WebView.
  *
  * Enforces the same strict read-only OBD2 command allowlist as the JavaScript
  * transport layer (defense in depth), plus native idle ATRV heartbeat,
@@ -60,6 +62,9 @@ public final class ObdBridge {
     private static final long KEEPALIVE_IDLE_MS = 15000L;
     private static final long KEEPALIVE_CHECK_SEC = 5L;
     private static final long WAKELOCK_TIMEOUT_MS = 60L * 60L * 1000L; // 60 min max safety bound
+    private static final int MAX_RX_BUF_CHARS = 65536;
+    private static final long BLE_SCAN_THROTTLE_MS = 400L;
+    private static final int BLE_SCAN_MAX_DEVICES = 120;
 
     private static final UUID SPP_UUID =
             UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
@@ -109,14 +114,15 @@ public final class ObdBridge {
     private final ExecutorService ioExec = Executors.newSingleThreadExecutor();
     private final ExecutorService connExec = Executors.newSingleThreadExecutor();
     private final ScheduledExecutorService keepAliveExec = Executors.newSingleThreadScheduledExecutor();
+    private final ConcurrentHashMap<String, Long> bleScanLastEmitMs = new ConcurrentHashMap<>();
     private PowerManager.WakeLock wakeLock;
 
     private BluetoothAdapter adapter;
-    private BluetoothLeScanner leScanner;
-    private ScanCallback scanCallback;
-    private Runnable stopScanRunnable;
+    private volatile BluetoothLeScanner leScanner;
+    private volatile ScanCallback scanCallback;
+    private volatile Runnable stopScanRunnable;
 
-    private volatile long connEpoch = 0;
+    private final AtomicLong connEpoch = new AtomicLong(0);
     private volatile long lastIoAtMs = 0;
     private volatile boolean isBleMode = false;
     private volatile boolean isConnected = false;
@@ -211,11 +217,11 @@ public final class ObdBridge {
 
     private void maybeSendKeepAlive() {
         if (!isConnected) return;
-        final long myEpoch = connEpoch;
+        final long myEpoch = connEpoch.get();
         if (System.currentTimeMillis() - lastIoAtMs < KEEPALIVE_IDLE_MS) return;
         try {
             ioExec.execute(() -> {
-                if (myEpoch != connEpoch || !isConnected) return;
+                if (myEpoch != connEpoch.get() || !isConnected) return;
                 if (System.currentTimeMillis() - lastIoAtMs < KEEPALIVE_IDLE_MS) return;
                 String safeCmd = assertSafeCommand("ATRV", false);
                 if (isBleMode) {
@@ -398,6 +404,7 @@ public final class ObdBridge {
             if (adapter == null) return "This device does not support Bluetooth.";
             if (!adapter.isEnabled()) return "Bluetooth is turned OFF. Enable Bluetooth and tap Rescan.";
             stopBleScan();
+            bleScanLastEmitMs.clear();
             leScanner = adapter.getBluetoothLeScanner();
             if (leScanner == null) return "BLE scanner unavailable on this device.";
             scanCallback = new ScanCallback() {
@@ -406,6 +413,13 @@ public final class ObdBridge {
                     if (result == null || result.getDevice() == null) return;
                     try {
                         BluetoothDevice d = result.getDevice();
+                        String addr = d.getAddress();
+                        if (addr == null || addr.isEmpty()) return;
+                        long now = System.currentTimeMillis();
+                        Long prev = bleScanLastEmitMs.get(addr);
+                        if (prev != null && now - prev < BLE_SCAN_THROTTLE_MS) return;
+                        if (prev == null && bleScanLastEmitMs.size() >= BLE_SCAN_MAX_DEVICES) return;
+                        bleScanLastEmitMs.put(addr, now);
                         String name = d.getName();
                         if ((name == null || name.isEmpty()) && result.getScanRecord() != null) {
                             name = result.getScanRecord().getDeviceName();
@@ -413,7 +427,7 @@ public final class ObdBridge {
                         if (name == null || name.trim().isEmpty()) name = "BLE Device";
                         JSONObject o = new JSONObject();
                         o.put("name", name);
-                        o.put("address", d.getAddress());
+                        o.put("address", addr);
                         o.put("rssi", result.getRssi());
                         o.put("isObd", OBD_NAME_PATTERN.matcher(name).find());
                         evalJs("window.__obdOnBleDevice && window.__obdOnBleDevice(" + o.toString() + ");");
@@ -439,17 +453,20 @@ public final class ObdBridge {
 
     @SuppressLint("MissingPermission")
     @JavascriptInterface
-    public void stopBleScan() {
-        if (stopScanRunnable != null) {
-            mainHandler.removeCallbacks(stopScanRunnable);
-            stopScanRunnable = null;
+    public synchronized void stopBleScan() {
+        Runnable r = stopScanRunnable;
+        stopScanRunnable = null;
+        if (r != null) {
+            mainHandler.removeCallbacks(r);
         }
+        BluetoothLeScanner scanner = leScanner;
+        ScanCallback cb = scanCallback;
+        scanCallback = null;
         try {
-            if (leScanner != null && scanCallback != null && hasBtPermissions()) {
-                leScanner.stopScan(scanCallback);
+            if (scanner != null && cb != null && hasBtPermissions()) {
+                scanner.stopScan(cb);
             }
         } catch (Throwable ignored) {}
-        scanCallback = null;
     }
 
     @SuppressLint("MissingPermission")
@@ -457,13 +474,17 @@ public final class ObdBridge {
     public void connectClassicBt(String address) {
         stopBleScan();
         disconnectInternal(false);
-        final long myEpoch = ++connEpoch;
+        final long myEpoch = connEpoch.incrementAndGet();
+        final String normAddr = address == null ? "" : address.trim().toUpperCase(Locale.ROOT);
         connExec.execute(() -> {
             BluetoothSocket sock = null;
             try {
                 if (!hasBtPermissions()) throw new SecurityException("Bluetooth permission required.");
                 if (adapter == null || !adapter.isEnabled()) throw new IOException("Bluetooth is turned OFF.");
-                BluetoothDevice dev = adapter.getRemoteDevice(address);
+                if (!BluetoothAdapter.checkBluetoothAddress(normAddr)) {
+                    throw new IllegalArgumentException("Invalid Bluetooth address.");
+                }
+                BluetoothDevice dev = adapter.getRemoteDevice(normAddr);
                 String name = dev.getName();
                 if (name == null || name.trim().isEmpty()) name = "Classic BT OBD2";
                 try { adapter.cancelDiscovery(); } catch (Throwable ignored) {}
@@ -498,18 +519,18 @@ public final class ObdBridge {
                 if (sock == null || !sock.isConnected()) {
                     throw new IOException("Could not open RFCOMM socket" + (lastErr != null ? ": " + lastErr.getMessage() : ""));
                 }
-                if (myEpoch != connEpoch) {
+                if (myEpoch != connEpoch.get()) {
                     closeQuietly(sock);
                     return;
                 }
                 classicSocket = sock;
                 classicIn = sock.getInputStream();
                 classicOut = sock.getOutputStream();
-                markConnected(name, address, false);
+                markConnected(name, normAddr, false);
                 emitConnectResult(true, name, "");
             } catch (Throwable t) {
                 closeQuietly(sock);
-                if (myEpoch == connEpoch) {
+                if (myEpoch == connEpoch.get()) {
                     emitConnectResult(false, "", t.getMessage() != null ? t.getMessage() : "Classic BT connect failed");
                 }
             }
@@ -521,17 +542,21 @@ public final class ObdBridge {
     public void connectBle(String address) {
         stopBleScan();
         disconnectInternal(false);
-        final long myEpoch = ++connEpoch;
+        final long myEpoch = connEpoch.incrementAndGet();
+        final String normAddr = address == null ? "" : address.trim().toUpperCase(Locale.ROOT);
         bleConnectEpoch = myEpoch;
         bleConnecting = true;
         connExec.execute(() -> {
             try {
                 if (!hasBtPermissions()) throw new SecurityException("Bluetooth permission required.");
                 if (adapter == null || !adapter.isEnabled()) throw new IOException("Bluetooth is turned OFF.");
-                BluetoothDevice dev = adapter.getRemoteDevice(address);
+                if (!BluetoothAdapter.checkBluetoothAddress(normAddr)) {
+                    throw new IllegalArgumentException("Invalid Bluetooth address.");
+                }
+                BluetoothDevice dev = adapter.getRemoteDevice(normAddr);
                 String name = dev.getName();
                 bleDeviceName = (name == null || name.trim().isEmpty()) ? "BLE OBD2" : name;
-                lastAddr = address == null ? "" : address;
+                lastAddr = normAddr;
                 lastName = bleDeviceName;
                 isBleMode = true;
                 bleTx = null;
@@ -545,13 +570,13 @@ public final class ObdBridge {
                 BluetoothGattCallback cb = new BleGattCb(myEpoch);
                 BluetoothGatt g = dev.connectGatt(activity, false, cb, BluetoothDevice.TRANSPORT_LE);
                 if (g == null) throw new IOException("connectGatt returned null");
-                if (myEpoch != connEpoch) {
+                if (myEpoch != connEpoch.get()) {
                     try { g.close(); } catch (Throwable ignored) {}
                     return;
                 }
                 gatt = g;
             } catch (Throwable t) {
-                if (myEpoch == connEpoch) {
+                if (myEpoch == connEpoch.get()) {
                     bleConnecting = false;
                     emitConnectResult(false, "", t.getMessage() != null ? t.getMessage() : "BLE connect failed");
                 }
@@ -569,9 +594,9 @@ public final class ObdBridge {
             emitResp(reqId, "", false, se.getMessage());
             return;
         }
-        final long myEpoch = connEpoch;
+        final long myEpoch = connEpoch.get();
         ioExec.execute(() -> {
-            if (myEpoch != connEpoch || !isConnected) {
+            if (myEpoch != connEpoch.get() || !isConnected) {
                 emitResp(reqId, "", false, "Bluetooth adapter disconnected");
                 return;
             }
@@ -605,7 +630,7 @@ public final class ObdBridge {
             StringBuilder sb = new StringBuilder();
             byte[] buf = new byte[512];
             long deadline = System.currentTimeMillis() + timeoutMs;
-            while (System.currentTimeMillis() < deadline && myEpoch == connEpoch && isConnected) {
+            while (System.currentTimeMillis() < deadline && myEpoch == connEpoch.get() && isConnected) {
                 BluetoothSocket sock = classicSocket;
                 if (sock == null || !sock.isConnected()) throw new IOException("Classic BT socket closed");
                 if (in.available() > 0) {
@@ -624,24 +649,28 @@ public final class ObdBridge {
                             }
                             return;
                         }
-                        sb.append(ch);
+                        if (sb.length() < MAX_RX_BUF_CHARS) {
+                            sb.append(ch);
+                        }
                     }
                 } else {
                     Thread.sleep(4);
                 }
             }
-            if (myEpoch != connEpoch || !isConnected) {
-                emitResp(reqId, "", false, "Bluetooth disconnected");
+            if (myEpoch != connEpoch.get() || !isConnected) {
+                if (!isKeepAlive) emitResp(reqId, "", false, "Bluetooth disconnected");
                 return;
             }
-            lastIoAtMs = System.currentTimeMillis();
             String partial = sb.toString().trim();
+            if (!isKeepAlive || !partial.isEmpty()) {
+                lastIoAtMs = System.currentTimeMillis();
+            }
             if (!isKeepAlive) {
                 emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
             }
         } catch (Throwable t) {
-            if (myEpoch == connEpoch) {
-                disconnectInternal(true, "Classic BT connection dropped: " + t.getMessage());
+            if (myEpoch == connEpoch.get()) {
+                disconnectInternal(true, "Classic BT connection dropped: " + t.getMessage(), false);
                 if (!isKeepAlive) {
                     emitResp(reqId, "", false, "Classic BT I/O error: " + t.getMessage());
                 }
@@ -655,7 +684,7 @@ public final class ObdBridge {
             BluetoothGatt g = gatt;
             BluetoothGattCharacteristic tx = bleTx;
             if (g == null || tx == null) {
-                emitResp(reqId, "", false, "BLE UART disconnected");
+                if (!isKeepAlive) emitResp(reqId, "", false, "BLE UART disconnected");
                 return;
             }
             byte[] payload = (cmd + "\r").getBytes(StandardCharsets.US_ASCII);
@@ -665,7 +694,7 @@ public final class ObdBridge {
             }
             int chunk = Math.max(20, bleWriteChunk);
             for (int off = 0; off < payload.length; off += chunk) {
-                if (myEpoch != connEpoch || !isConnected) {
+                if (myEpoch != connEpoch.get() || !isConnected) {
                     throw new IOException("BLE disconnected");
                 }
                 int end = Math.min(payload.length, off + chunk);
@@ -691,11 +720,18 @@ public final class ObdBridge {
                 }
                 long wEnd = System.currentTimeMillis() + 1200;
                 synchronized (bleWaitLock) {
-                    while (bleWritePending && System.currentTimeMillis() < wEnd && myEpoch == connEpoch && isConnected) {
+                    while (bleWritePending && System.currentTimeMillis() < wEnd && myEpoch == connEpoch.get() && isConnected) {
                         bleWaitLock.wait(25);
                     }
+                    boolean timedOutWrite = bleWritePending;
                     int wStat = bleWriteStatus;
                     bleWritePending = false;
+                    if (myEpoch != connEpoch.get() || !isConnected) {
+                        throw new IOException("BLE disconnected");
+                    }
+                    if (timedOutWrite) {
+                        throw new IOException("BLE write timed out");
+                    }
                     if (wStat != BluetoothGatt.GATT_SUCCESS) {
                         throw new IOException("BLE write rejected (status " + wStat + ")");
                     }
@@ -704,7 +740,7 @@ public final class ObdBridge {
 
             long deadline = System.currentTimeMillis() + timeoutMs;
             synchronized (bleWaitLock) {
-                while (myEpoch == connEpoch && isConnected) {
+                while (myEpoch == connEpoch.get() && isConnected) {
                     int pIdx = bleBuf.indexOf(">");
                     if (pIdx >= 0) {
                         lastIoAtMs = System.currentTimeMillis();
@@ -723,13 +759,15 @@ public final class ObdBridge {
                     bleWaitLock.wait(Math.min(rem, 40));
                 }
                 bleWaitingPrompt = false;
-                if (myEpoch != connEpoch || !isConnected) {
-                    emitResp(reqId, "", false, "BLE disconnected");
+                if (myEpoch != connEpoch.get() || !isConnected) {
+                    if (!isKeepAlive) emitResp(reqId, "", false, "BLE disconnected");
                     return;
                 }
-                lastIoAtMs = System.currentTimeMillis();
                 String partial = bleBuf.toString().trim();
                 bleBuf.setLength(0);
+                if (!isKeepAlive || !partial.isEmpty()) {
+                    lastIoAtMs = System.currentTimeMillis();
+                }
                 if (!isKeepAlive) {
                     emitResp(reqId, partial.isEmpty() ? "NO DATA" : partial, true, "");
                 }
@@ -739,13 +777,17 @@ public final class ObdBridge {
                 bleWaitingPrompt = false;
                 bleWritePending = false;
             }
-            if (myEpoch == connEpoch && !isKeepAlive) {
-                emitResp(reqId, "", false, "BLE I/O error: " + t.getMessage());
+            if (myEpoch == connEpoch.get()) {
+                disconnectInternal(true, "BLE connection dropped: " + t.getMessage(), false);
+                if (!isKeepAlive) {
+                    emitResp(reqId, "", false, "BLE I/O error: " + t.getMessage());
+                }
             }
         }
     }
 
     private void handleKeepAliveAtrv(String raw) {
+        if (!isConnected) return;
         double v = parseAtrvVoltage(raw);
         if (!Double.isNaN(v)) {
             VehicleTelemetryState.updateAuxVoltage(v);
@@ -761,19 +803,19 @@ public final class ObdBridge {
 
     public void shutdown() {
         stopBleScan();
-        disconnectInternal(false);
+        disconnectInternal(false, "Shutdown", true);
         keepAliveExec.shutdownNow();
         ioExec.shutdownNow();
         connExec.shutdownNow();
     }
 
     private void disconnectInternal(boolean notifyJs) {
-        disconnectInternal(notifyJs, "Bluetooth disconnected");
+        disconnectInternal(notifyJs, "Bluetooth disconnected", false);
     }
 
     @SuppressLint("MissingPermission")
-    private void disconnectInternal(boolean notifyJs, String reason) {
-        connEpoch++;
+    private void disconnectInternal(boolean notifyJs, String reason, boolean immediateClose) {
+        connEpoch.incrementAndGet();
         boolean wasConn = isConnected || bleConnecting;
         isConnected = false;
         bleConnecting = false;
@@ -799,7 +841,7 @@ public final class ObdBridge {
             try {
                 if (hasBtPermissions()) g.disconnect();
             } catch (Throwable ignored) {}
-            if (ioExec.isShutdown()) {
+            if (immediateClose || ioExec.isShutdown()) {
                 try { g.close(); } catch (Throwable ignored) {}
             } else {
                 mainHandler.postDelayed(() -> {
@@ -862,7 +904,7 @@ public final class ObdBridge {
         @SuppressLint("MissingPermission")
         @Override
         public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
-            if (myEpoch != connEpoch) return;
+            if (myEpoch != connEpoch.get()) return;
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 try {
                     if (!g.requestMtu(247)) {
@@ -871,9 +913,9 @@ public final class ObdBridge {
                 } catch (Throwable t) {
                     try { g.discoverServices(); } catch (Throwable ignored) {}
                 }
-            } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+            } else if (newState == BluetoothProfile.STATE_DISCONNECTED || status != BluetoothGatt.GATT_SUCCESS) {
                 boolean duringConnect = bleConnecting && bleConnectEpoch == myEpoch;
-                disconnectInternal(!duringConnect, "BLE adapter disconnected (status " + status + ")");
+                disconnectInternal(!duringConnect, "BLE adapter disconnected (status " + status + ")", false);
                 if (duringConnect) {
                     emitConnectResult(false, "", "BLE device disconnected during setup (status " + status + ")");
                 }
@@ -883,7 +925,7 @@ public final class ObdBridge {
         @SuppressLint("MissingPermission")
         @Override
         public void onMtuChanged(BluetoothGatt g, int mtu, int status) {
-            if (myEpoch != connEpoch) return;
+            if (myEpoch != connEpoch.get()) return;
             if (status == BluetoothGatt.GATT_SUCCESS && mtu >= 23) {
                 bleWriteChunk = Math.max(20, Math.min(240, mtu - 3));
             }
@@ -896,7 +938,7 @@ public final class ObdBridge {
         @SuppressLint("MissingPermission")
         @Override
         public void onServicesDiscovered(BluetoothGatt g, int status) {
-            if (myEpoch != connEpoch) return;
+            if (myEpoch != connEpoch.get()) return;
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 disconnectInternal(false);
                 emitConnectResult(false, "", "BLE service discovery error (" + status + ")");
@@ -981,7 +1023,7 @@ public final class ObdBridge {
 
         @Override
         public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor descriptor, int status) {
-            if (myEpoch != connEpoch || !bleConnecting) return;
+            if (myEpoch != connEpoch.get() || !bleConnecting) return;
             bleConnecting = false;
             if (status == BluetoothGatt.GATT_SUCCESS) {
                 try { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH); } catch (Throwable ignored) {}
@@ -1018,11 +1060,13 @@ public final class ObdBridge {
         }
 
         private void handleNotify(byte[] data) {
-            if (data == null || data.length == 0 || myEpoch != connEpoch) return;
+            if (data == null || data.length == 0 || myEpoch != connEpoch.get()) return;
             String chunk = new String(data, StandardCharsets.US_ASCII).replace("\0", "");
             synchronized (bleWaitLock) {
                 if (bleWaitingPrompt) {
-                    bleBuf.append(chunk);
+                    if (bleBuf.length() + chunk.length() <= MAX_RX_BUF_CHARS) {
+                        bleBuf.append(chunk);
+                    }
                     if (chunk.indexOf('>') >= 0) {
                         bleWaitLock.notifyAll();
                     }
