@@ -2106,11 +2106,24 @@ tr.tappable-row:hover{background:var(--info-bg);}
             <span id="aiEndpointCapPill" class="pill warn">Chrome / Web Only</span>
           </div>
           <div id="aiEndpointNote" style="font-size:11px;color:var(--dim);margin-bottom:6px;"></div>
+          <div id="aiProviderPresets" class="btn-row" style="margin-bottom:6px;">
+            <button id="aiPresetGemini" type="button" class="btn xs">Gemini</button>
+            <button id="aiPresetOpenAI" type="button" class="btn xs">OpenAI</button>
+            <button id="aiPresetOllama" type="button" class="btn xs">Local Ollama</button>
+            <button id="aiPresetCustom" type="button" class="btn xs">Custom HTTPS</button>
+          </div>
           <div class="btn-row" style="margin-bottom:6px;">
             <input id="aiEndpointUrl" type="text" placeholder="http://127.0.0.1:11434/v1/chat/completions" value="http://127.0.0.1:11434/v1/chat/completions" style="flex:1;min-width:210px;" />
-            <input id="aiEndpointModel" type="text" placeholder="Model (e.g. qwen2.5-coder:7b)" style="width:180px;" />
-            <input id="aiEndpointKey" type="password" placeholder="API key (memory-only)" autocomplete="off" style="width:165px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12.5px;" />
+            <input id="aiEndpointModel" type="text" placeholder="Model (e.g. qwen2.5-coder:7b)" value="qwen2.5-coder:7b" style="width:180px;" />
+            <input id="aiEndpointKey" type="password" placeholder="API key (RAM-only)" autocomplete="off" style="width:165px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12.5px;" />
             <button id="btnAiSendLocal" type="button" class="btn sm">🔌 Send Previewed Prompt</button>
+          </div>
+          <div id="aiRawReplyWrap" style="display:none;margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:11.5px;">AI Reply (Review carefully — never auto-applied)</strong>
+              <span id="aiReplyStatusPill" class="pill ok">Received</span>
+            </div>
+            <pre id="aiRawReply" class="ai-pre" style="max-height:180px;"></pre>
           </div>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;">
@@ -9921,6 +9934,9 @@ function saveAiStores() {
 
 function setAiMode(on) {
   state.aiMode = !!on;
+  if (!state.aiMode && $("aiEndpointKey")) {
+    $("aiEndpointKey").value = "";
+  }
   if ($("btnAiToggle")) {
     $("btnAiToggle").textContent = state.aiMode ? "🔓 AI Armed (Lock)" : "🔒 AI Locked";
     $("btnAiToggle").className = "pill clickable " + (state.aiMode ? "warn" : "ok");
@@ -9936,14 +9952,14 @@ function setAiMode(on) {
 function renderAiEndpointStatus() {
   const isApk = isAndroidNative();
   if ($("aiEndpointCapPill")) {
-    $("aiEndpointCapPill").textContent = isApk ? "Blocked (Zero-INTERNET APK)" : "Chrome / LAN Ready";
+    $("aiEndpointCapPill").textContent = isApk ? "Blocked (Zero-INTERNET APK)" : "Chrome / HTTPS Ready";
     $("aiEndpointCapPill").className = "pill " + (isApk ? "warn" : "info");
   }
   if ($("btnAiSendLocal")) $("btnAiSendLocal").disabled = isApk;
   if ($("aiEndpointNote")) {
     $("aiEndpointNote").textContent = isApk
-      ? "Disabled inside the offline Android APK because zero android.permission.INTERNET is declared. Use Share to AI App / Copy Prompt above, or open standalone assets/index.html in Chrome to reach a LAN Ollama / LM Studio endpoint."
-      : "Optional direct POST to localhost / LAN Ollama or OpenAI-compatible HTTPS endpoint. API key stays in memory only (never saved). You will confirm the exact payload before every send.";
+      ? "Disabled inside the offline Android APK because zero android.permission.INTERNET is declared. Use Share to AI App / Copy Prompt above, or open standalone assets/index.html in Chrome to reach an HTTPS or loopback localhost/127.0.0.1 Ollama endpoint."
+      : "Optional direct POST from browser to HTTPS OpenAI-compatible endpoint or loopback localhost/127.0.0.1 Ollama. API key stays in RAM only (never saved) and clears when AI Assist locks. You will confirm the exact payload before every send.";
   }
 }
 
@@ -10204,47 +10220,66 @@ function renderAiActiveList() {
   }));
 }
 
+function validateAiEndpointUrl(urlStr) {
+  let parsed;
+  try { parsed = new URL(String(urlStr || "").trim()); } catch(_) { return { ok: false, msg: "Invalid endpoint URL." }; }
+  const host = (parsed.hostname || "").toLowerCase();
+  if (!host) return { ok: false, msg: "Endpoint URL must include a host." };
+  const isLoopback = host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+  if (parsed.protocol === "https:" || (parsed.protocol === "http:" && isLoopback)) {
+    return { ok: true, parsed };
+  }
+  return { ok: false, msg: "Only HTTPS endpoints (or loopback http://localhost / 127.0.0.1 for local Ollama) are allowed." };
+}
+
 async function sendToAiLocalEndpoint() {
   if (!state.aiMode) { showToast("Unlock AI Assist Mode first.", 2200); return; }
   if (isAndroidNative()) {
     showToast("Disabled in zero-INTERNET APK. Use Share/Copy or open standalone assets/index.html in Chrome.", 3500);
     return;
   }
-  const urlStr = ($("aiEndpointUrl")?.value || "").trim();
-  let parsed;
-  try { parsed = new URL(urlStr); } catch(_) { showToast("Invalid endpoint URL.", 2200); return; }
-  const host = parsed.hostname.toLowerCase();
-  const isLan = host === "localhost" || host === "127.0.0.1" || host === "::1" || /^192\.168\.\d+\.\d+$/.test(host) || /^10\.\d+\.\d+\.\d+$/.test(host);
-  if (!(parsed.protocol === "https:" || (parsed.protocol === "http:" && isLan))) {
-    showToast("Only HTTPS or local LAN HTTP (localhost/192.168.*/10.*) endpoints are allowed.", 3500);
-    return;
-  }
+  const v = validateAiEndpointUrl($("aiEndpointUrl")?.value || "");
+  if (!v.ok) { showToast(v.msg, 3500); return; }
+  const parsed = v.parsed;
   if (!state.aiLastPrompt) { showToast("Click Build Scrubbed Prompt first.", 2000); return; }
-  if (!confirm(`Send ${state.aiLastPrompt.length} scrubbed characters to ${parsed.origin}${parsed.pathname}?
-
-Review the prompt preview first — API key stays in memory only.`)) return;
-  const model = ($("aiEndpointModel")?.value || "").trim() || "gpt-4o-mini";
+  if (!confirm(`Send ${state.aiLastPrompt.length} scrubbed characters to ${parsed.origin}${parsed.pathname}?\n\nReview the prompt preview first — API key stays in RAM only.`)) return;
+  const model = ($("aiEndpointModel")?.value || "").trim() || "qwen2.5-coder:7b";
   const key = ($("aiEndpointKey")?.value || "").trim();
   const headers = { "Content-Type": "application/json" };
   if (key) headers["Authorization"] = `Bearer ${key}`;
+  const btn = $("btnAiSendLocal");
+  if (btn) btn.disabled = true;
   try {
-    showToast("Sending scrubbed prompt to local/HTTPS endpoint...", 2000);
+    showToast(`Sending scrubbed prompt to ${parsed.hostname}...`, 2200);
     const resp = await fetch(parsed.toString(), {
       method: "POST",
       headers,
       body: JSON.stringify({ model, temperature: 0.1, messages: [{ role:"user", content: state.aiLastPrompt }] })
     });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    const reply = data?.choices?.[0]?.message?.content || data?.message?.content || data?.response || "";
+    const status = resp.status;
+    const rawText = await resp.text();
+    if (!resp.ok) {
+      if ($("aiRawReplyWrap")) $("aiRawReplyWrap").style.display = "block";
+      if ($("aiRawReply")) $("aiRawReply").textContent = `HTTP ${status}: ${rawText.slice(0, 2000)}`;
+      if ($("aiReplyStatusPill")) { $("aiReplyStatusPill").textContent = `Error ${status || ""}`.trim(); $("aiReplyStatusPill").className = "pill err"; }
+      throw new Error(`HTTP ${status}`);
+    }
+    let data = null;
+    try { data = JSON.parse(rawText); } catch(_) {}
+    const reply = data?.choices?.[0]?.message?.content || data?.message?.content || data?.response || rawText;
     if (!reply) throw new Error("Empty response");
+    if ($("aiRawReplyWrap")) $("aiRawReplyWrap").style.display = "block";
+    if ($("aiRawReply")) $("aiRawReply").textContent = reply;
+    if ($("aiReplyStatusPill")) { $("aiReplyStatusPill").textContent = `HTTP ${status || 200}`; $("aiReplyStatusPill").className = "pill ok"; }
     if ($("aiPatchInput")) $("aiPatchInput").value = reply;
     const val = validateAiPatch(reply);
     state.aiPendingPatch = val;
     renderAiPatchPreview(val);
-    showToast("AI reply loaded — review & approve before applying.", 3000);
+    showToast("AI reply loaded & previewed — review carefully before applying.", 3200);
   } catch (e) {
     showToast(`Endpoint failed: ${e.message}`, 3500);
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -15079,6 +15114,16 @@ function init() {
     if (!state.aiLastPrompt) { showToast("Build a scrubbed prompt first.", 1800); return; }
     downloadBlob(state.aiLastPrompt, `TataEV_AI_Prompt_${new Date().toISOString().slice(0,10)}.txt`, "text/plain");
   });
+  const setAiPreset = (url, model, agentKey) => {
+    if ($("aiEndpointUrl")) $("aiEndpointUrl").value = url;
+    if ($("aiEndpointModel")) $("aiEndpointModel").value = model;
+    if (agentKey && $("aiAgentSel")) $("aiAgentSel").value = agentKey;
+    showToast(`Preset loaded: ${model || "Custom HTTPS"}`, 1600);
+  };
+  $("aiPresetGemini")?.addEventListener("click", () => setAiPreset("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-2.5-flash", "gemini"));
+  $("aiPresetOpenAI")?.addEventListener("click", () => setAiPreset("https://api.openai.com/v1/chat/completions", "gpt-4o-mini", "chatgpt"));
+  $("aiPresetOllama")?.addEventListener("click", () => setAiPreset("http://127.0.0.1:11434/v1/chat/completions", "qwen2.5-coder:7b", "ollama"));
+  $("aiPresetCustom")?.addEventListener("click", () => setAiPreset("https://", "", "generic"));
   $("btnAiSendLocal")?.addEventListener("click", sendToAiLocalEndpoint);
   $("btnAiValidate")?.addEventListener("click", () => {
     const res = validateAiPatch($("aiPatchInput")?.value || "");
@@ -15522,7 +15567,7 @@ function init() {
   $("btnStop")?.addEventListener("click", () => { state.abort = true; $("btnStop").disabled = true; logLine("Stopping scan cleanly...", "l-sys"); });
   $("btnPrint")?.addEventListener("click", () => {
     if (isAndroidBridge() && typeof window.AndroidBridge.printPage === "function") {
-      try { window.AndroidBridge.printPage("PunchEV_Health_Report"); return; } catch(_) {}
+      try { window.AndroidBridge.printPage("PunchEV_Diagnostic_Summary"); return; } catch(_) {}
     }
     window.print();
   });

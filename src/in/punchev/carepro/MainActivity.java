@@ -446,7 +446,7 @@ public final class MainActivity extends Activity {
                     if (webView == null || isFinishing() || isDestroyed()) return;
                     PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                     if (pm == null) return;
-                    String title = sanitizeFilename(jobName == null || jobName.trim().isEmpty() ? "PunchEV_Health_Report" : jobName.trim());
+                    String title = sanitizeFilename(jobName == null || jobName.trim().isEmpty() ? "PunchEV_Diagnostic_Summary" : jobName.trim());
                     PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(title);
                     pm.print(title, adapter, new PrintAttributes.Builder().build());
                 } catch (Throwable ignored) {}
@@ -650,9 +650,7 @@ public final class MainActivity extends Activity {
                 String u = url.trim();
                 boolean ok = u.startsWith("mailto:")
                         || u.equals("https://github.com/tharappeljosejames/punchev-care-pro")
-                        || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro/")
-                        || u.equals("https://github.com/tharappeljosejames/punchev-care-pro-ai")
-                        || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro-ai/");
+                        || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro/");
                 if (!ok) return false;
                 Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
                 view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

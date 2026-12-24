@@ -1,6 +1,6 @@
 # Local Auto-Improve, Formula Solver & Trend Forecast (`v5.2.0-auto`)
 
-This branch (`feat/local-auto-improve`) extends `feat/online-ai-assist` exclusively inside the **private** repository [`tharappeljosejames/punchev-care-pro-ai`](https://github.com/tharappeljosejames/punchev-care-pro-ai). Public `main` (`punchev-care-pro`) remains **100% offline** with zero `INTERNET` permission.
+This module is part of the unified **100% offline** `main` branch of [`tharappeljosejames/punchev-care-pro`](https://github.com/tharappeljosejames/punchev-care-pro), keeping zero `INTERNET` permission and `allowBackup="false"`.
 
 ## Features Added
 
