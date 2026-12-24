@@ -87,6 +87,28 @@ jobs:
             const csvZero = sb.parseCustomPidCsv('Z,Z,223400,A,-10,0,C,785');
             if (csvZero.imported[0].max !== 0) throw new Error('parseCustomPidCsv coerced max=0');
             console.log('Audit regression checks: PASSED');
+            await vm.runInContext(`(async () => {
+              state.atrv = 11.1;
+              state.currentSnap = { id: 1, values: [{ id: 2, val: 65, hex: '028A' }, { id: 9, val: 48, hex: '58' }, { id: 19, val: 350, hex: '015E' }], watchdogs: { rules: [{ n: 'Battery Heat & Cooling Evenness', level: 'err', label: 'Action Needed', msg: 'Hot pack' }] } };
+              state.scannedDtcs = [{ ecu: 'BMS', base: 'P0AA6', ftb: '00', st: 0x05, desc: 'Isolation Fault', isEmpty: false }];
+              const iss = collectDetectedIssues(buildValMapFromSnap(state.currentSnap), state.currentSnap.watchdogs, 11.1);
+              if (iss.counts.crit < 2 || iss.counts.warn < 1) throw new Error('collectDetectedIssues missed crit/warn');
+              if (iss.crit.some(x => !x.steps || !x.steps.length)) throw new Error('Missing manual fix steps');
+              const np = v54BuildNotifPayload(state.currentSnap);
+              if (!np.title.includes('65%') || !np.shortText.includes('11.10V') || !np.bigText.includes('Updated:')) throw new Error('Rich notif missing fields');
+              transport = new SimObdTransport('ready');
+              state.mon.running = true; state.mon.cycle = 2;
+              state.mon.lastVals = new Map([[2, 72], [128, 42]]);
+              state.mon.lastHex = new Map([[2, '02D0'], [128, '0175']]);
+              updateMonButtons(); updateUiLocks();
+              if (document.getElementById('btnDisc').disabled) throw new Error('btnDisc disabled during live polling');
+              window.__v54OnMonitorTick(new Map(), 13.94, null);
+              if (state.currentSnap.values.find(r => r.id === 2)?.val !== 72) throw new Error('Live monitor tick did not merge SoC');
+              localStorage.setItem('punchev_v54_autopilot', '{"enabled":false}');
+              eraseAllLocalData();
+              if (localStorage.getItem('punchev_v54_autopilot') !== null) throw new Error('DPDP erase missed punchev_v54_autopilot');
+              console.log('Auto-Pilot, Live Cockpit, Rich Notif & Anomaly checks: PASSED');
+            })()`, sb);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 

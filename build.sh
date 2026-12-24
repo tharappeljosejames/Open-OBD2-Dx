@@ -6,7 +6,7 @@ SDK="${ANDROID_HOME:-/opt/android-sdk}"
 BT="${SDK}/build-tools/${BUILD_TOOLS_VERSION:-35.0.0}"
 PLATFORM="${SDK}/platforms/android-35/android.jar"
 OUT="${ROOT}/build"
-APK_OUT="${1:-${ROOT}/build/TataEV_Care_Pro_v5_4_0.apk}"
+APK_OUT="${1:-${ROOT}/build/TataEV_Care_Pro_v5_4_1.apk}"
 KS_PATH="${KEYSTORE_PATH:-${ROOT}/build-keystore.jks}"
 KS_ALIAS="${KEYSTORE_ALIAS:-punchev}"
 KS_PASS="${KEYSTORE_PASS:-android}"
@@ -39,8 +39,8 @@ echo "[2/6] Linking resources, manifest & assets (aapt2)..."
   --manifest "${ROOT}/AndroidManifest.xml" \
   --min-sdk-version 26 \
   --target-sdk-version 35 \
-  --version-code 540 \
-  --version-name "5.4.0" \
+  --version-code 541 \
+  --version-name "5.4.1" \
   -A "${ROOT}/assets" \
   --java "${OUT}/gen" \
   -o "${OUT}/unaligned.apk" \

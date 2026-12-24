@@ -256,6 +256,11 @@ function renderV54CockpitPanels() {
     $("aaHudAux").textContent = auxV != null ? `12V ${auxV.toFixed(2)}V` : "12V --V";
     $("aaHudAux").className = auxV != null && auxV < 12.4 ? "hud-err" : "hud-ok";
   }
+  if ($("btnAaLive")) {
+    const monLive = !!(state.mon && state.mon.running && !state.mon.paused);
+    const v360Live = !!(state.veh360 && state.veh360.live);
+    $("btnAaLive").textContent = (monLive || v360Live) ? "Stop Live" : "Start Live";
+  }
 }
 
 // Mount unified Pro EV Suite card on Health tab + hooks into Tech & DTC tabs
@@ -269,7 +274,7 @@ function mountV54SuiteCard() {
   card.id = "v54SuiteCard";
   card.innerHTML =
     `<div class="chead">` +
-    `<h2 class="ctitle" id="v54SuiteHeading">⚡ Pro EV Diagnostic Suite (v5.4.0)</h2>` +
+    `<h2 class="ctitle" id="v54SuiteHeading">⚡ Pro EV Diagnostic Suite (v5.4.1)</h2>` +
     `<select id="v54LangSel" aria-label="Language" style="font-size:11px;padding:3px 7px;">` +
     Object.entries(V54_I18N).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join("") +
     `</select></div>` +
@@ -520,7 +525,7 @@ function renderV54Ecu12v() {
 }
 
 function renderV54SuiteLabels() {
-  if ($("v54SuiteHeading")) $("v54SuiteHeading").textContent = `⚡ ${v54T("suiteTitle")} (v5.4.0)`;
+  if ($("v54SuiteHeading")) $("v54SuiteHeading").textContent = `⚡ ${v54T("suiteTitle")} (v5.4.1)`;
   if ($("btnV54Ecu12v")) $("btnV54Ecu12v").textContent = v54T("ecu12v");
   if ($("btnV54SmartClr")) $("btnV54SmartClr").textContent = v54T("smartClear");
   if ($("btnV54PdfPack")) $("btnV54PdfPack").textContent = v54T("pdfPack");
@@ -613,6 +618,7 @@ window.v54ResetMemoryState = function () {
   if ($("v54ClimateSel")) $("v54ClimateSel").value = "city_ac";
   if ($("v54SocTgtIn")) $("v54SocTgtIn").value = "80";
   if ($("v54DeltaBar")) $("v54DeltaBar").innerHTML = "Run a scan (or Try Demo Car) to see <strong>Delta vs Last Scan</strong> &amp; Fair Health Score.";
+  if (typeof window.v54ResetAutoPilotState === "function") window.v54ResetAutoPilotState();
   renderV54All();
 };
 
@@ -682,5 +688,6 @@ function initV54Suite() {
     };
     renderAaCockpit._v54Wrapped = true;
   }
+  if (typeof window.initAutoPilotSuite === "function") window.initAutoPilotSuite();
   renderV54All();
 }

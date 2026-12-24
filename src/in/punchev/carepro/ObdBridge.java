@@ -50,7 +50,7 @@ import java.util.regex.Pattern;
 
 /**
  * Native Classic Bluetooth (SPP RFCOMM) and Bluetooth Low Energy (GATT UART)
- * bridge for Punch.ev Care Pro v5.4.0 WebView.
+ * bridge for Punch.ev Care Pro v5.4.1 WebView.
  *
  * Enforces the same strict read-only OBD2 command allowlist as the JavaScript
  * transport layer (defense in depth), plus native idle ATRV heartbeat,
@@ -799,6 +799,11 @@ public final class ObdBridge {
     public void disconnect() {
         stopBleScan();
         disconnectInternal(false);
+    }
+
+    void disconnectWithReason(String reason) {
+        stopBleScan();
+        disconnectInternal(true, reason == null || reason.isEmpty() ? "Disconnected from notification" : reason, false);
     }
 
     public void shutdown() {

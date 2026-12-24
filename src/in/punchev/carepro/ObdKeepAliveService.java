@@ -11,25 +11,52 @@ import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
 
+import java.lang.ref.WeakReference;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 /**
- * Opt-in foreground service (connectedDevice) that keeps OBD2 polling & live
- * telemetry logging alive under aggressive OEM battery managers (MIUI/HyperOS,
- * ColorOS, OneUI, OriginOS), and posts live EV status + charge-target alerts.
+ * Foreground service (connectedDevice) that keeps OBD2 polling & live telemetry
+ * alive under aggressive OEM battery managers (MIUI/HyperOS, ColorOS, OneUI, OriginOS),
+ * displays a rich persistent notification (SoC, 12V Aux, kW, Range, Date/Time, Issues)
+ * with a Disconnect action, and posts high-priority charge & safety alerts.
  */
 public final class ObdKeepAliveService extends Service {
+    public interface DisconnectHandler {
+        void onDisconnectRequested();
+    }
+
     public static final String CH_LOGGER = "punchev_keepalive_v1";
     public static final String CH_ALERTS = "punchev_charge_alerts_v1";
     public static final int ID_LOGGER = 5401;
     public static final int ID_ALERT  = 5402;
-    public static final String ACTION_START  = "in.punchev.carepro.action.START_LOGGER";
-    public static final String ACTION_STOP   = "in.punchev.carepro.action.STOP_LOGGER";
-    public static final String ACTION_UPDATE = "in.punchev.carepro.action.UPDATE_LOGGER";
-    public static final String EXTRA_TEXT    = "extra_text";
+    public static final String ACTION_START      = "in.punchev.carepro.action.START_LOGGER";
+    public static final String ACTION_STOP       = "in.punchev.carepro.action.STOP_LOGGER";
+    public static final String ACTION_UPDATE     = "in.punchev.carepro.action.UPDATE_LOGGER";
+    public static final String ACTION_DISCONNECT = "in.punchev.carepro.action.DISCONNECT_ALL";
+    public static final String EXTRA_TITLE       = "extra_title";
+    public static final String EXTRA_TEXT        = "extra_text";
+    public static final String EXTRA_BIG_TEXT    = "extra_big_text";
 
     private static volatile boolean running = false;
+    private static volatile String lastTitle = null;
+    private static volatile String lastText = null;
+    private static volatile String lastBigText = null;
+    private static volatile WeakReference<DisconnectHandler> disconnectHandlerRef = new WeakReference<>(null);
 
     public static boolean isRunning() {
         return running;
+    }
+
+    public static void setDisconnectHandler(DisconnectHandler handler) {
+        disconnectHandlerRef = new WeakReference<>(handler);
+    }
+
+    public static void clearDisconnectHandler(DisconnectHandler handler) {
+        if (handler == null || disconnectHandlerRef.get() == handler) {
+            disconnectHandlerRef = new WeakReference<>(null);
+        }
     }
 
     public static void ensureChannels(Context ctx) {
@@ -41,7 +68,7 @@ public final class ObdKeepAliveService extends Service {
                     "Live EV Trip Logger",
                     NotificationManager.IMPORTANCE_LOW
             );
-            log.setDescription("Keeps Bluetooth OBD2 logging active with SoC, kW, and 12V status.");
+            log.setDescription("Keeps Bluetooth OBD2 logging active with SoC, 12V Aux, kW, date/time, and Disconnect.");
             log.setShowBadge(false);
             nm.createNotificationChannel(log);
         }
@@ -51,7 +78,7 @@ public final class ObdKeepAliveService extends Service {
                     "EV Charge & Safety Alerts",
                     NotificationManager.IMPORTANCE_HIGH
             );
-            alert.setDescription("Alerts when charging reaches your target SoC, low battery, or low 12V aux.");
+            alert.setDescription("Alerts when charging reaches your target SoC, low battery, low 12V aux, or critical fault.");
             alert.enableVibration(true);
             nm.createNotificationChannel(alert);
         }
@@ -64,6 +91,7 @@ public final class ObdKeepAliveService extends Service {
             if (nm == null) return;
             Intent tap = new Intent(ctx, MainActivity.class);
             tap.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            tap.putExtra("extra_open_cockpit", false);
             PendingIntent pi = PendingIntent.getActivity(
                     ctx, 2, tap, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification n = new Notification.Builder(ctx, CH_ALERTS)
@@ -78,30 +106,87 @@ public final class ObdKeepAliveService extends Service {
         } catch (Throwable ignored) {}
     }
 
-    private Notification buildLoggerNotification(String text) {
-        Intent open = new Intent(this, MainActivity.class);
+    private static String formatNow() {
+        return new SimpleDateFormat("dd MMM yyyy · HH:mm:ss", Locale.getDefault()).format(new Date());
+    }
+
+    private static String[] buildFallbackContent() {
+        VehicleTelemetryState.Snapshot s = VehicleTelemetryState.getLatest();
+        String nowStr = formatNow();
+        String shortTime = new SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).format(new Date());
+        String soc = !Double.isNaN(s.socPct) ? (Math.round(s.socPct) + "%") : "--%";
+        String aux = !Double.isNaN(s.auxV) ? String.format(Locale.US, "%.2fV", s.auxV) : "--V";
+        String kw = !Double.isNaN(s.powerKw) ? String.format(Locale.US, "%+.1f kW", s.powerKw) : "-- kW";
+        String rng = !Double.isNaN(s.estRangeKm) ? ("~" + Math.round(s.estRangeKm) + " km") : "-- km";
+        String temp = !Double.isNaN(s.maxTempC) ? (Math.round(s.maxTempC) + "°C") : "--°C";
+        String dv = !Double.isNaN(s.cellSpreadMv) ? (Math.round(s.cellSpreadMv) + " mV") : "-- mV";
+        String title = s.connected
+                ? ("Punch.ev · SoC " + soc + " · 12V " + aux)
+                : "Punch.ev Care Pro · Connecting...";
+        String text = "SoC " + soc + " · 12V " + aux + " · " + kw + " · " + shortTime;
+        String big = "SoC: " + soc + "  |  Range: " + rng + "  |  Power: " + kw + "\n"
+                + "12V Aux: " + aux + "  |  Temp: " + temp + "  |  ΔV: " + dv + "\n"
+                + "Updated: " + nowStr;
+        return new String[]{title, text, big};
+    }
+
+    public static Notification buildLoggerNotification(Context ctx, String title, String text, String bigText) {
+        String[] fb = buildFallbackContent();
+        String useTitle = (title == null || title.trim().isEmpty()) ? fb[0] : title.trim();
+        String useText = (text == null || text.trim().isEmpty()) ? fb[1] : text.trim();
+        String useBig = (bigText == null || bigText.trim().isEmpty()) ? (useText + "\nUpdated: " + formatNow()) : bigText.trim();
+
+        Intent open = new Intent(ctx, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        open.putExtra("extra_open_cockpit", true);
         PendingIntent openPi = PendingIntent.getActivity(
-                this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Intent stop = new Intent(this, ObdKeepAliveService.class);
-        stop.setAction(ACTION_STOP);
-        PendingIntent stopPi = PendingIntent.getService(
-                this, 1, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent disc = new Intent(ctx, ObdKeepAliveService.class);
+        disc.setAction(ACTION_DISCONNECT);
+        PendingIntent discPi = PendingIntent.getService(
+                ctx, 1, disc, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        android.graphics.drawable.Icon stopIcon = android.graphics.drawable.Icon.createWithResource(
-                this, android.R.drawable.ic_menu_close_clear_cancel);
-        Notification.Action stopAct = new Notification.Action.Builder(stopIcon, "Stop", stopPi).build();
+        android.graphics.drawable.Icon discIcon = android.graphics.drawable.Icon.createWithResource(
+                ctx, android.R.drawable.ic_menu_close_clear_cancel);
+        Notification.Action discAct = new Notification.Action.Builder(discIcon, "Disconnect", discPi).build();
 
-        return new Notification.Builder(this, CH_LOGGER)
+        android.graphics.drawable.Icon viewIcon = android.graphics.drawable.Icon.createWithResource(
+                ctx, android.R.drawable.ic_menu_view);
+        Notification.Action cockpitAct = new Notification.Action.Builder(viewIcon, "Cockpit", openPi).build();
+
+        return new Notification.Builder(ctx, CH_LOGGER)
                 .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-                .setContentTitle("Punch.ev Care Pro · Logging Active")
-                .setContentText(text == null || text.isEmpty() ? "Monitoring OBD2 telemetry & 12V aux" : text)
+                .setContentTitle(useTitle)
+                .setContentText(useText)
+                .setStyle(new Notification.BigTextStyle()
+                        .setBigContentTitle(useTitle)
+                        .bigText(useBig)
+                        .setSummaryText("Live OBD2 · Tap for Cockpit"))
+                .setWhen(System.currentTimeMillis())
+                .setShowWhen(true)
                 .setContentIntent(openPi)
-                .addAction(stopAct)
+                .addAction(discAct)
+                .addAction(cockpitAct)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .build();
+    }
+
+    public static void updateIfRunning(Context ctx, String title, String text, String bigText) {
+        if (ctx == null) return;
+        if (title != null && !title.trim().isEmpty()) lastTitle = title.trim();
+        if (text != null && !text.trim().isEmpty()) lastText = text.trim();
+        if (bigText != null && !bigText.trim().isEmpty()) lastBigText = bigText.trim();
+        if (!running) return;
+        try {
+            ensureChannels(ctx);
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.notify(ID_LOGGER, buildLoggerNotification(ctx, lastTitle, lastText, lastBigText));
+            }
+        } catch (Throwable ignored) {}
     }
 
     public static boolean hasConnectedDevicePermission(Context ctx) {
@@ -116,19 +201,34 @@ public final class ObdKeepAliveService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         ensureChannels(this);
         String action = intent != null ? intent.getAction() : ACTION_START;
-        if (ACTION_STOP.equals(action)) {
+        if (ACTION_DISCONNECT.equals(action) || ACTION_STOP.equals(action)) {
+            boolean shouldDisconnect = ACTION_DISCONNECT.equals(action);
             running = false;
+            lastTitle = null;
+            lastText = null;
+            lastBigText = null;
+            if (shouldDisconnect) {
+                DisconnectHandler h = disconnectHandlerRef.get();
+                if (h != null) {
+                    try { h.onDisconnectRequested(); } catch (Throwable ignored) {}
+                }
+            }
             try { stopForeground(STOP_FOREGROUND_REMOVE); } catch (Throwable ignored) {}
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.cancel(ID_LOGGER);
+            } catch (Throwable ignored) {}
             stopSelf();
             return START_NOT_STICKY;
         }
+        String title = intent != null ? intent.getStringExtra(EXTRA_TITLE) : null;
         String text = intent != null ? intent.getStringExtra(EXTRA_TEXT) : null;
-        if (text == null || text.isEmpty()) {
-            VehicleTelemetryState.Snapshot s = VehicleTelemetryState.getLatest();
-            text = (!Double.isNaN(s.socPct) ? ("SoC " + Math.round(s.socPct) + "% · ") : "")
-                    + (!Double.isNaN(s.auxV) ? ("12V " + String.format(java.util.Locale.US, "%.2fV", s.auxV)) : "Standby");
-        }
-        Notification notif = buildLoggerNotification(text);
+        String big = intent != null ? intent.getStringExtra(EXTRA_BIG_TEXT) : null;
+        if (title != null && !title.trim().isEmpty()) lastTitle = title.trim();
+        if (text != null && !text.trim().isEmpty()) lastText = text.trim();
+        if (big != null && !big.trim().isEmpty()) lastBigText = big.trim();
+
+        Notification notif = buildLoggerNotification(this, lastTitle, lastText, lastBigText);
         if (ACTION_UPDATE.equals(action) && running) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.notify(ID_LOGGER, notif);

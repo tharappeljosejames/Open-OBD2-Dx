@@ -2,6 +2,15 @@
 
 All notable changes to **Punch.ev Care Pro** are documented here.
 
+## v5.4.1 — Auto-Pilot Diagnostics, Live Cockpit Sync, Rich Disconnect Notification & Manual Fix Guides (2026-12-24)
+### Added
+- **Auto-Start Persistent Notification with Rich EV Info & Working Disconnect (`ObdKeepAliveService.java`, `MainActivity.java`, `ObdBridge.java`):** Automatically starts on Bluetooth connect (Classic BT, BLE, Web BT/Serial, and auto-reconnect) and stops cleanly on disconnect. Uses `BigTextStyle` + `updateLiveNotificationRich()` to show **SoC%**, **12V Aux V**, **kW / Speed**, **Est. Range**, **Max Pack Temp**, **Cell Spread ΔV**, **Active Issue Count**, and **Date + Time** (`dd MMM yyyy · HH:mm:ss`), with **Disconnect** (`ACTION_DISCONNECT` → actually closes Bluetooth socket and notifies JS) and **Cockpit** (`extra_open_cockpit = true`) actions.
+- **Auto-Pilot Post-Connect Pipeline (`src/web/06-auto-pilot-diagnostics.js`):** Connecting Bluetooth now automatically runs **1. All Sensors Snapshot** (configurable `All Sensors` / `Deep EV` / `Fast Core`, respects learned unsupported DIDs) → **2. Multi-ECU DTC Scan (`DTC_SCAN_ECUS`)** → **3. Non-PII Firmware IDs (`F188`/`F187`)** → **4. Live Background Polling**, guarded strictly by Read-Only defaults and the 12V Aux Guard. Includes **Auto-Scan on Connect** toggle, step pills, **Run Full Auto**, **Stop**, and **Open Cockpit** buttons; `Disconnect` stays enabled even while background polling is active.
+- **Automatic Out-of-Range Error Flagging & Parked-Safe Manual Fix Guide (`#autoIssuesCard`):** Automatically aggregates active/pending/historical DTCs (`buildDtcGuidance()`), safety watchdogs, and every out-of-range sensor reading (`assessReading()`), downgrading unconfirmed `WATCHLIST` scaling mismatches to **Verify Formula** to prevent false criticals. Displays collapsible manual fix steps (12V Aux, Cell Balance, Over/Under Voltage, Pack Temp, HV Insulation/PTC, AC/DC Port Pin Heat, Motor/Inverter, AC Mains, HVIL/Brake/Key Fob, generic ranges) with **Inspect Live ↗**, **Copy Fix Steps**, live Cockpit `#aaIssueBadge`, and single-shot native critical alerts.
+
+### Fixed
+- **Live Digital Cockpit & Android Auto Polling Sync:** Wired `window.__v54OnMonitorTick()` inside `runMonitorLoop()` to merge live `state.mon.lastVals` into `state.currentSnap` / `state.currentDecoded` (preserving earlier full-scan DIDs without spamming `localStorage` history), refresh `syncVeh360FromDecoded()`, `renderAaCockpit()`, `renderV54CockpitPanels()`, `syncCarTelemetryToNative()`, rolling charts, voice/charge alarms, performance timer, anomaly guide, and rich persistent notification every cycle. Rebound Cockpit **Start Live** (`#btnAaLive`) to run full `startOrResumeMonitor()` polling instead of exterior-only 360° DIDs.
+
 ## v5.4.0 — Revamped Digital Cockpit, Persistent Service, Charge Alerts & Pro EV Suite (2026-12-24)
 ### Fixed
 - **Codebase Audit & Hardening Fixes:**

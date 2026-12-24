@@ -394,7 +394,7 @@ function exportServiceVisitPdfPack() {
     .map(d => `${d.ecu} ${d.base}(${d.ftb}) [0x${d.st.toString(16).toUpperCase().padStart(2, "0")}] — ${d.desc}`);
   const txt = [
     `=== SERVICE VISIT DIAGNOSTIC PACK (NON-OEM) ===`,
-    `App: Punch.ev Care Pro v5.4.0 | Date: ${new Date().toISOString()}`,
+    `App: Punch.ev Care Pro v5.4.1 | Date: ${new Date().toISOString()}`,
     `Vehicle: ${state.vehicleNick || m.name} (${m.name}, ${m.capKwh} kWh)`,
     `Fair Health Score: ${fair.score != null ? fair.score + "/100 (" + fair.grade + ")" : "Incomplete"} (${fair.incompleteCount} incomplete not penalized)`,
     `12V Aux: ${state.atrv != null ? state.atrv.toFixed(2) + " V" : "Not read"} | Insulation: ${ins.msg}`,

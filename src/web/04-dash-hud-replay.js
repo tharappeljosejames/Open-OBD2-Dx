@@ -78,19 +78,35 @@ function v54PostNativeAlert(tag, title, body, active) {
 }
 
 function v54PushLiveNotif(snap, force = false) {
-  if (!snap || snap._isReplay || (typeof isLiveConn === "function" && !isLiveConn())) return;
+  if (snap && snap._isReplay) return;
+  if (typeof isLiveConn === "function" && !isLiveConn()) return;
   const now = Date.now();
-  if (!force && now - v54DashState.lastNotifAt < 5000) return;
+  if (!force && now - v54DashState.lastNotifAt < 2500) return;
   v54DashState.lastNotifAt = now;
   try {
-    if (isAndroidBridge() && typeof window.AndroidBridge.updateLiveNotification === "function") {
+    if (!isAndroidBridge()) return;
+    if (typeof window.v54BuildNotifPayload === "function") {
+      const p = window.v54BuildNotifPayload(snap);
+      if (typeof window.AndroidBridge.updateLiveNotificationRich === "function") {
+        window.AndroidBridge.updateLiveNotificationRich(p.title, p.shortText, p.bigText);
+        return;
+      }
+      if (typeof window.AndroidBridge.updateLiveNotification === "function") {
+        window.AndroidBridge.updateLiveNotification(p.shortText);
+        return;
+      }
+    }
+    if (snap && typeof window.AndroidBridge.updateLiveNotification === "function") {
       const t = typeof v54ResolveTelemetry === "function" ? v54ResolveTelemetry(snap) : snap;
+      const d = new Date();
+      const stamp = d.toLocaleDateString([], { day: "2-digit", month: "short" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
       const parts = [];
       if (t.socPct != null) parts.push(`SoC ${Math.round(t.socPct)}%`);
-      if (t.powerKw != null) parts.push(`${t.powerKw > 0 ? "+" : ""}${t.powerKw.toFixed(1)} kW`);
       if (t.auxV != null) parts.push(`12V ${t.auxV.toFixed(2)}V`);
+      if (t.powerKw != null) parts.push(`${t.powerKw > 0 ? "+" : ""}${t.powerKw.toFixed(1)} kW`);
       if (t.maxTempC != null) parts.push(`${Math.round(t.maxTempC)}°C`);
-      if (parts.length) window.AndroidBridge.updateLiveNotification(parts.join(" · "));
+      parts.push(stamp);
+      window.AndroidBridge.updateLiveNotification(parts.join(" · "));
     }
   } catch (_) {}
 }

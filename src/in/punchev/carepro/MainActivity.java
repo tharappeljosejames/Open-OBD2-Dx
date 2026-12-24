@@ -46,7 +46,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * Full-screen offline WebView shell for Punch.ev Care Pro v5.4.0.
+ * Full-screen offline WebView shell for Punch.ev Care Pro v5.4.1.
  * Zero INTERNET permission & allowBackup=false; only local assets are loaded.
  * Shares non-PII live telemetry with Android Auto via VehicleTelemetryState
  * and supports opt-in foreground logging, charge alerts, TTS, and Quick Tile.
@@ -104,6 +104,7 @@ public final class MainActivity extends Activity {
         configureWebView();
 
         obdBridge = new ObdBridge(this, webView);
+        ObdKeepAliveService.setDisconnectHandler(notifDisconnectHandler);
         webView.addJavascriptInterface(obdBridge, "AndroidObd");
         webView.addJavascriptInterface(new NativeBridge(), "AndroidBridge");
 
@@ -117,6 +118,23 @@ public final class MainActivity extends Activity {
         captureLaunchIntent(getIntent());
         webView.loadUrl(ASSET_URL);
         root.requestApplyInsets();
+    }
+
+    private final ObdKeepAliveService.DisconnectHandler notifDisconnectHandler = this::handleNotificationDisconnect;
+
+    private void handleNotificationDisconnect() {
+        ObdBridge bridge = obdBridge;
+        if (bridge != null) {
+            bridge.disconnectWithReason("Disconnected from notification");
+        }
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__obdOnDisconnect && window.__obdOnDisconnect('Disconnected from notification');",
+                        null
+                );
+            }
+        });
     }
 
     @Override
@@ -331,6 +349,14 @@ public final class MainActivity extends Activity {
             obdBridge.shutdown();
             obdBridge = null;
         }
+        ObdKeepAliveService.clearDisconnectHandler(notifDisconnectHandler);
+        try {
+            if (ObdKeepAliveService.isRunning()) {
+                Intent stopSvc = new Intent(this, ObdKeepAliveService.class);
+                stopSvc.setAction(ObdKeepAliveService.ACTION_STOP);
+                startService(stopSvc);
+            }
+        } catch (Throwable ignored) {}
         if (tts != null) {
             try { tts.stop(); tts.shutdown(); } catch (Throwable ignored) {}
             tts = null;
@@ -486,7 +512,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "5.4.0";
+            return "5.4.1";
         }
 
         @JavascriptInterface
@@ -557,13 +583,17 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void updateLiveNotification(String text) {
-            if (!ObdKeepAliveService.isRunning()) return;
-            try {
-                Intent svc = new Intent(MainActivity.this, ObdKeepAliveService.class);
-                svc.setAction(ObdKeepAliveService.ACTION_UPDATE);
-                svc.putExtra(ObdKeepAliveService.EXTRA_TEXT, text == null ? "" : text);
-                startService(svc);
-            } catch (Throwable ignored) {}
+            ObdKeepAliveService.updateIfRunning(MainActivity.this, null, text == null ? "" : text, null);
+        }
+
+        @JavascriptInterface
+        public void updateLiveNotificationRich(String title, String shortText, String bigText) {
+            ObdKeepAliveService.updateIfRunning(
+                    MainActivity.this,
+                    title == null ? "" : title,
+                    shortText == null ? "" : shortText,
+                    bigText == null ? "" : bigText
+            );
         }
 
         @JavascriptInterface
