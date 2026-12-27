@@ -772,7 +772,7 @@ async function runOllamaAutoReview() {
     return;
   }
   copyTextSafe(prompt);
-  showToast("Scrubbed AI review prompt ready & copied — share to any AI app manually (100% offline APK).", 3400);
+  showToast("Scrubbed AI review prompt ready & copied — share manually or use Online Direct Connect.", 3400);
 }
 
 function initAutoImproveLab() {

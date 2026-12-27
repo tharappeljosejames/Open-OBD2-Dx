@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "thermal-signifier-hk4jk",
+    "production": "thermal-signifier-hk4jk"
+  }
+}

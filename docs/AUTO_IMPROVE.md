@@ -1,6 +1,6 @@
 # Local Auto-Improve, Formula Solver & Trend Forecast (`v5.2.0-auto`)
 
-This module is part of the unified **100% offline** `main` branch of [`tharappeljosejames/punchev-care-pro`](https://github.com/tharappeljosejames/punchev-care-pro), keeping zero `INTERNET` permission and `allowBackup="false"`.
+This module is part of [`tharappeljosejames/Open-OBD2-Dx`](https://github.com/tharappeljosejames/Open-OBD2-Dx) (`v6.1.0`), running locally by default (`Online Direct Connection` defaults `OFF`, `android:usesCleartextTraffic="false"`, `android:allowBackup="false"`).
 
 ## Features Added
 
@@ -32,9 +32,9 @@ This module is part of the unified **100% offline** `main` branch of [`tharappel
 - **Full Audit Log (`punchev_auto_improve_log_v1`):** Logs timestamp, sensor, old → new equation, source, confidence, `RMSE` before/after, and mode (`auto`/`manual`) with **1-tap Undo** per entry.
 - **Mandatory sandbox check:** Every generated expression passes `evalEquationSafe()` and physical range bounds. Secret/stalling DIDs (`CAL_PRIVACY_EXCLUDE_DIDS`) and dangerous UDS commands remain permanently blocked in JS and native Java.
 
-### 5. Offline Scrubbed AI Review Prompt Handoff (Zero `INTERNET`)
-- Packages scrubbed auto-analysis findings, calibration bit-mask hypotheses, and active overrides into a `punchev_ai_patch_v1` prompt and copies it locally for manual sharing to any AI app.
-- Strictly zero network permission (`main` APK never opens sockets). Imported AI patches remain **preview-only** until you explicitly approve them.
+### 5. Scrubbed AI Review Prompt Handoff (Offline Default, Optional Online)
+- Packages scrubbed auto-analysis findings, calibration bit-mask hypotheses, and active overrides into a `punchev_ai_patch_v1` prompt and copies it locally for manual sharing to any AI app (or authenticated HTTPS submission when Online Direct Connection is toggled ON).
+- Imported and returned AI patches remain **preview-only** until you explicitly approve them.
 
 ## Data Erasure & Backups
 - All three new keys (`punchev_auto_samples_v1`, `punchev_auto_improve_log_v1`, `punchev_auto_cfg_v1`) are included in Full App Backup v2 and permanently wiped by **Tech → Legal, Privacy & Data Rights → Erase All Local Data**.

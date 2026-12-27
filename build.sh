@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+RELEASE_MODE=0
+if [[ "${1:-}" == "--release" ]]; then
+  RELEASE_MODE=1
+  shift
+fi
+
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SDK="${ANDROID_HOME:-/opt/android-sdk}"
 BT="${SDK}/build-tools/${BUILD_TOOLS_VERSION:-35.0.0}"
 PLATFORM="${SDK}/platforms/android-35/android.jar"
 OUT="${ROOT}/build"
-APK_OUT="${1:-${ROOT}/build/TataEV_Care_Pro_v6_0_0.apk}"
+APK_OUT="${1:-${ROOT}/build/TataEV_Care_Pro_v6_1_0.apk}"
 KS_PATH="${KEYSTORE_PATH:-${ROOT}/build-keystore.jks}"
 KS_ALIAS="${KEYSTORE_ALIAS:-punchev}"
 KS_PASS="${KEYSTORE_PASS:-android}"
@@ -22,8 +28,22 @@ if [[ ! -f "$PLATFORM" ]]; then
   exit 1
 fi
 
+USING_DEV_KS=0
+if [[ "$KS_PATH" == "${ROOT}/build-keystore.jks" || "$KS_PASS" == "android" ]]; then
+  USING_DEV_KS=1
+fi
+if [[ "$RELEASE_MODE" -eq 1 && "$USING_DEV_KS" -eq 1 ]]; then
+  echo "ERROR: --release refused: local dev keystore or default password detected!" >&2
+  echo "Set KEYSTORE_PATH, KEYSTORE_ALIAS, and KEYSTORE_PASS to your production release keystore." >&2
+  exit 1
+fi
+if [[ "$RELEASE_MODE" -eq 1 && ! -f "$KS_PATH" ]]; then
+  echo "ERROR: --release keystore not found at: $KS_PATH" >&2
+  exit 1
+fi
+
 if [[ -f "${ROOT}/scripts/bundle_web.py" ]]; then
-  echo "[0/6] Bundling modular src/web/ into assets/index.html..."
+  echo "[0/6] Syncing SSOT audit-core & bundling modular src/web/ into assets/index.html..."
   python3 "${ROOT}/scripts/bundle_web.py"
 fi
 
@@ -39,8 +59,8 @@ echo "[2/6] Linking resources, manifest & assets (aapt2)..."
   --manifest "${ROOT}/AndroidManifest.xml" \
   --min-sdk-version 26 \
   --target-sdk-version 35 \
-  --version-code 600 \
-  --version-name "6.0.0" \
+  --version-code 610 \
+  --version-name "6.1.0" \
   -A "${ROOT}/assets" \
   --java "${OUT}/gen" \
   -o "${OUT}/unaligned.apk" \
@@ -87,6 +107,12 @@ mkdir -p "$(dirname "$APK_OUT")"
   --out "$APK_OUT" \
   "${OUT}/aligned.apk"
 
-"$BT/apksigner" verify --verbose "$APK_OUT"
+CERT_OUT=$("$BT/apksigner" verify --verbose --print-certs "$APK_OUT")
+echo "$CERT_OUT"
+CERT_SHA=$(echo "$CERT_OUT" | awk '/Signer #1 certificate SHA-256 digest:/{print $NF; exit}')
+echo "SIGNER SHA-256: ${CERT_SHA:-unknown}"
+if [[ "$USING_DEV_KS" -eq 1 ]]; then
+  echo "WARNING: Signed with LOCAL DEV KEYSTORE — do NOT publish this APK as an in-place upgrade!" >&2
+fi
 ls -lh "$APK_OUT"
 echo "BUILD SUCCESS: $APK_OUT"

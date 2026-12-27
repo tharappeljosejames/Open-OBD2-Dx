@@ -1,10 +1,17 @@
-# Build outputs & local signing keys (NEVER commit private keystores)
+# Build outputs & local signing keys (NEVER commit private keystores or secrets)
 build/
+build/*.apk
 *.apk
 !releases/*.apk
 *.idsig
 *.jks
 *.keystore
+*.p12
+*service-account*.json
+.env
+.env.*
+backend/node_modules/
+node_modules/
 local.properties
 .DS_Store
 __pycache__/

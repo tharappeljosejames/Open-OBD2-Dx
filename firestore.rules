@@ -1,0 +1,187 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection diagnosticReports (auto ID, server-created via Admin SDK only):
+//     ownerId: string (required, immutable, <=128)
+//     modelId: string (required, immutable, ^[a-z0-9_]+$, <=48)
+//     capKwh: number (required, immutable, 5..200)
+//     appVersion: string (optional, immutable, <=32)
+//     summary: string (required, 1..2000)
+//     issueCount, oorCount, industryCount, capacityCount: int (optional, immutable, 0..500)
+//     escalateToDeveloper: bool (required; coupled to triageStatus on owner update, immutable on admin update)
+//     triageStatus: string (required, in ['open','escalated','triaged','fixed','closed'])
+//     developerNote: string (optional, <=1000; immutable on owner update)
+//     createdAt: string (required, immutable, ISO-8601 UTC Z)
+//     updatedAt: string (required, ISO-8601 UTC Z)
+//   Collection aiPatchHistory (auto ID, server-written only):
+//     ownerId, reportId, modelId, source, patchFormat, patchJson, overrideCount, createdAt
+//   Collection appReleases (doc ID e.g. 'latest', server-written only):
+//     version, versionCode, tag, apkUrl, sha256, releaseNotes, publishedAt, updatedAt
+//   Collection userSettings (doc ID == uid):
+//     uid: string (required, immutable, == doc ID & request.auth.uid)
+//     modelId: string (required, ^[a-z0-9_]+$, <=48)
+//     onlineSyncEnabled: bool (required)
+//     autoCheckUpdates: bool (required)
+//     updatedAt: string (required, ISO-8601 UTC Z)
+//   Collection systemCache (server-only): all client access denied.
+//   Collection userQuotas (server-only): all client access denied.
+//
+// Access Matrix:
+//   diagnosticReports: get/list -> owner OR verified developer (escalateToDeveloper == true);
+//                      create -> server only (false; enforces server-side scrubbing & audit authority);
+//                      update -> owner (only while status in open/escalated; coupled escalate/triage/updatedAt; summary immutable)
+//                                OR verified developer (only escalated docs; triageStatus in escalated/triaged/fixed/closed; no revert from fixed/closed to escalated/triaged);
+//                      delete -> owner only (note: full erasure incl. linked aiPatchHistory uses DELETE /api/reports/mine).
+//   aiPatchHistory:    get/list -> owner only; create/update/delete -> server only (false).
+//   appReleases:       get -> authenticated users for 'latest' doc only; list/write -> denied.
+//   userSettings:      get/create/update/delete -> owner only (uid == userId); list -> denied.
+//   systemCache:       read/write -> server only (false).
+//   userQuotas:        read/write -> server only (false).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.get('email', '') == 'tharappeljosejames@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isIsoTimestamp(ts) {
+      return ts is string
+        && ts.size() >= 20
+        && ts.size() <= 32
+        && ts.matches('^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d([.]\\d{1,6})?Z$');
+    }
+
+    function validNonNegInt(data, field) {
+      return !(field in data) || (data[field] is int && data[field] >= 0 && data[field] <= 500);
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+          'ownerId', 'modelId', 'capKwh', 'summary',
+          'escalateToDeveloper', 'triageStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'modelId', 'capKwh', 'appVersion', 'summary',
+          'issueCount', 'oorCount', 'industryCount', 'capacityCount',
+          'escalateToDeveloper', 'triageStatus', 'developerNote',
+          'createdAt', 'updatedAt'
+        ])
+        && validStr(data.ownerId, 128) && data.ownerId.size() > 0
+        && validStr(data.modelId, 48) && data.modelId.matches('^[a-z0-9_]+$')
+        && data.capKwh is number && data.capKwh >= 5 && data.capKwh <= 200
+        && (!('appVersion' in data) || (validStr(data.appVersion, 32) && data.appVersion.size() > 0))
+        && validStr(data.summary, 2000) && data.summary.size() > 0 && data.summary.matches('(?s).*\\S.*')
+        && validNonNegInt(data, 'issueCount')
+        && validNonNegInt(data, 'oorCount')
+        && validNonNegInt(data, 'industryCount')
+        && validNonNegInt(data, 'capacityCount')
+        && data.escalateToDeveloper is bool
+        && data.triageStatus in ['open', 'escalated', 'triaged', 'fixed', 'closed']
+        && (!('developerNote' in data) || validStr(data.developerNote, 1000))
+        && isIsoTimestamp(data.createdAt)
+        && isIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidUserSetting(data) {
+      return data.keys().hasAll(['uid', 'modelId', 'onlineSyncEnabled', 'autoCheckUpdates', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'modelId', 'onlineSyncEnabled', 'autoCheckUpdates', 'updatedAt'])
+        && validStr(data.uid, 128) && data.uid.size() > 0
+        && validStr(data.modelId, 48) && data.modelId.matches('^[a-z0-9_]+$')
+        && data.onlineSyncEnabled is bool
+        && data.autoCheckUpdates is bool
+        && isIsoTimestamp(data.updatedAt);
+    }
+
+    match /diagnosticReports/{reportId} {
+      allow get, list: if isAuthenticated() && resource != null && (
+        resource.data.get('ownerId', '') == request.auth.uid
+        || (isAdmin() && resource.data.get('escalateToDeveloper', false) == true)
+      );
+      allow create: if false;
+      allow update: if isAuthenticated()
+        && resource != null
+        && isValidReport(request.resource.data)
+        && areImmutableFieldsUnchanged([
+          'ownerId', 'modelId', 'capKwh', 'appVersion', 'summary',
+          'issueCount', 'oorCount', 'industryCount', 'capacityCount', 'createdAt'
+        ])
+        && (
+          (resource.data.get('ownerId', '') == request.auth.uid
+            && resource.data.get('triageStatus', '') in ['open', 'escalated']
+            && areImmutableFieldsUnchanged(['developerNote'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'escalateToDeveloper', 'triageStatus', 'updatedAt'
+            ])
+            && request.resource.data.escalateToDeveloper != resource.data.get('escalateToDeveloper', false)
+            && (
+              (request.resource.data.escalateToDeveloper == true && request.resource.data.triageStatus == 'escalated')
+              || (request.resource.data.escalateToDeveloper == false && request.resource.data.triageStatus == 'open')
+            ))
+          || (isAdmin()
+            && resource.data.get('escalateToDeveloper', false) == true
+            && request.resource.data.escalateToDeveloper == true
+            && request.resource.data.triageStatus in ['escalated', 'triaged', 'fixed', 'closed']
+            && !(resource.data.get('triageStatus', '') in ['fixed', 'closed'] && request.resource.data.triageStatus in ['escalated', 'triaged'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'triageStatus', 'developerNote', 'updatedAt'
+            ]))
+        );
+      allow delete: if isAuthenticated() && resource != null && resource.data.get('ownerId', '') == request.auth.uid;
+    }
+
+    match /aiPatchHistory/{patchId} {
+      allow get, list: if isAuthenticated() && resource != null && resource.data.get('ownerId', '') == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /appReleases/{releaseId} {
+      allow get: if isAuthenticated() && releaseId == 'latest';
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /userSettings/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidUserSetting(request.resource.data)
+        && request.resource.data.uid == userId
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if isOwner(userId)
+        && isValidUserSetting(request.resource.data)
+        && request.resource.data.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && areImmutableFieldsUnchanged(['uid']);
+    }
+
+    match /systemCache/{cacheId} {
+      allow read, write: if false;
+    }
+
+    match /userQuotas/{quotaId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

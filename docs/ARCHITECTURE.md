@@ -1,6 +1,6 @@
 # Architecture Overview
 
-**Punch.ev Care Pro** is a zero-dependency, offline Android application wrapping a single-file diagnostic web engine (`assets/index.html`) inside a hardened native WebView with Classic Bluetooth SPP and BLE GATT bridges.
+**Punch.ev Care Pro** is a zero-Gradle, lean Android application (`v6.1.0`) wrapping a single-file diagnostic web engine (`assets/index.html`, served over virtual HTTPS `https://appassets.androidplatform.net/`) inside a hardened native WebView with Classic Bluetooth SPP and BLE GATT bridges. All local diagnostics default offline (`Online Direct Connection = OFF`).
 
 ```mermaid
 flowchart LR
@@ -75,20 +75,20 @@ flowchart LR
 4. `Generic ELM`: Service `FFE0` · TX/RX `FFE1`
 5. Dynamic fallback matching first service with writable + notifiable/indicatable characteristics.
 
-## 5. Offline Android Build Pipeline (`build.sh`)
-Zero Gradle, zero Maven, zero third-party dependencies — compiles in ~10 seconds:
-0. `python3 scripts/bundle_web.py` (bundles modular `src/web/*.css` + `src/web/*.js` into `assets/index.html`)
+## 5. Android Build Pipeline (`build.sh`)
+Zero Gradle, zero AndroidX/Play Services bloat — compiles in ~10 seconds (`~450 KB` APK):
+0. `python3 scripts/bundle_web.py` (syncs `shared/audit-core.js` → `backend/audit-core.js` and bundles `shared/audit-core.js` + `src/web/*` into `assets/index.html`)
 1. `aapt2 compile` (`res/`)
-2. `aapt2 link` (`AndroidManifest.xml`, `assets/`, `android-35/android.jar`, `versionCode 541`, `versionName "5.4.1"`)
+2. `aapt2 link` (`AndroidManifest.xml`, `assets/`, `android-35/android.jar`, `versionCode 610`, `versionName "6.1.0"`)
 3. `javac --release 11 -Xlint:deprecation` (`src/` + generated `R.java`) — **0 warnings, 0 errors**
 4. `d8 --min-api 26` → `classes.dex`
 5. Package `classes.dex` via Python `zipfile` + `zipalign -f -p 4`
-6. Sign with `apksigner` (v1/v2/v3) & `apksigner verify --verbose`
+6. Sign with `apksigner` (v1/v2/v3), print signer SHA-256 (`--release` refuses local dev keystore), & `apksigner verify --verbose`
 
 ## 6. Automated Verification Layers
 1. **Built-in JS Unit Suite (`57` tests):** ISO-TP `0x22` & `0x19` parsers (incl. `ATH1` & 20-frame wrap-around), read-only & Expert safety allowlists, AI redaction & `punchev_ai_patch_v1` validation/rollback, 879-sensor catalog integrity, 12-model `TATA_EV_MODELS` catalog & 6 body-style 360° SVG checks, `matchesSensorQuery`, 360° read-only safety & feedback bundle checks, equation cache, calibration privacy scrub, real-car `2026-12-23` regressions, watchdogs, Aux Guard, history guards.
 2. **Integration Scenarios (`10` scenarios):** Healthy READY, 12V pause/hard-stop, sleeping BMS, fast-frame caching, 2-strike `NRC 0x31`, `NRC 0x21` retry, `1001 → 7F → 1003` escalation, fault injection, 6 demo presets.
 3. **Safety Fuzz Suite (`36` vectors):** 256-SID exhaustive sweep + 16 Expert Mode permanent hard-block checks.
-4. **Built-in Fixture Self-Tests (`7` checks) & Audit / Auto-Pilot Regressions:** `ATRV`, Auto-Hold `0→2`, adapter fingerprinting, clone repair, CSV `0x22` gate, `copyText`/`copyTextSafe`, `renderAllViews` hooks, spaced JSON `scrubForAi`, `computeAux12vVerdict`, `v54EstimateRealisticRange`, `parseCustomPidCsv`, `collectDetectedIssues`, `v54BuildNotifPayload`, `__v54OnMonitorTick`, `btnDisc` enabled during polling, and DPDP `punchev_v54_autopilot` erasure.
-5. **JVM Security & Telemetry Tests:** Verifies `ObdBridge.assertSafeCommand(cmd, expert)` (`53` vectors), `ObdBridge.parseAtrvVoltage` (`11` vectors), `ObdKeepAliveService` constants, and `VehicleTelemetryState` disconnect race guard directly on JVM.
-6. **Branch Privacy Guard (`scripts/check_branch_sync.py`):** Verifies zero `INTERNET` permission, `allowBackup="false"`, and absence of private-only online files on `main`.
+4. **Built-in Fixture Self-Tests (`7` checks), SSOT Parity & Capacity/DPDP Regressions:** `tests/test_ssot_parity.js` verifies byte-identical `shared/audit-core.js` ↔ `backend/audit-core.js` and identical 12-model specs, scrubber, `evalEquationSafe`, and audit verdicts between Node and WebView.
+5. **JVM Security & Telemetry Tests:** Verifies `ObdBridge.assertSafeCommand(cmd, expert)` (`53` vectors), `ObdBridge.parseAtrvVoltage` (`11` vectors), `MainActivity.resolveSafeAssetPath()`, and `MainActivity.isAllowedExternalUrl()` pinned allowlist directly on JVM.
+6. **Security, SSOT & Hygiene Guard (`scripts/check_branch_sync.py`):** Verifies `allowBackup="false"`, `usesCleartextTraffic="false"`, virtual HTTPS origin (no `file://`), no wildcard `*.run.app`/`*.cloud.run`, SSOT byte sync, and no tracked `node_modules/` or keystores.

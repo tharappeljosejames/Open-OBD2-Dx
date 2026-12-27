@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "DiagnosticReport": {
+      "title": "Diagnostic Report",
+      "description": "Server-created privacy-scrubbed EV sensor audit report owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "modelId": { "type": "string", "maxLength": 48, "pattern": "^[a-z0-9_]+$" },
+        "capKwh": { "type": "number" },
+        "appVersion": { "type": "string", "maxLength": 32 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "issueCount": { "type": "integer" },
+        "oorCount": { "type": "integer" },
+        "industryCount": { "type": "integer" },
+        "capacityCount": { "type": "integer" },
+        "escalateToDeveloper": { "type": "boolean" },
+        "triageStatus": { "type": "string", "maxLength": 24 },
+        "developerNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["ownerId", "modelId", "capKwh", "summary", "escalateToDeveloper", "triageStatus", "createdAt", "updatedAt"]
+    },
+    "AiPatchRecord": {
+      "title": "AI Patch Record",
+      "description": "Server-validated punchev_ai_patch_v1 output linked to a diagnostic report.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "reportId": { "type": "string", "maxLength": 128 },
+        "modelId": { "type": "string", "maxLength": 48 },
+        "source": { "type": "string", "maxLength": 48 },
+        "patchFormat": { "type": "string", "maxLength": 32 },
+        "patchJson": { "type": "string", "maxLength": 24000 },
+        "overrideCount": { "type": "integer" },
+        "createdAt": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["ownerId", "reportId", "modelId", "source", "patchFormat", "patchJson", "overrideCount", "createdAt"]
+    },
+    "AppRelease": {
+      "title": "App Release",
+      "description": "Signed APK release metadata and SHA-256 verification checksum.",
+      "type": "object",
+      "properties": {
+        "version": { "type": "string", "maxLength": 32 },
+        "versionCode": { "type": "integer" },
+        "tag": { "type": "string", "maxLength": 48 },
+        "apkUrl": { "type": "string", "maxLength": 512 },
+        "sha256": { "type": "string", "maxLength": 128 },
+        "releaseNotes": { "type": "string", "maxLength": 4000 },
+        "publishedAt": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["version", "versionCode", "tag", "apkUrl", "sha256", "publishedAt", "updatedAt"]
+    },
+    "UserSetting": {
+      "title": "User Setting",
+      "description": "Per-user online mode and vehicle model preferences (no secrets or VINs).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "modelId": { "type": "string", "maxLength": 48, "pattern": "^[a-z0-9_]+$" },
+        "onlineSyncEnabled": { "type": "boolean" },
+        "autoCheckUpdates": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["uid", "modelId", "onlineSyncEnabled", "autoCheckUpdates", "updatedAt"]
+    },
+    "SystemCache": {
+      "title": "System Cache",
+      "description": "Server-only cache for external GitHub release checks (30-min TTL).",
+      "type": "object",
+      "properties": {
+        "payload": { "type": "object" },
+        "cachedAtMs": { "type": "integer" }
+      },
+      "required": ["payload", "cachedAtMs"]
+    },
+    "UserQuota": {
+      "title": "User Daily Quota",
+      "description": "Server-only per-UID daily audit counter protecting free-tier Firestore quota.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "day": { "type": "string", "maxLength": 10 },
+        "count": { "type": "integer" },
+        "updatedAt": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["ownerId", "day", "count", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/diagnosticReports/{reportId}": {
+      "schema": "DiagnosticReport",
+      "description": "Server-created user audit reports; escalated items readable/triageable by verified developer."
+    },
+    "/aiPatchHistory/{patchId}": {
+      "schema": "AiPatchRecord",
+      "description": "Server-written validated punchev_ai_patch_v1 patch records owned by the submitting user."
+    },
+    "/appReleases/{releaseId}": {
+      "schema": "AppRelease",
+      "description": "Server-written APK release metadata readable by authenticated users."
+    },
+    "/userSettings/{userId}": {
+      "schema": "UserSetting",
+      "description": "Per-user non-secret preferences."
+    },
+    "/systemCache/{cacheId}": {
+      "schema": "SystemCache",
+      "description": "Server-only cache (client access denied)."
+    },
+    "/userQuotas/{quotaId}": {
+      "schema": "UserQuota",
+      "description": "Server-only daily audit rate-limit counters (client access denied)."
+    }
+  }
+}

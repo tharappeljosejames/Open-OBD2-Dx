@@ -31,6 +31,7 @@ import android.webkit.JsResult;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -39,25 +40,49 @@ import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
- * Full-screen offline WebView shell for Punch.ev Care Pro v6.0.0.
- * Zero INTERNET permission & allowBackup=false; only local assets are loaded.
- * Shares non-PII live telemetry with Android Auto via VehicleTelemetryState
- * and supports opt-in foreground logging, charge alerts, TTS, and Quick Tile.
+ * Full-screen WebView shell for Punch.ev Care Pro v6.1.0.
+ * Serves bundled assets over virtual HTTPS origin (https://appassets.androidplatform.net/)
+ * without AndroidX bloat. User-authenticated online mode (OFF by default, HTTPS-only,
+ * allowBackup=false). Shares non-PII live telemetry with Android Auto via VehicleTelemetryState.
  */
 public final class MainActivity extends Activity {
 
-    private static final String ASSET_URL = "file:///android_asset/index.html";
+    public static final String ASSET_HOST = "appassets.androidplatform.net";
+    private static final String ASSET_URL = "https://" + ASSET_HOST + "/";
+    private static final String ALLOWED_GITHUB_PREFIX = "/tharappeljosejames/Open-OBD2-Dx";
+    private static final Set<String> ALLOWED_EXTERNAL_HOSTS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "punchev-care-online-766034899684.asia-east1.run.app",
+            "punchev-care-online-gjlnez5tnq-de.a.run.app"
+    )));
+    private static final Pattern SAFE_ASSET_PATH_RE = Pattern.compile("^[A-Za-z0-9/_.-]+$");
+    private static final Pattern SAFE_MAILTO_RE = Pattern.compile(
+            "^mailto:[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}(\\?[A-Za-z0-9=&%._~+\\-]*)?$",
+            Pattern.CASE_INSENSITIVE
+    );
+    private static final Pattern SAFE_PKCE_PARAM_RE = Pattern.compile("^[A-Za-z0-9_-]{16,128}$");
     private static final int REQ_FILE_CHOOSER = 5001;
     private static final int REQ_NOTIF_PERMS = 5402;
-    private static final int APP_BG_DARK = Color.parseColor("#070B14");
-    private static final int APP_BG_LIGHT = Color.parseColor("#F4F6FA");
+    private static final int APP_BG_DARK = 0xFF070B14;
+    private static final int APP_BG_LIGHT = 0xFFF4F6FA;
 
     private FrameLayout root;
     private WebView webView;
@@ -69,6 +94,9 @@ public final class MainActivity extends Activity {
     private volatile boolean ttsReady = false;
     private volatile String pendingSpeakText = null;
     private volatile String pendingLaunchTarget = null;
+    private volatile String pendingAuthCode = null;
+    private volatile String pendingAuthState = null;
+    private volatile String authIdToken = null;
     private volatile boolean pageLoaded = false;
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
@@ -147,6 +175,15 @@ public final class MainActivity extends Activity {
 
     private void captureLaunchIntent(Intent intent) {
         if (intent == null) return;
+        String dataStr = intent.getDataString();
+        if (dataStr != null && !dataStr.isEmpty()) {
+            String[] authCb = parseAuthCallback(dataStr);
+            if (authCb != null) {
+                pendingAuthCode = authCb[0];
+                pendingAuthState = authCb[1];
+                return;
+            }
+        }
         if (intent.getBooleanExtra("extra_open_cockpit", false)) {
             pendingLaunchTarget = "cockpit";
         } else if (intent.getBooleanExtra("extra_start_demo", false)) {
@@ -160,8 +197,23 @@ public final class MainActivity extends Activity {
     }
 
     private void dispatchPendingLaunch() {
+        if (!pageLoaded || webView == null) return;
+        String authCode = pendingAuthCode;
+        String authState = pendingAuthState;
+        if (authCode != null && authState != null) {
+            pendingAuthCode = null;
+            pendingAuthState = null;
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "window.__onlineAuthCallback && window.__onlineAuthCallback('" + authCode + "','" + authState + "');",
+                            null
+                    );
+                }
+            });
+        }
         String target = pendingLaunchTarget;
-        if (!pageLoaded || webView == null || target == null) return;
+        if (target == null) return;
         pendingLaunchTarget = null;
         String safe = target.replaceAll("[^A-Za-z0-9_]", "");
         runOnUiThread(() -> {
@@ -204,9 +256,47 @@ public final class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (request == null || request.getUrl() == null) return null;
                 Uri uri = request.getUrl();
-                return uri == null || !uri.toString().startsWith("file:///android_asset/");
+                String scheme = uri.getScheme();
+                String host = uri.getHost();
+                if (!"https".equalsIgnoreCase(scheme) || !ASSET_HOST.equalsIgnoreCase(host)) {
+                    return null;
+                }
+                int port = uri.getPort();
+                if (port != -1 && port != 443) {
+                    return makeErrorResponse(403, "Forbidden");
+                }
+                String safePath = resolveSafeAssetPath(uri.getEncodedPath());
+                if (safePath == null) {
+                    return makeErrorResponse(403, "Forbidden");
+                }
+                String mime = mimeForAssetPath(safePath);
+                if (mime == null) {
+                    return makeErrorResponse(404, "Not Found");
+                }
+                String enc = encodingForMime(mime);
+                try {
+                    InputStream stream = getAssets().open(safePath);
+                    Map<String, String> headers = new HashMap<>();
+                    headers.put("X-Content-Type-Options", "nosniff");
+                    headers.put("Cache-Control", "no-store");
+                    return new WebResourceResponse(mime, enc, 200, "OK", headers, stream);
+                } catch (IOException notFound) {
+                    return makeErrorResponse(404, "Not Found");
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request == null || request.getUrl() == null) return true;
+                Uri uri = request.getUrl();
+                int port = uri.getPort();
+                boolean sameOrigin = "https".equalsIgnoreCase(uri.getScheme())
+                        && ASSET_HOST.equalsIgnoreCase(uri.getHost())
+                        && (port == -1 || port == 443);
+                return !sameOrigin;
             }
 
             @Override
@@ -349,6 +439,9 @@ public final class MainActivity extends Activity {
             obdBridge.shutdown();
             obdBridge = null;
         }
+        authIdToken = null;
+        pendingAuthCode = null;
+        pendingAuthState = null;
         ObdKeepAliveService.clearDisconnectHandler(notifDisconnectHandler);
         try {
             if (ObdKeepAliveService.isRunning()) {
@@ -512,7 +605,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "6.0.0";
+            return "6.1.0";
         }
 
         @JavascriptInterface
@@ -646,13 +739,8 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public boolean openExternalUrl(String url) {
             try {
-                if (url == null) return false;
-                String u = url.trim();
-                boolean ok = u.startsWith("mailto:")
-                        || u.equals("https://github.com/tharappeljosejames/punchev-care-pro")
-                        || u.startsWith("https://github.com/tharappeljosejames/punchev-care-pro/");
-                if (!ok) return false;
-                Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                if (!isAllowedExternalUrl(url)) return false;
+                Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
                 view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 runOnUiThread(() -> {
                     try { startActivity(view); } catch (Throwable ignored) {}
@@ -663,6 +751,59 @@ public final class MainActivity extends Activity {
             }
         }
 
+        @JavascriptInterface
+        public boolean openAuthBrowser(String url) {
+            try {
+                if (url == null || !url.trim().toLowerCase(Locale.US).startsWith("https://")) return false;
+                if (!isAllowedExternalUrl(url)) return false;
+                final Uri parsed = Uri.parse(url.trim());
+                runOnUiThread(() -> {
+                    try {
+                        Intent view = new Intent(Intent.ACTION_VIEW, parsed);
+                        view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        Bundle ctExtras = new Bundle();
+                        ctExtras.putBinder("android.support.customtabs.extra.SESSION", null);
+                        view.putExtras(ctExtras);
+                        startActivity(view);
+                    } catch (Throwable ctErr) {
+                        try {
+                            Intent fallback = new Intent(Intent.ACTION_VIEW, parsed);
+                            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(fallback);
+                        } catch (Throwable ignored) {}
+                    }
+                });
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void setAuthToken(String token) {
+            if (token == null) {
+                authIdToken = null;
+                return;
+            }
+            String clean = token.trim();
+            if (clean.isEmpty() || clean.length() > 8192) {
+                authIdToken = null;
+                return;
+            }
+            authIdToken = clean;
+        }
+
+        @JavascriptInterface
+        public String getAuthToken() {
+            String tok = authIdToken;
+            return tok == null ? "" : tok;
+        }
+
+        @JavascriptInterface
+        public void clearAuthToken() {
+            authIdToken = null;
+        }
+
         private String sanitizeFilename(String raw) {
             String base = raw == null ? "PunchEV_Export.txt" : raw.replace("\\", "_").replace("/", "_");
             base = base.replace("..", "_").replaceAll("[^A-Za-z0-9._-]", "_");
@@ -670,6 +811,148 @@ public final class MainActivity extends Activity {
             if (base.isEmpty()) base = "PunchEV_Export.txt";
             return base.length() > 120 ? base.substring(0, 120) : base;
         }
+    }
+
+    /** Strict parser for punchev://auth/callback?code=...&state=... (rejects dupes/invalid params). */
+    public static String[] parseAuthCallback(String uriStr) {
+        if (uriStr == null) return null;
+        String u = uriStr.trim();
+        if (u.isEmpty() || u.length() > 1024) return null;
+        for (int i = 0; i < u.length(); i++) {
+            char ch = u.charAt(i);
+            if (ch < 0x20 || ch == 0x7F) return null;
+        }
+        try {
+            URI uri = new URI(u);
+            if (!"punchev".equalsIgnoreCase(uri.getScheme())) return null;
+            if (!"auth".equalsIgnoreCase(uri.getHost())) return null;
+            if (!"/callback".equals(uri.getPath())) return null;
+            if (uri.getPort() != -1 || uri.getRawUserInfo() != null) return null;
+            String rawQuery = uri.getRawQuery();
+            if (rawQuery == null || rawQuery.isEmpty()) return null;
+            String code = null;
+            String state = null;
+            for (String part : rawQuery.split("&")) {
+                int eq = part.indexOf('=');
+                if (eq <= 0 || eq == part.length() - 1) continue;
+                String k = URLDecoder.decode(part.substring(0, eq), "UTF-8");
+                String v = URLDecoder.decode(part.substring(eq + 1), "UTF-8");
+                if ("code".equals(k)) {
+                    if (code != null) return null;
+                    code = v;
+                } else if ("state".equals(k)) {
+                    if (state != null) return null;
+                    state = v;
+                }
+            }
+            if (code == null || state == null) return null;
+            if (!SAFE_PKCE_PARAM_RE.matcher(code).matches() || !SAFE_PKCE_PARAM_RE.matcher(state).matches()) {
+                return null;
+            }
+            return new String[]{code, state};
+        } catch (Exception badUri) {
+            return null;
+        }
+    }
+
+    /** Exact pinned allowlist for external browser/email intents (no wildcards). */
+    public static boolean isAllowedExternalUrl(String url) {
+        if (url == null) return false;
+        String u = url.trim();
+        if (u.isEmpty() || u.length() > 4096) return false;
+        for (int i = 0; i < u.length(); i++) {
+            char ch = u.charAt(i);
+            if (ch < 0x20 || ch == 0x7F) return false;
+        }
+        String lower = u.toLowerCase(Locale.US);
+        if (lower.startsWith("mailto:")) {
+            if (u.contains(";")) return false;
+            return SAFE_MAILTO_RE.matcher(u).matches();
+        }
+        if (!lower.startsWith("https://")) return false;
+        try {
+            URI uri = new URI(u);
+            if (!"https".equalsIgnoreCase(uri.getScheme())) return false;
+            if (uri.getRawUserInfo() != null) return false;
+            int port = uri.getPort();
+            if (port != -1 && port != 443) return false;
+            String host = uri.getHost();
+            if (host == null) return false;
+            String hostLower = host.toLowerCase(Locale.US);
+            if (ALLOWED_EXTERNAL_HOSTS.contains(hostLower)) {
+                return true;
+            }
+            if ("github.com".equals(hostLower)) {
+                String rawPath = uri.getRawPath();
+                if (rawPath == null) return false;
+                if (rawPath.contains("\\") || rawPath.contains("..") || rawPath.toLowerCase(Locale.US).contains("%2e")) {
+                    return false;
+                }
+                return rawPath.equals(ALLOWED_GITHUB_PREFIX)
+                        || rawPath.startsWith(ALLOWED_GITHUB_PREFIX + "/");
+            }
+            return false;
+        } catch (Exception badUri) {
+            return false;
+        }
+    }
+
+    /** Strict path-traversal guard mapping virtual HTTPS request paths into assets/. */
+    public static String resolveSafeAssetPath(String rawEncodedPath) {
+        if (rawEncodedPath == null || rawEncodedPath.isEmpty()) return "index.html";
+        if (rawEncodedPath.indexOf('\0') >= 0) return null;
+        String lowerEnc = rawEncodedPath.toLowerCase(Locale.US);
+        if (lowerEnc.contains("%00") || lowerEnc.contains("%5c") || lowerEnc.contains("%2e")) {
+            return null;
+        }
+        String decoded;
+        try {
+            decoded = URLDecoder.decode(rawEncodedPath, "UTF-8");
+        } catch (Exception e) {
+            return null;
+        }
+        if (decoded.indexOf('\0') >= 0 || decoded.indexOf('\\') >= 0) return null;
+        String p = decoded;
+        while (p.startsWith("/")) p = p.substring(1);
+        if (p.isEmpty()) return "index.html";
+        if (p.contains("//") || p.startsWith(".") || p.endsWith("/")) return null;
+        if (!SAFE_ASSET_PATH_RE.matcher(p).matches()) return null;
+        for (String seg : p.split("/")) {
+            if (seg.isEmpty() || ".".equals(seg) || "..".equals(seg)) return null;
+        }
+        return p;
+    }
+
+    public static String mimeForAssetPath(String safePath) {
+        if (safePath == null) return null;
+        String lower = safePath.toLowerCase(Locale.US);
+        if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html";
+        if (lower.endsWith(".css")) return "text/css";
+        if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "application/javascript";
+        if (lower.endsWith(".json")) return "application/json";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".webp")) return "image/webp";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".ico")) return "image/x-icon";
+        if (lower.endsWith(".txt")) return "text/plain";
+        return null;
+    }
+
+    private static String encodingForMime(String mime) {
+        if (mime == null) return null;
+        if (mime.startsWith("text/") || "application/javascript".equals(mime)
+                || "application/json".equals(mime) || "image/svg+xml".equals(mime)) {
+            return "UTF-8";
+        }
+        return null;
+    }
+
+    private static WebResourceResponse makeErrorResponse(int code, String reason) {
+        byte[] body = reason.getBytes(StandardCharsets.UTF_8);
+        return new WebResourceResponse("text/plain", "UTF-8", code, reason,
+                Collections.singletonMap("X-Content-Type-Options", "nosniff"),
+                new ByteArrayInputStream(body));
     }
 
     private void applySystemBarTheme(boolean isLight) {

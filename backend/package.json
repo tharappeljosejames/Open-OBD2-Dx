@@ -1,0 +1,15 @@
+{
+  "name": "punchev-care-online-backend",
+  "version": "6.1.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Authenticated online audit, safe patch validation, developer triage & release-check backend for Punch.ev Care Pro",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --check server.js && node --check audit-engine.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0"
+  }
+}

@@ -105,14 +105,39 @@ jobs:
               window.__v54OnMonitorTick(new Map(), 13.94, null);
               if (state.currentSnap.values.find(r => r.id === 2)?.val !== 72) throw new Error('Live monitor tick did not merge SoC');
               localStorage.setItem('punchev_v54_autopilot', '{"enabled":false}');
+              localStorage.setItem('punchev_online_auth_v1', '{"enabled":true,"sessionToken":"legacy-leak"}');
+              loadOnlineAuthPrefs();
+              if ((localStorage.getItem('punchev_online_auth_v1') || '').includes('legacy-leak')) throw new Error('Legacy sessionToken not scrubbed from localStorage');
               eraseAllLocalData();
               if (localStorage.getItem('punchev_v54_autopilot') !== null) throw new Error('DPDP erase missed punchev_v54_autopilot');
-              console.log('Auto-Pilot, Live Cockpit, Rich Notif & Anomaly checks: PASSED');
+              if (localStorage.getItem('punchev_online_auth_v1') !== null) throw new Error('DPDP erase missed punchev_online_auth_v1');
+              onlineAuthState.sessionToken = 'ram-only-tok';
+              saveOnlineAuthPrefs();
+              if ((localStorage.getItem('punchev_online_auth_v1') || '').includes('ram-only-tok')) throw new Error('ID token must stay RAM-only');
+              onlineAuthState.sessionToken = '';
+              state.currentSnap = { id: 9, values: [{ id: 20, val: 0, hex: '01' }, { id: 70, val: 93.5, hex: '64' }, { id: 172, val: 78, hex: '4E' }, { id: 251, val: 482.02, hex: 'BC4A' }] };
+              const capAudit = auditVehicleCapacityAndStandards(state.currentSnap);
+              if (capAudit.counts.industry_std < 1 || capAudit.counts.vehicle_cap < 1) throw new Error('auditVehicleCapacityAndStandards missed std/capacity issue');
+              if (!collectDetectedIssues._capWrapped) throw new Error('collectDetectedIssues not wrapped by capacity auditor');
+              const mergedIssues = collectDetectedIssues(buildValMapFromSnap(state.currentSnap), null, 13.8);
+              if (!mergedIssues.all.some(x => x.kind === 'capacity_audit')) throw new Error('Capacity/industry findings missing from collectDetectedIssues');
+              if (!document.getElementById('capHealthBanner')) throw new Error('#capHealthBanner missing from Health tab');
+              console.log('Auto-Pilot, Live Cockpit, Rich Notif, Online RAM-Token & Capacity Audit checks: PASSED');
             })()`, sb);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
-      - name: Build & Verify Offline Android APK (Zero INTERNET Permission)
+      - name: Check Online Backend Syntax, SSOT Parity, API & Rules Tests
+        run: |
+          node --check shared/audit-core.js
+          node --check backend/server.js
+          node --check backend/audit-engine.js
+          node --input-type=module --check < backend/public/app.js
+          node tests/test_ssot_parity.js
+          node --test tests/test_backend_api.js
+          node tests/firestore.rules.test.js
+
+      - name: Build & Verify Android APK (HTTPS-Only, allowBackup=false)
         env:
           KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS || 'punchev' }}
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS || 'android' }}
@@ -124,21 +149,25 @@ jobs:
           fi
           ./build.sh build/ci-test.apk
           rm -f /tmp/ci-release.jks
-          PERMS=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions build/ci-test.apk)
-          echo "$PERMS"
-          if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
-            echo "ERROR: INTERNET permission must never be declared!" >&2
+          XMLTREE=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree build/ci-test.apk --file AndroidManifest.xml)
+          if echo "$XMLTREE" | grep -q "allowBackup.*=true"; then
+            echo "ERROR: allowBackup must remain false!" >&2
             exit 1
           fi
-          if "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree build/ci-test.apk --file AndroidManifest.xml | grep -q "allowBackup.*=true"; then
-            echo "ERROR: allowBackup must remain false on offline main!" >&2
+          if echo "$XMLTREE" | grep -q "usesCleartextTraffic.*=true"; then
+            echo "ERROR: usesCleartextTraffic must remain false (HTTPS-only)!" >&2
+            exit 1
+          fi
+          if ! echo "$XMLTREE" | grep -q 'punchev'; then
+            echo "ERROR: punchev://auth/callback intent-filter missing!" >&2
             exit 1
           fi
 
-      - name: Run JVM ObdBridge Safety & ATRV Parser Suite
+      - name: Run JVM ObdBridge & MainActivity Security Suite
         run: |
           cat > /tmp/SafetyCheck.java <<'JAVA'
           import in.punchev.carepro.ObdBridge;
+          import in.punchev.carepro.MainActivity;
           public class SafetyCheck {
               public static void main(String[] args) {
                   String[] roBlocked = {"2F34370350","14FFFFFF","31033409","2E340001","1101","2803","2701","04","3400","3500","3600","37","22125B","1901FF"};
@@ -162,7 +191,30 @@ jobs:
                   if (Math.abs(ObdBridge.parseAtrvVoltage("13.8V\r\n>") - 13.8) > 1e-6) throw new AssertionError("13.8V prompt"); else vPass++;
                   if (Math.abs(ObdBridge.parseAtrvVoltage("12.4 V") - 12.4) > 1e-6) throw new AssertionError("12.4 V"); else vPass++;
                   if (Math.abs(ObdBridge.parseAtrvVoltage("12.6") - 12.6) > 1e-6) throw new AssertionError("12.6 bare"); else vPass++;
-                  System.out.println("JVM SafetyCheck: " + p + " PASSED | parseAtrvVoltage: " + vPass + " PASSED");
+                  int mPass = 0;
+                  if (!"index.html".equals(MainActivity.resolveSafeAssetPath("/"))) throw new AssertionError("/"); else mPass++;
+                  if (!"car360/front34.webp".equals(MainActivity.resolveSafeAssetPath("/car360/front34.webp"))) throw new AssertionError("webp"); else mPass++;
+                  if (!"image/webp".equals(MainActivity.mimeForAssetPath("car360/front34.webp"))) throw new AssertionError("mime webp"); else mPass++;
+                  if (MainActivity.resolveSafeAssetPath("/../secret") != null) throw new AssertionError("traversal"); else mPass++;
+                  if (MainActivity.resolveSafeAssetPath("/%2e%2e/secret") != null) throw new AssertionError("enc traversal"); else mPass++;
+                  if (MainActivity.resolveSafeAssetPath("/a\\b") != null) throw new AssertionError("backslash"); else mPass++;
+                  if (!MainActivity.isAllowedExternalUrl("https://punchev-care-online-766034899684.asia-east1.run.app/")) throw new AssertionError("run.app"); else mPass++;
+                  if (!MainActivity.isAllowedExternalUrl("https://github.com/tharappeljosejames/Open-OBD2-Dx/releases")) throw new AssertionError("gh"); else mPass++;
+                  if (!MainActivity.isAllowedExternalUrl("mailto:tharappeljosejames@gmail.com?subject=Test")) throw new AssertionError("mailto"); else mPass++;
+                  if (MainActivity.isAllowedExternalUrl("https://evil.run.app/")) throw new AssertionError("wildcard run.app"); else mPass++;
+                  if (MainActivity.isAllowedExternalUrl("https://evil.cloud.run/")) throw new AssertionError("wildcard cloud.run"); else mPass++;
+                  if (MainActivity.isAllowedExternalUrl("https://github.com/other/repo")) throw new AssertionError("other gh"); else mPass++;
+                  if (MainActivity.isAllowedExternalUrl("javascript:alert(1)")) throw new AssertionError("js scheme"); else mPass++;
+                  if (MainActivity.isAllowedExternalUrl("http://punchev-care-online-766034899684.asia-east1.run.app/")) throw new AssertionError("http"); else mPass++;
+                  if (MainActivity.isAllowedExternalUrl("file:///etc/passwd")) throw new AssertionError("file"); else mPass++;
+                  String[] cbOk = MainActivity.parseAuthCallback("punchev://auth/callback?code=AbCdEfGhIjKlMnOpQrStUvWx&state=1234567890abcdef_XYZ");
+                  if (cbOk == null || !"AbCdEfGhIjKlMnOpQrStUvWx".equals(cbOk[0]) || !"1234567890abcdef_XYZ".equals(cbOk[1])) throw new AssertionError("cb valid"); else mPass++;
+                  if (MainActivity.parseAuthCallback("punchev://auth/callback?code=short&state=1234567890abcdef_XYZ") != null) throw new AssertionError("cb short code"); else mPass++;
+                  if (MainActivity.parseAuthCallback("punchev://auth/callback?code=AbCdEfGhIjKlMnOpQrStUvWx&state=bad$chars_12345678") != null) throw new AssertionError("cb bad state"); else mPass++;
+                  if (MainActivity.parseAuthCallback("punchev://evil/callback?code=AbCdEfGhIjKlMnOpQrStUvWx&state=1234567890abcdef_XYZ") != null) throw new AssertionError("cb bad host"); else mPass++;
+                  if (MainActivity.parseAuthCallback("https://auth/callback?code=AbCdEfGhIjKlMnOpQrStUvWx&state=1234567890abcdef_XYZ") != null) throw new AssertionError("cb bad scheme"); else mPass++;
+                  if (MainActivity.parseAuthCallback("punchev://auth/callback?code=AbCdEfGhIjKlMnOpQrStUvWx&code=ZZZZZZZZZZZZZZZZZZZZ&state=1234567890abcdef_XYZ") != null) throw new AssertionError("cb dupe code"); else mPass++;
+                  System.out.println("JVM SafetyCheck: " + p + " PASSED | parseAtrvVoltage: " + vPass + " PASSED | MainActivity: " + mPass + " PASSED");
               }
           }
           JAVA
