@@ -129,6 +129,7 @@ jobs:
 
       - name: Check Online Backend Syntax, SSOT Parity, API & Rules Tests
         run: |
+          npm install --prefix backend --no-audit --no-fund
           node --check shared/audit-core.js
           node --check backend/server.js
           node --check backend/audit-engine.js
